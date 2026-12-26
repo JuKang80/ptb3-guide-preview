@@ -1815,7 +1815,7 @@
    * ========================================================================= */
   const state = {
     paradigm: 'stroop',
-    playing: true,
+    playing: false,
     offscreenPaused: false,
     stageIdx: 0,
     stageElapsedMs: 0,
@@ -3181,23 +3181,24 @@
     if (state.activeCheckTab === 'logging') renderChecklist();
   });
 
-  // Keyboard shortcuts for interactive RT experience
+  // Keyboard shortcuts for interactive RT experience (e.code works in Korean & English IME!)
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    const k = e.key.toLowerCase();
+    const k = (e.key || '').toLowerCase();
+    const c = e.code || '';
     if (state.paradigm === 'stroop' && state.stageIdx === 1) {
-      if (k === 'r' || k === '1') handleStroopResponse('red');
-      else if (k === 'b' || k === '2') handleStroopResponse('blue');
-      else if (k === 'g' || k === '3') handleStroopResponse('green');
-      else if (k === 'y' || k === '4') handleStroopResponse('yellow');
+      if (c === 'KeyR' || c === 'Digit1' || k === 'r' || k === '1') { e.preventDefault(); handleStroopResponse('red'); }
+      else if (c === 'KeyB' || c === 'Digit2' || k === 'b' || k === '2') { e.preventDefault(); handleStroopResponse('blue'); }
+      else if (c === 'KeyG' || c === 'Digit3' || k === 'g' || k === '3') { e.preventDefault(); handleStroopResponse('green'); }
+      else if (c === 'KeyY' || c === 'Digit4' || k === 'y' || k === '4') { e.preventDefault(); handleStroopResponse('yellow'); }
     } else if (state.paradigm === 'posner' && state.stageIdx === 2) {
-      if (k === 'f' || e.key === 'ArrowLeft') { e.preventDefault(); handlePosnerResponse('left'); }
-      else if (k === 'j' || e.key === 'ArrowRight') { e.preventDefault(); handlePosnerResponse('right'); }
+      if (c === 'KeyF' || c === 'ArrowLeft' || k === 'f') { e.preventDefault(); handlePosnerResponse('left'); }
+      else if (c === 'KeyJ' || c === 'ArrowRight' || k === 'j') { e.preventDefault(); handlePosnerResponse('right'); }
     } else if (state.paradigm === 'search' && state.stageIdx === 1) {
-      if (e.key === 'ArrowUp') { e.preventDefault(); handleSearchResponse(0); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); handleSearchResponse(90); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); handleSearchResponse(180); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); handleSearchResponse(270); }
+      if (c === 'ArrowUp' || c === 'KeyW') { e.preventDefault(); handleSearchResponse(0); }
+      else if (c === 'ArrowRight' || c === 'KeyD') { e.preventDefault(); handleSearchResponse(90); }
+      else if (c === 'ArrowDown' || c === 'KeyS') { e.preventDefault(); handleSearchResponse(180); }
+      else if (c === 'ArrowLeft' || c === 'KeyA') { e.preventDefault(); handleSearchResponse(270); }
     }
   });
 
