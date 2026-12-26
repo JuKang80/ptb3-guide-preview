@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PTB-3 초보자용 인지실험 웹 가이드북 — 시안 5종 갤러리</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff;
+    --border: #e2e8f0; --primary: #2563eb; --primary-fg: #ffffff; --chip: #eff6ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --fg: #f1f5f9; --muted: #94a3b8; --card: #111827;
+      --border: #1e293b; --primary: #3b82f6; --primary-fg: #ffffff; --chip: #1e293b;
+    }
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
+  header { margin-bottom: 28px; }
+  .eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary);
+    background: var(--chip); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+  .lead { margin: 0; color: var(--muted); font-size: 15px; max-width: 720px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px; margin-bottom: 30px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .tag { font-size: 11.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip {
+    font-size: 11.5px; padding: 3px 8px; border-radius: 6px;
+    background: var(--chip); color: var(--fg); font-weight: 600;
+  }
+  .btn {
+    display: inline-block; text-align: center; text-decoration: none;
+    background: var(--primary); color: var(--primary-fg); font-weight: 700;
+    font-size: 13.5px; padding: 10px 14px; border-radius: 9px;
+  }
+  .btn:hover { opacity: 0.92; }
+  .table-wrap {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--chip); font-weight: 700; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  footer { margin-top: 24px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">ptb3-demos-ko · 순수 PTB-3 초보자 웹 가이드북 프로토타입</span>
+    <h1>MATLAB / PTB-3 인지실험 학습 웹 시안 5종</h1>
+    <p class="lead">공식 알파벳 사전 대신, 인지심리학 실험 초보자가 실제로 부딪히는 순서대로 설계한 5가지 독립 인터랙티브 웹 앱입니다. 각 카드를 눌러 전체 화면으로 직접 조작해 보세요.</p>
+  </header>
+
+  <section class="grid">
+    <article class="card">
+      <div>
+        <div class="tag">시안 A · 탑다운 파이프라인</div>
+        <h2>PTB Lab Builder (실험 레고 조립실)</h2>
+        <p>1시행(Trial)의 블록을 순서대로 조립하고 60/120/144Hz 프레임 예산과 실시간 PTB-3 코드를 생성합니다.</p>
+        <div class="chips">
+          <span class="chip">4개 프리셋</span><span class="chip">19개 레고 블록</span><span class="chip">실시간 코드 생성</span>
+        </div>
+      </div>
+      <a class="btn" href="./a-pipeline.html">시안 A 열어보기 →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">시안 B · 온톨로지 맵</div>
+        <h2>PTB Atlas (목적 → 개념 → 함수)</h2>
+        <p>실험 목적에서 출발해 60개 노드(6목적·12개념·42함수)의 관계와 3가지 학습 로드맵을 그래프로 탐색합니다.</p>
+        <div class="chips">
+          <span class="chip">60개 노드</span><span class="chip">레이어·동심원 전환</span><span class="chip">짝꿍 함수 점프</span>
+        </div>
+      </div>
+      <a class="btn" href="./b-ontology.html">시안 B 열어보기 →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">시안 C · 대표 과제 역설계</div>
+        <h2>CogExp Studio (인지과제 시뮬레이터)</h2>
+        <p>Stroop · Posner · Visual Search(L/T) · Stepping Feet 4개 과제를 라이브 재생하며 단계별 PTB-3 코드를 해부합니다.</p>
+        <div class="chips">
+          <span class="chip">4개 라이브 시뮬</span><span class="chip">16단계 타임라인</span><span class="chip">파라미터 슬라이더</span>
+        </div>
+      </div>
+      <a class="btn" href="./c-paradigms.html">시안 C 열어보기 →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">시안 D · 핵심 실전 사전</div>
+        <h2>PTB-3 Docs Studio (핵심 48함수)</h2>
+        <p>1,420개 중 초보자 필수 48개 함수만 엄선해 한글/증상 검색, 인자 해부 칩, 실수 Before/After를 제공합니다.</p>
+        <div class="chips">
+          <span class="chip">핵심 48함수</span><span class="chip">인자 해부 칩</span><span class="chip">북마크 저장</span>
+        </div>
+      </div>
+      <a class="btn" href="./d-reference.html">시안 D 열어보기 →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">시안 E · 트러블슈팅 클리닉</div>
+        <h2>PTB Debug Clinic (버그 시뮬레이터)</h2>
+        <p>Flip 누락, 전체화면 갇힘, WaitSecs 누적 오차 등 순수 PTB-3 대표 버그 10종을 라이브 Canvas 비교와 퀴즈로 학습합니다.</p>
+        <div class="chips">
+          <span class="chip">대표 버그 10종</span><span class="chip">Before/After Canvas</span><span class="chip">진단 퀴즈</span>
+        </div>
+      </div>
+      <a class="btn" href="./e-clinic.html">시안 E 열어보기 →</a>
+    </article>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>시안</th>
+          <th>학습 전략</th>
+          <th>초보자 적합도</th>
+          <th>PM 추천 포지션</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>A. Lab Builder</strong></td><td>1시행 파이프라인 탑다운 조립</td><td>★★★★★</td><td>메인 진입 화면</td></tr>
+        <tr><td><strong>B. PTB Atlas</strong></td><td>목적 → 개념 → 함수 온톨로지</td><td>★★★★☆</td><td>구조 이해·학회 핵심 차별점</td></tr>
+        <tr><td><strong>C. CogExp Studio</strong></td><td>대표 인지과제 4종 역설계</td><td>★★★★★</td><td>인지심리 수업·실습 연계</td></tr>
+        <tr><td><strong>D. Docs Studio</strong></td><td>입문 48함수 검색형 사전</td><td>★★★★☆</td><td>실전 레퍼런스 탭</td></tr>
+        <tr><td><strong>E. Debug Clinic</strong></td><td>초보자 대표 함정 진단·퀴즈</td><td>★★★★★</td><td>디버깅 보조 클리닉</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    모든 시안은 외부 CDN 의존 없는 순수 HTML/CSS/JS 정적 파일이며, Headless Chrome 렌더링 에러 0건 검증을 통과했습니다.
+  </footer>
+</div>
+</body>
+</html>

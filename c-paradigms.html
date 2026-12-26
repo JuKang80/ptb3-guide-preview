@@ -1,0 +1,3673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CogExp Studio — PTB-3 대표 인지과제 역설계 시뮬레이터</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif);
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .studio-root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  /* Header */
+  .studio-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius, 8px);
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .brand-pill {
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--secondary, #f1f5f9);
+    color: var(--secondary-foreground, #334155);
+    border: 1px solid var(--border, #e2e8f0);
+    letter-spacing: 0;
+  }
+
+  .brand-text p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  .header-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .telem-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+    background: var(--muted, #f3f4f6);
+    color: var(--muted-foreground, #4b5563);
+    border: 1px solid var(--border, #e5e7eb);
+  }
+
+  .telem-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--chart-2, #10b981);
+    flex: none;
+  }
+
+  .telem-dot.paused {
+    background: var(--chart-3, #f59e0b);
+  }
+
+  /* Accessible Paradigm Tablist (Single Row Scrollable + Border-Underline Indicator) */
+  .paradigm-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    scrollbar-width: thin;
+    scroll-snap-type: inline proximity;
+  }
+
+  .paradigm-tab {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    appearance: none;
+    background: transparent;
+    color: var(--muted-foreground, #64748b);
+    border: 0;
+    padding: 10px 14px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    border-radius: var(--radius, 8px) var(--radius, 8px) 0 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .paradigm-tab:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .paradigm-tab:focus-visible {
+    outline: 2px solid var(--ring, #2563eb);
+    outline-offset: -2px;
+  }
+
+  .paradigm-tab[aria-selected="true"] {
+    color: var(--foreground, #0f172a);
+  }
+
+  .paradigm-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 8px 0;
+    border-block-end: 3px solid var(--primary, #2563eb);
+  }
+
+  .tab-num {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    background: var(--muted, #e5e7eb);
+    color: var(--muted-foreground, #475569);
+  }
+
+  .paradigm-tab[aria-selected="true"] .tab-num {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+  }
+
+  .tab-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  /* Main Studio Two-Column Responsive Grid */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .studio-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* Generic Surface Card */
+  .panel-card {
+    background: var(--card, #f8fafc);
+    color: var(--card-foreground, #171717);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .panel-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-caption {
+    font-size: 11.5px;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  /* Locally Scoped Dark Experimental Monitor Bezel */
+  .monitor-shell {
+    --studio-bezel: #16181d;
+    --studio-bezel-border: #2a2f3a;
+    --studio-bezel-text: #e2e8f0;
+    --studio-bezel-muted: #94a3b8;
+    --studio-screen-bg: #111317;
+    background: var(--studio-bezel);
+    color: var(--studio-bezel-text);
+    border: 1px solid var(--studio-bezel-border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 480px;
+  }
+
+  .monitor-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--studio-bezel-muted);
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #232732;
+    color: #f8fafc;
+    border: 1px solid #333949;
+    font-weight: 600;
+  }
+
+  .hud-badge.stage-pill {
+    background: #1d3557;
+    border-color: #3b82f6;
+    color: #dbeafe;
+  }
+
+  .monitor-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: var(--studio-screen-bg);
+    border: 1px solid #2e3440;
+    border-radius: calc(var(--radius, 8px) - 2px);
+    overflow: hidden;
+  }
+
+  .monitor-viewport canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+  }
+
+  .monitor-viewport canvas.interactive-canvas {
+    cursor: crosshair;
+  }
+
+  /* Interactive Response Strip inside Monitor */
+  .response-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #262b36;
+  }
+
+  .response-prompt {
+    font-size: 12px;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .response-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .resp-btn {
+    appearance: none;
+    border: 1px solid #3a4152;
+    background: #232834;
+    color: #f8fafc;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .resp-btn:hover {
+    background: #2f3646;
+    border-color: #60a5fa;
+  }
+
+  .resp-btn:active {
+    transform: translateY(1px);
+  }
+
+  .resp-btn:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 1px;
+  }
+
+  .resp-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .resp-kbd {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+  }
+
+  /* Transport + Timeline Bar */
+  .transport-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .btn-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border, #d1d5db);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .btn:hover {
+    background: var(--accent, #f3f4f6);
+    color: var(--accent-foreground, #111827);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--ring, #2563eb);
+    outline-offset: 1px;
+  }
+
+  .btn-primary {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.92;
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .timeline-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  @media (max-width: 560px) {
+    .timeline-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stage-btn {
+    position: relative;
+    appearance: none;
+    text-align: left;
+    border: 1px solid var(--border, #d1d5db);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 8px 10px 10px;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .stage-btn:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .stage-btn[aria-current="step"] {
+    border-color: var(--primary, #2563eb);
+    background: var(--secondary, #eff6ff);
+  }
+
+  .stage-idx {
+    font-size: 10.5px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--muted-foreground, #64748b);
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .stage-btn[aria-current="step"] .stage-idx {
+    color: var(--primary, #2563eb);
+    font-weight: 700;
+  }
+
+  .stage-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .stage-progress-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--muted, #e2e8f0);
+  }
+
+  .stage-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--primary, #2563eb);
+    transition: width 0.05s linear;
+  }
+
+  /* Controls Grid */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+
+  @media (max-width: 560px) {
+    .controls-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .ctrl-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .ctrl-item.full {
+    grid-column: 1 / -1;
+  }
+
+  .ctrl-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .ctrl-val {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    color: var(--primary, #2563eb);
+    font-weight: 650;
+  }
+
+  .ctrl-hint {
+    font-size: 11px;
+    color: var(--muted-foreground, #64748b);
+    line-height: 1.35;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary, #2563eb);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--muted, #e5e7eb);
+    padding: 3px;
+    border-radius: calc(var(--radius, 8px) - 2px);
+  }
+
+  .seg-btn {
+    flex: 1 1 auto;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground, #475569);
+    padding: 5px 8px;
+    border-radius: calc(var(--radius, 8px) - 4px);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    color: var(--foreground, #0f172a);
+  }
+
+  .seg-btn[aria-pressed="true"] {
+    background: var(--background, #ffffff);
+    color: var(--foreground, #0f172a);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: calc(var(--radius, 8px) - 2px);
+    border: 1px solid var(--border, #d1d5db);
+    background: var(--background, #ffffff);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check-pill input {
+    accent-color: var(--primary, #2563eb);
+    margin: 0;
+    cursor: pointer;
+  }
+
+  /* Behavioral Telemetry Card */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metric-box {
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 8px 10px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  .metric-num {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 15px;
+    font-weight: 750;
+    margin-top: 2px;
+  }
+
+  .metric-sub {
+    font-size: 10.5px;
+    color: var(--muted-foreground, #64748b);
+    margin-top: 1px;
+  }
+
+  .rt-compare-bar {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rt-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 58px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+
+  .rt-track {
+    height: 8px;
+    background: var(--muted, #e5e7eb);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .rt-fill-1 {
+    height: 100%;
+    background: var(--chart-1, #2563eb);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .rt-fill-2 {
+    height: 100%;
+    background: var(--chart-5, #ef4444);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  /* Right Column: Code Anatomy */
+  .code-surface {
+    --studio-code-bg: #11151c;
+    --studio-code-border: #252c38;
+    --studio-code-text: #e2e8f0;
+    --studio-code-ln: #64748b;
+    --studio-code-kw: #93c5fd;
+    --studio-code-fn: #fcd34d;
+    --studio-code-str: #86efac;
+    --studio-code-num: #f9a8d4;
+    --studio-code-cmt: #94a3b8;
+    background: var(--studio-code-bg);
+    color: var(--studio-code-text);
+    border: 1px solid var(--studio-code-border);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .code-line {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: pre;
+  }
+
+  .code-line.hl {
+    background: rgba(59, 130, 246, 0.16);
+    border-left: 2px solid #60a5fa;
+    padding-left: 4px;
+  }
+
+  .code-ln {
+    color: var(--studio-code-ln);
+    text-align: right;
+    user-select: none;
+    font-size: 11px;
+  }
+
+  .tok-kw { color: var(--studio-code-kw); font-weight: 600; }
+  .tok-fn { color: var(--studio-code-fn); }
+  .tok-str { color: var(--studio-code-str); }
+  .tok-num { color: var(--studio-code-num); }
+  .tok-cmt { color: var(--studio-code-cmt); font-style: italic; }
+
+  /* Function Reference Pills (grounded in docs/Screen & docs/PsychBasic) */
+  .fn-ref-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .fn-chip {
+    appearance: none;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #0f172a);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .fn-chip:hover {
+    background: var(--accent, #f1f5f9);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .fn-chip[aria-pressed="true"] {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .fn-doc-drawer {
+    margin-top: 8px;
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+    border-left: 3px solid var(--primary, #2563eb);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .fn-doc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .fn-doc-sig {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    color: var(--primary, #2563eb);
+    font-weight: 700;
+    word-break: break-all;
+  }
+
+  .fn-doc-src {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  .fn-doc-body {
+    margin: 4px 0 0;
+    color: var(--foreground, #1e293b);
+    line-height: 1.5;
+  }
+
+  .fn-doc-caution {
+    margin-top: 5px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: var(--muted, #f1f5f9);
+    font-size: 11.5px;
+    color: var(--muted-foreground, #475569);
+  }
+
+  /* Explanations & Beginner Traps */
+  .why-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .why-item {
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 9px 11px;
+    font-size: 12.5px;
+  }
+
+  .why-item code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--muted, #f1f5f9);
+    color: var(--primary, #2563eb);
+    font-weight: 600;
+  }
+
+  .why-item p {
+    margin: 4px 0 0;
+    color: var(--muted-foreground, #475569);
+    font-size: 12px;
+  }
+
+  .trap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .trap-item {
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-left: 3px solid var(--destructive, #dc2626);
+    border-radius: calc(var(--radius, 8px) - 2px);
+    padding: 9px 11px;
+  }
+
+  .trap-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--destructive, #dc2626);
+    margin-bottom: 3px;
+  }
+
+  .trap-desc {
+    font-size: 12px;
+    color: var(--foreground, #1f2937);
+    margin: 0;
+  }
+
+  .trap-fix {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #475569);
+  }
+
+  /* Design Checklist Sub-tabs */
+  .check-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .check-tab {
+    appearance: none;
+    border: 1px solid var(--border, #d1d5db);
+    background: var(--background, #ffffff);
+    color: var(--muted-foreground, #475569);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .check-tab[aria-selected="true"] {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .checklist-ul {
+    margin: 0;
+    padding-left: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.2px;
+  }
+
+  .log-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 6px;
+    background: var(--background, #ffffff);
+  }
+
+  .log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+  }
+
+  .log-table th, .log-table td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    white-space: nowrap;
+  }
+
+  .log-table th {
+    background: var(--muted, #f1f5f9);
+    color: var(--muted-foreground, #475569);
+    font-weight: 700;
+  }
+
+  .log-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .badge-soft {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    background: var(--secondary, #eff6ff);
+    color: var(--secondary-foreground, #1e40af);
+    border: 1px solid var(--border, #dbeafe);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .paradigm-tab, .btn, .stage-btn, .rt-fill-1, .rt-fill-2, .stage-progress-fill {
+      transition: none !important;
+    }
+  }
+</style>
+
+<style id="gh-pages-shell">
+  body { max-width: 1380px !important; margin: 0 auto !important; padding: 16px 20px 40px !important; }
+  .gh-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; padding:8px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:13px; color:#0f172a; }
+  .gh-topbar a { color:#2563eb; text-decoration:none; font-weight:700; }
+  .gh-topbar a:hover { text-decoration:underline; }
+  .gh-topbar-links { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; }
+  .gh-topbar-links a { color:#475569; font-weight:600; }
+  .gh-topbar-links a.cur { color:#2563eb; font-weight:700; text-decoration:underline; }
+  @media (prefers-color-scheme: dark) {
+    .gh-topbar { background:#111827; border-color:#334155; color:#f1f5f9; }
+    .gh-topbar a { color:#60a5fa; }
+    .gh-topbar-links a { color:#94a3b8; }
+    .gh-topbar-links a.cur { color:#60a5fa; }
+  }
+</style>
+
+</head>
+<body>
+<div class="gh-topbar"><a href="./index.html">← 5개 시안 갤러리</a><span>시안 C · CogExp Studio (대표 인지과제 역설계실)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="">B. 온톨로지</a><a href="./c-paradigms.html" class="cur">C. 인지과제</a><a href="./d-reference.html" class="">D. 사전</a><a href="./e-clinic.html" class="">E. 클리닉</a></div></div>
+
+<div class="studio-root" id="studioRoot">
+
+  <!-- Top Header -->
+  <header class="studio-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M8 21h8"></path>
+          <path d="M12 17v4"></path>
+          <path d="M7 10h2l1.5-3 2.5 6 1.5-3H17"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>
+          CogExp Studio
+          <span class="brand-pill">대표 인지과제 역설계 시뮬레이터</span>
+          <span class="brand-pill">Pure PTB-3</span>
+        </h1>
+        <p>4종 대표 인지실험을 직접 체험하고, 각 시행(Trial) 단계의 Psychtoolbox-3 (<code>Screen</code>) 코드를 실시간으로 해부합니다.</p>
+      </div>
+    </div>
+    <div class="header-telemetry">
+      <span class="telem-chip"><span class="telem-dot" id="runDot"></span><span id="runStateLabel">실행 중</span></span>
+      <span class="telem-chip">60 Hz · IFI 16.67 ms</span>
+      <span class="telem-chip" id="trialCountChip">Trial #1</span>
+    </div>
+  </header>
+
+  <!-- 4 Interactive Cognitive Paradigm Tabs -->
+  <nav class="paradigm-bar" role="tablist" aria-label="인지과제 패러다임 선택" id="paradigmTablist">
+    <button type="button" class="paradigm-tab" role="tab" id="tab-stroop" data-paradigm="stroop" aria-selected="true" tabindex="0">
+      <span class="tab-num">1</span>
+      <span>Stroop 과제</span>
+      <span class="tab-sub">색상-단어 간섭</span>
+    </button>
+    <button type="button" class="paradigm-tab" role="tab" id="tab-posner" data-paradigm="posner" aria-selected="false" tabindex="-1">
+      <span class="tab-num">2</span>
+      <span>Posner 단서 과제</span>
+      <span class="tab-sub">공간 주의 · SOA</span>
+    </button>
+    <button type="button" class="paradigm-tab" role="tab" id="tab-search" data-paradigm="search" aria-selected="false" tabindex="-1">
+      <span class="tab-num">3</span>
+      <span>Visual Search (L/T)</span>
+      <span class="tab-sub">10×10 · Rich/Sparse</span>
+    </button>
+    <button type="button" class="paradigm-tab" role="tab" id="tab-stepping" data-paradigm="stepping" aria-selected="false" tabindex="-1">
+      <span class="tab-num">4</span>
+      <span>Stepping Feet 착시</span>
+      <span class="tab-sub">격자 대비 · Wiggle</span>
+    </button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="studio-grid" role="tabpanel" id="studioPanel" aria-labelledby="tab-stroop">
+
+    <!-- LEFT COLUMN: Experimental Monitor + Timeline + Parameters + Telemetry -->
+    <section class="col-stack" aria-label="실험 모니터 및 파라미터 제어">
+
+      <!-- Live Experimental Monitor -->
+      <div class="monitor-shell" id="monitorShell">
+        <div class="monitor-hud">
+          <div class="hud-left">
+            <span class="hud-badge stage-pill" id="hudStage">Stage 1 · Fixation</span>
+            <span class="hud-badge" id="hudCondition">Congruent</span>
+          </div>
+          <div class="hud-right">
+            <span id="hudClock">t = 0 ms</span>
+            <span id="hudFrames">0 fr</span>
+          </div>
+        </div>
+
+        <div class="monitor-viewport">
+          <canvas id="expCanvas" width="640" height="400" aria-label="PTB-3 실험 자극 시뮬레이션 모니터"></canvas>
+        </div>
+
+        <!-- Interactive Response Bar -->
+        <div class="response-bar" id="responseBar">
+          <div class="response-prompt" id="responsePrompt">단어의 <strong>글자색(잉크색)</strong>을 선택하세요:</div>
+          <div class="response-btns" id="responseBtns"></div>
+        </div>
+      </div>
+
+      <!-- Transport & Interactive Stage Timeline -->
+      <div class="panel-card">
+        <div class="transport-row">
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnPlayPause">⏸ 일시정지</button>
+            <button type="button" class="btn" id="btnStep">⏭ 다음 단계</button>
+            <button type="button" class="btn" id="btnReset">↺ 새 시행</button>
+          </div>
+          <span class="panel-caption" id="timelineHint">각 단계를 클릭하면 해당 시점으로 즉시 점프하고 오른쪽 코드가 동기화됩니다.</span>
+        </div>
+        <div class="timeline-track" id="timelineTrack" role="group" aria-label="시행 타임라인 단계"></div>
+      </div>
+
+      <!-- Paradigm-Specific Parameter Controls -->
+      <div class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">🎛️ 실험 파라미터 (실시간 모니터 &amp; 코드 반영)</h2>
+          <span class="badge-soft" id="paramSummaryBadge">실시간 동기화</span>
+        </div>
+        <div class="controls-grid" id="controlsContainer"></div>
+      </div>
+
+      <!-- Live Behavioral Telemetry & RT Summary -->
+      <div class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">📊 실시간 체험 데이터 (Live RT &amp; 정확도)</h2>
+          <button type="button" class="btn btn-sm" id="btnClearStats">기록 초기화</button>
+        </div>
+        <div class="metrics-grid" id="metricsGrid"></div>
+        <div class="rt-compare-bar" id="rtCompareBar"></div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Pure PTB-3 Code Anatomy + Why + Traps + Design Checklist -->
+    <section class="col-stack" aria-label="PTB-3 코드 해부 및 실험 설계 가이드">
+
+      <!-- Pure PTB-3 Code Anatomy Panel -->
+      <div class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">🧬 코드 해부 (Pure PTB-3) <span class="badge-soft" id="codeStageBadge">Stage 1</span></h2>
+          <div class="btn-group">
+            <div class="seg-group" role="group" aria-label="코드 주석 표시 모드">
+              <button type="button" class="seg-btn" id="modeCommented" aria-pressed="true">초보자 주석 보기</button>
+              <button type="button" class="seg-btn" id="modeClean" aria-pressed="false">제출용 깔끔 코드</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnCopyCode">📋 복사</button>
+          </div>
+        </div>
+
+        <div class="code-surface" id="codeSurface" aria-label="Psychtoolbox-3 MATLAB 코드"></div>
+
+        <!-- Grounded docs/Screen & docs/PsychBasic Function Reference Chips -->
+        <div class="fn-ref-strip" id="fnRefStrip" aria-label="사용된 PTB-3 공식 함수 레퍼런스"></div>
+        <div class="fn-doc-drawer" id="fnDocDrawer" hidden></div>
+      </div>
+
+      <!-- Why Each Line Exists (Stage-Specific Korean Explanation) -->
+      <div class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">💡 왜 이 코드가 필요한가?</h2>
+          <span class="panel-caption" id="whyStageLabel">현재 단계 핵심 원리</span>
+        </div>
+        <ul class="why-list" id="whyList"></ul>
+      </div>
+
+      <!-- Beginner Traps -->
+      <div class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">⚠️ 초보자 단골 함정 (Beginner Traps)</h2>
+          <span class="panel-caption">docs/Screen · docs/PsychBasic 근거</span>
+        </div>
+        <div class="trap-list" id="trapList"></div>
+      </div>
+
+      <!-- Experimental Design Checklist -->
+      <div class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">📋 실험 설계 체크리스트 &amp; 데이터 로깅</h2>
+          <span class="panel-caption">실제 논문·과제 수준 설계 기준</span>
+        </div>
+        <div class="check-tabs" role="tablist" aria-label="설계 체크리스트 항목" id="checkTabs">
+          <button type="button" class="check-tab" role="tab" data-check="counterbalance" aria-selected="true">균형배치</button>
+          <button type="button" class="check-tab" role="tab" data-check="pseudorand" aria-selected="false">의사무작위화</button>
+          <button type="button" class="check-tab" role="tab" data-check="logging" aria-selected="false">데이터 로깅 컬럼</button>
+        </div>
+        <div id="checkBody"></div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. CURATED PTB-3 OFFICIAL DOCS REFERENCE (Grounded in docs/Screen & docs/PsychBasic)
+   * ========================================================================= */
+  const PTB_DOCS = {
+    OpenWindow: {
+      name: "Screen('OpenWindow')",
+      source: 'docs/Screen/OpenWindow.md',
+      sig: "[w, rect] = Screen('OpenWindow', screenNumber [, color] [, rect]);",
+      summary: '온스크린 실험 창을 엽니다. 0번이 메뉴바가 있는 메인 화면이며, 좌표 원점 (0, 0)은 화면 왼쪽 위입니다. 창을 여닫는 데 1~3초(불안정 시 최대 15초)가 걸리므로 시행마다 열지 말고 실험 시작에 딱 한 번만 열어야 합니다.',
+      caution: 'rect를 지정한 부분 창 모드는 디버깅에만 편하며 자극 시작 시점 타이밍과 타임스탬프 정확도를 해치므로, 본 실험에서는 반드시 전체화면으로 엽니다.'
+    },
+    Flip: {
+      name: "Screen('Flip')",
+      source: 'docs/Screen/Flip.md',
+      sig: "[VBLTimestamp, StimulusOnsetTime, FlipTimestamp, Missed] = Screen('Flip', w [, when] [, dontclear]);",
+      summary: '백버퍼에 그린 자극을 모니터 수직 귀선(vertical retrace)에 동기화해 화면에 제시하고, 완료 타임스탬프(VBLTimestamp, StimulusOnsetTime)를 반환합니다. when > 0이면 그 시각 이후 첫 귀선 경계에 Flip합니다.',
+      caution: 'dontclear 기본값(0)은 Flip 뒤 버퍼를 배경색으로 지웁니다. 정확한 프레임 예약을 위해 vbl + (nFrames - 0.5) * ifi 패턴을 사용하세요.'
+    },
+    GetFlipInterval: {
+      name: "Screen('GetFlipInterval')",
+      source: 'docs/Screen/GetFlipInterval.md',
+      sig: "[ifi, nrValidSamples, stddev] = Screen('GetFlipInterval', w);",
+      summary: '온스크린 창의 모니터 Flip 간격(IFI, 초 단위)을 1ms 미만 정밀도로 반환합니다. OpenWindow 시 최소 50개 표본(목표 표준편차 < 100us)으로 자동 보정된 캐시 값을 즉시 돌려줍니다.',
+      caution: '고배율 안티앨리어싱이나 프레임 순차 스테레오 모드에서는 Flip 간격이 주사율 역수의 2배가 될 수 있습니다.'
+    },
+    DrawLines: {
+      name: "Screen('DrawLines')",
+      source: 'docs/Screen/DrawLines.md',
+      sig: "Screen('DrawLines', w, xy [, width] [, colors] [, center] [, smooth]);",
+      summary: '2행 × 2N열 행렬 xy의 연속된 열 쌍(시작점·끝점)으로 여러 선분을 한 번에 빠르게 그립니다. 모든 좌표는 center(기본 [0 0]) 기준 상대 좌표이므로 응시점(+) 그리기에 최적입니다.',
+      caution: 'smooth를 1(안티앨리어싱) 또는 2(고품질)로 켜려면 반드시 Screen(\'BlendFunction\')으로 알파 블렌딩을 먼저 활성화해야 합니다.'
+    },
+    BlendFunction: {
+      name: "Screen('BlendFunction')",
+      source: 'docs/Screen/BlendFunction.md',
+      sig: "Screen('BlendFunction', w, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);",
+      summary: '창 단위로 알파 블렌딩 모드를 설정합니다. 기본값(GL_ONE, GL_ZERO)은 블렌딩이 꺼져 기존 픽셀을 덮어쓰며, 안티앨리어싱 선/점과 투명 마스크 텍스처를 그리려면 GL_SRC_ALPHA / GL_ONE_MINUS_SRC_ALPHA 조합이 필수입니다.',
+      caution: '블렌딩 설정은 창마다 독립적으로 유지되므로 OpenWindow 직후 한 번 설정해 두면 됩니다.'
+    },
+    FillRect: {
+      name: "Screen('FillRect')",
+      source: 'docs/Screen/FillRect.md',
+      sig: "Screen('FillRect', w [, color] [, rect]);",
+      summary: '단일 사각형 또는 4행 × N열 행렬(각 열이 [left; top; right; bottom])로 N개 사각형을 한 번의 GPU 호출로 일괄 채웁니다. for 루프 반복 호출보다 훨씬 빠릅니다.',
+      caution: 'rect를 생략해 창 전체를 채우면 해당 창의 배경 지우기 색상(clear color) 자체가 바뀌어 이후 Screen(\'Flip\')도 새 색으로 지우게 됩니다.'
+    },
+    FrameRect: {
+      name: "Screen('FrameRect')",
+      source: 'docs/Screen/FrameRect.md',
+      sig: "Screen('FrameRect', w [, color] [, rect] [, penWidth]);",
+      summary: '지정한 사각형 영역의 외곽선(테두리)을 그립니다. FillRect와 동일하게 4행 × N열 rect 행렬과 3×N color 행렬, 사각형별 penWidth 벡터로 일괄 그리기를 지원합니다.',
+      caution: 'Posner 과제에서 두 주변 박스를 한 번에 그릴 때 4×2 rect 행렬과 [2 7] penWidth 벡터를 넘기면 코드가 간결하고 프레임 드롭을 줄입니다.'
+    },
+    FillPoly: {
+      name: "Screen('FillPoly')",
+      source: 'docs/Screen/FillPoly.md',
+      sig: "Screen('FillPoly', w [, color], pointList [, isConvex]);",
+      summary: '각 행이 꼭짓점 (x, y)인 pointList 다각형 내부를 채웁니다. Wiggle 착시의 평행사변형처럼 기울어진 블록을 그릴 때 사용합니다.',
+      caution: '오목(concave) 다각형은 볼록 다각형보다 30배 이상, 자기교차 다각형은 2000배 이상 느립니다. 평행사변형처럼 볼록함이 확실할 때는 반드시 isConvex = 1을 넘겨 검사를 생략하세요.'
+    },
+    TextSize: {
+      name: "Screen('TextSize')",
+      source: 'docs/Screen/TextSize.md',
+      sig: "oldSize = Screen('TextSize', w [, textSize]);",
+      summary: '지정한 창의 텍스트 글꼴 크기를 조회하거나 변경합니다. 초기 기본 크기는 운영체제마다 다르므로 실험 시작 시 명시적으로 지정해야 합니다.',
+      caution: '글꼴 크기는 창 상태(state)로 유지되므로, 자극 텍스트와 안내문 크기가 다를 때는 그리기 직전에 원하는 크기로 맞춰 주세요.'
+    },
+    DrawFormattedText: {
+      name: 'DrawFormattedText',
+      source: 'docs/PsychBasic/DrawFormattedText.md',
+      sig: "[nx, ny, textbounds] = DrawFormattedText(w, tstring, 'center', 'center', color);",
+      summary: '창(또는 winRect)을 기준으로 문자열을 중앙·좌우 정렬하고 \\n 줄바꿈까지 처리해 그립니다. 한 줄 자극(예: Stroop 단어) 중앙 배치에 가장 널리 쓰입니다.',
+      caution: '배치와 textbounds는 근사치이며 여러 줄 텍스트는 세로 중앙이 다소 어긋날 수 있습니다. 비-ASCII(한글) 문자열에서는 wrapat 자동 줄바꿈이 불안정할 수 있으니 직접 \\n을 넣으세요.'
+    },
+    KbCheck: {
+      name: 'KbCheck',
+      source: 'docs/PsychBasic/KbCheck.md',
+      sig: "[keyIsDown, secs, keyCode, deltaSecs] = KbCheck;",
+      summary: '현재 눌린 키 상태를 즉시 폴링하여 GetSecs 기준 시각 secs와 256원소 논리 배열 keyCode를 반환합니다. 자극 제시 후 RT = secs - stimOnset으로 반응시간을 계산합니다.',
+      caution: '반응시간 오차는 최소 deltaSecs 이상이며 일반 USB 키보드 자체의 지연(최대 ~50ms)이 더해집니다. 명령창 문자 누출을 막으려면 ListenChar(2) / 종료 시 ListenChar(0)을 짝지어 쓰세요.'
+    },
+    KbWait: {
+      name: 'KbWait',
+      source: 'docs/PsychBasic/KbWait.md',
+      sig: "[secs, keyCode] = KbWait([], 2, deadline);",
+      summary: '키 입력이 발생할 때까지 대기합니다. forWhat = 2는 이전 키가 모두 떼어진 뒤 첫 눌림을 기다리는 단일 입력 모드입니다.',
+      caution: 'KbWait는 CPU 부하를 줄이기 위해 루프마다 5ms씩 쉬므로(polling sleep), 모든 RT에 최대 5ms의 불확실성이 더해집니다. 정밀 RT 측정에는 KbCheck 루프나 KbQueue를 쓰세요.'
+    },
+    KbName: {
+      name: 'KbName',
+      source: 'docs/PsychBasic/KbName.md',
+      sig: "KbName('UnifyKeyNames'); rKey = KbName('r');",
+      summary: '키 이름 문자열과 256원소 keyCode 인덱스를 상호 변환합니다. 스크립트 맨 앞에서 KbName(\'UnifyKeyNames\')를 호출하면 Windows·macOS·Linux 간 키 이름이 macOS 표준으로 통일됩니다.',
+      caution: '항상 US 키보드 배열을 가정하며, 숫자 키코드를 하드코딩하면 OS가 바뀔 때 오동작합니다. 반드시 KbName으로 이름을 코드로 변환해 사용하세요.'
+    },
+    RestrictKeysForKbCheck: {
+      name: 'RestrictKeysForKbCheck',
+      source: 'docs/PsychBasic/RestrictKeysForKbCheck.md',
+      sig: "RestrictKeysForKbCheck([rKey, bKey, gKey, yKey, escKey]);",
+      summary: 'KbCheck와 KbWait가 검사할 키를 실험에 필요한 하위 집합으로 제한합니다. 실험 종료 시 RestrictKeysForKbCheck([])로 모든 키를 복원합니다.',
+      caution: '노트북 특수 기능 키가 항상 눌린 것으로 보고되는 "stuck key" 문제를 우회하고, macOS에서는 검사 키 수에 비례하는 KbCheck 소요 시간을 크게 단축합니다.'
+    },
+    GetSecs: {
+      name: 'GetSecs',
+      source: 'docs/PsychBasic/GetSecs.md',
+      sig: "t = GetSecs;",
+      summary: '운영체제 최고 정밀도 실시간 시계(macOS mach_absolute_time, Windows QueryPerformanceCounter, Linux gettimeofday)로 현재 시각을 초 단위로 반환합니다.',
+      caution: 'MEX 함수를 처음 호출할 때 디스크 로딩으로 수백 ms가 걸릴 수 있으므로, 본 시행 전에 GetSecs·KbCheck·WaitSecs를 미리 한 번씩 워밍업 호출해 두세요.'
+    },
+    WaitSecs: {
+      name: 'WaitSecs',
+      source: 'docs/PsychBasic/WaitSecs.md',
+      sig: "WaitSecs('UntilTime', targetTime);",
+      summary: '지정 시간 또는 절대 시각까지 약 1ms 수준 정밀도로 대기합니다. \'UntilTime\' 형식은 오차가 누적되지 않는 무드리프트(drift-free) 대기입니다.',
+      caution: 'macOS와 Windows MATLAB에서는 WaitSecs 대기 중 Ctrl-C 중단 키가 무시되므로 과도하게 긴 대기 시간을 넘기지 말고 짧은 루프 + ESC 확인을 권장합니다.'
+    },
+    MakeTexture: {
+      name: "Screen('MakeTexture')",
+      source: 'docs/Screen/MakeTexture.md',
+      sig: "texPtr = Screen('MakeTexture', w, imageMatrix [, optimizeForDrawAngle=0] [, specialFlags=0]);",
+      summary: '2D/3D 이미지 행렬(휘도, LA, RGB, RGBA)을 OpenGL 텍스처로 변환해 핸들을 반환합니다. Visual Search의 L/T 자극을 실험 시작 전에 한 번만 텍스처로 올려 두면 시행마다 고속 회전 렌더링이 가능합니다.',
+      caution: 'RGBA의 알파 투명도를 적용하려면 Screen(\'BlendFunction\')이 필요하며, 시행 루프 안에서 반복 생성하면 GPU 메모리가 누수되므로 반드시 루프 밖에서 만들고 종료 시 Screen(\'Close\')하세요.'
+    },
+    Priority: {
+      name: 'Priority',
+      source: 'docs/PsychBasic/Priority.md',
+      sig: "oldPriority = Priority([newPriority]);",
+      summary: '스크립트 실행을 실시간(realtime) 스케줄링으로 올려 다른 앱이나 백그라운드 작업이 애니메이션·타이밍에 간섭하는 것을 줄입니다. 종료 시 반드시 Priority(0)으로 복원해야 합니다.',
+      caution: 'Windows에서는 레벨 2가 키보드(Ctrl-Alt-Delete 포함)를 차단할 수 있어 일반적으로 레벨 1이 권장 상한이며, macOS에서는 Flip이나 WaitSecs로 CPU를 양보하지 않으면 커널이 우선순위를 0으로 강등합니다.'
+    },
+    DrawTextures: {
+      name: "Screen('DrawTextures')",
+      source: 'docs/Screen/DrawTextures.md',
+      sig: "Screen('DrawTextures', w, texPtrs, [], dstRects, rotAngles);",
+      summary: '미리 만든 텍스처(L, T)를 4×N dstRects 위치와 1×N rotAngles 회전 각도로 한 번의 호출에 일괄 그립니다. Visual Search 배열 렌더링의 표준 최적화 기법입니다.',
+      caution: '복수 설정을 넘기는 모든 인자의 항목 수(N)가 정확히 일치해야 합니다. 텍스처 생성은 실험 시작 전에 Screen(\'MakeTexture\')로 미리 끝내 두세요.'
+    }
+  };
+
+  /* =========================================================================
+   * 2. PARADIGM DEFINITIONS (Stages, Code Templates, Explanations, Traps, Checklists)
+   * ========================================================================= */
+  const STROOP_COLORS = [
+    { id: 'red',    word: '빨강', label: '빨강', key: 'r', kbd: 'R / 1', hex: '#ef4444', rgb: '[239 68 68]' },
+    { id: 'blue',   word: '파랑', label: '파랑', key: 'b', kbd: 'B / 2', hex: '#3b82f6', rgb: '[59 130 246]' },
+    { id: 'green',  word: '초록', label: '초록', key: 'g', kbd: 'G / 3', hex: '#22c55e', rgb: '[34 197 94]' },
+    { id: 'yellow', word: '노랑', label: '노랑', key: 'y', kbd: 'Y / 4', hex: '#facc15', rgb: '[250 204 21]' }
+  ];
+
+  const PARADIGMS = {
+    stroop: {
+      id: 'stroop',
+      title: 'Stroop 과제',
+      fnRefs: ['OpenWindow', 'TextSize', 'DrawLines', 'DrawFormattedText', 'Flip', 'KbName', 'RestrictKeysForKbCheck', 'KbCheck', 'GetSecs'],
+      stages: [
+        { id: 'fix',  name: '응시점 (Fixation)', duration: () => 500 },
+        { id: 'stim', name: '단어 자극 & 반응',   duration: (p) => p.maxRespMs },
+        { id: 'fb',   name: '피드백 (Feedback)',  duration: () => 600 },
+        { id: 'iti',  name: '시행 간격 (ITI)',    duration: () => 500 }
+      ],
+      buildCode(p, st, stageIdx, commented) {
+        const bgVal = p.bgMode === 'gray' ? '[128 128 128]' : '[0 0 0]';
+        const cItem = st.stroop.ink;
+        const wItem = st.stroop.word;
+        const condStr = st.stroop.isCongruent ? 'Congruent' : 'Incongruent';
+        const maxSec = (p.maxRespMs / 1000).toFixed(2);
+        const fz = p.fontSize;
+
+        if (stageIdx === 0) {
+          return commented ? [
+            { t: `% [Stage 1] 화면 초기화 & 중앙 응시점(Fixation) 제시`, hl: true },
+            { t: `KbName('UnifyKeyNames');  % OS별 키 이름을 macOS 표준으로 통일` },
+            { t: `respKeys = [KbName('r') KbName('b') KbName('g') KbName('y') KbName('ESCAPE')];` },
+            { t: `RestrictKeysForKbCheck(respKeys);  % 불필요한 키·노트북 stuck key 차단` },
+            { t: `[w, rect] = Screen('OpenWindow', 0, ${bgVal});  % 전체화면 1회 오픈` },
+            { t: `[xCenter, yCenter] = RectCenter(rect);` },
+            { t: `ifi = Screen('GetFlipInterval', w);  % 모니터 1프레임 간격(초) 조회` },
+            { t: `Screen('BlendFunction', w, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  % 선 스무딩 필수` },
+            { t: `crossXY = [-14 14 0 0; 0 0 -14 14];  % 2행x4열(수평선 1개 + 수직선 1개)`, hl: true },
+            { t: `Screen('DrawLines', w, crossXY, 3, [255 255 255], [xCenter yCenter], 2);`, hl: true },
+            { t: `vblFix = Screen('Flip', w);  % 수직 귀선에 동기화해 응시점 제시`, hl: true }
+          ] : [
+            { t: `KbName('UnifyKeyNames');` },
+            { t: `RestrictKeysForKbCheck([KbName('r') KbName('b') KbName('g') KbName('y') KbName('ESCAPE')]);` },
+            { t: `[w, rect] = Screen('OpenWindow', 0, ${bgVal});` },
+            { t: `[xCenter, yCenter] = RectCenter(rect);` },
+            { t: `ifi = Screen('GetFlipInterval', w);` },
+            { t: `Screen('BlendFunction', w, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);` },
+            { t: `crossXY = [-14 14 0 0; 0 0 -14 14];`, hl: true },
+            { t: `Screen('DrawLines', w, crossXY, 3, 255, [xCenter yCenter], 2);`, hl: true },
+            { t: `vblFix = Screen('Flip', w);`, hl: true }
+          ];
+        }
+        if (stageIdx === 1) {
+          return commented ? [
+            { t: `% [Stage 2] Stroop 자극 제시 (${condStr}: 단어='${wItem.word}', 잉크=${cItem.label})`, hl: true },
+            { t: `Screen('TextSize', w, ${fz});  % 현재 슬라이더 글자 크기 적용`, hl: true },
+            { t: `DrawFormattedText(w, '${wItem.word}', 'center', 'center', ${cItem.rgb});`, hl: true },
+            { t: `% 응시점 0.5초 후 다음 수직 귀선에 정확히 자극 제시 (0.5*ifi 여유)`, hl: true },
+            { t: `fixFrames = round(0.500 / ifi);` },
+            { t: `[~, stimOnset] = Screen('Flip', w, vblFix + (fixFrames - 0.5) * ifi);`, hl: true },
+            { t: `` },
+            { t: `% KbWait(5ms 폴링 오차) 대신 KbCheck 루프로 정밀 반응시간(RT) 측정` },
+            { t: `deadline = stimOnset + ${maxSec};  % 제한시간 ${p.maxRespMs} ms` },
+            { t: `respKey = NaN; rt = NaN;` },
+            { t: `while GetSecs < deadline`, hl: true },
+            { t: `    [keyIsDown, secs, keyCode] = KbCheck;`, hl: true },
+            { t: `    if keyIsDown`, hl: true },
+            { t: `        rt = secs - stimOnset;  % 자극 제시 시점 기준 RT(초)`, hl: true },
+            { t: `        respKey = find(keyCode, 1);  % 첫 번째 눌린 키코드`, hl: true },
+            { t: `        break;` },
+            { t: `    end` },
+            { t: `end` }
+          ] : [
+            { t: `Screen('TextSize', w, ${fz});`, hl: true },
+            { t: `DrawFormattedText(w, '${wItem.word}', 'center', 'center', ${cItem.rgb});`, hl: true },
+            { t: `fixFrames = round(0.500 / ifi);` },
+            { t: `[~, stimOnset] = Screen('Flip', w, vblFix + (fixFrames - 0.5) * ifi);`, hl: true },
+            { t: `deadline = stimOnset + ${maxSec};` },
+            { t: `respKey = NaN; rt = NaN;` },
+            { t: `while GetSecs < deadline`, hl: true },
+            { t: `    [keyIsDown, secs, keyCode] = KbCheck;`, hl: true },
+            { t: `    if keyIsDown` },
+            { t: `        rt = secs - stimOnset;`, hl: true },
+            { t: `        respKey = find(keyCode, 1);` },
+            { t: `        break;` },
+            { t: `    end` },
+            { t: `end` }
+          ];
+        }
+        if (stageIdx === 2) {
+          return commented ? [
+            { t: `% [Stage 3] 정오답 판정 및 피드백(Feedback) 제시 (600 ms)`, hl: true },
+            { t: `correctKey = KbName('${cItem.key}');  % 정답은 단어 뜻이 아닌 잉크색('${cItem.label}')`, hl: true },
+            { t: `isCorrect = ~isnan(respKey) && (respKey == correctKey);`, hl: true },
+            { t: `if isnan(respKey)` },
+            { t: `    fbMsg = '시간 초과'; fbCol = [250 204 21];` },
+            { t: `elseif isCorrect` },
+            { t: `    fbMsg = sprintf('정답! (%.0f ms)', rt * 1000); fbCol = [34 197 94];` },
+            { t: `else` },
+            { t: `    fbMsg = '오답 (글자색을 누르세요)'; fbCol = [239 68 68];` },
+            { t: `end` },
+            { t: `Screen('TextSize', w, 32);` },
+            { t: `DrawFormattedText(w, fbMsg, 'center', 'center', fbCol);`, hl: true },
+            { t: `vblFb = Screen('Flip', w);  % 반응 직후 다음 프레임에 피드백 표시`, hl: true }
+          ] : [
+            { t: `correctKey = KbName('${cItem.key}');`, hl: true },
+            { t: `isCorrect = ~isnan(respKey) && (respKey == correctKey);`, hl: true },
+            { t: `if isnan(respKey), fbMsg = '시간 초과'; fbCol = [250 204 21];` },
+            { t: `elseif isCorrect,  fbMsg = sprintf('정답! (%.0f ms)', rt*1000); fbCol = [34 197 94];` },
+            { t: `else,              fbMsg = '오답'; fbCol = [239 68 68]; end` },
+            { t: `Screen('TextSize', w, 32);` },
+            { t: `DrawFormattedText(w, fbMsg, 'center', 'center', fbCol);`, hl: true },
+            { t: `vblFb = Screen('Flip', w);`, hl: true }
+          ];
+        }
+        return commented ? [
+          { t: `% [Stage 4] 시행 간격(ITI 500 ms) 및 데이터 행 저장`, hl: true },
+          { t: `% Flip의 기본 dontclear=0 덕분에 아무것도 안 그리고 Flip하면 배경색으로 지워짐` },
+          { t: `fbFrames = round(0.600 / ifi);` },
+          { t: `vblITI = Screen('Flip', w, vblFb + (fbFrames - 0.5) * ifi);`, hl: true },
+          { t: `` },
+          { t: `% 이전 시행 키가 계속 눌린 채 다음 시행으로 넘어가는 것을 방지` },
+          { t: `KbReleaseWait;  % 모든 키가 떼어질 때까지 대기`, hl: true },
+          { t: `WaitSecs('UntilTime', vblITI + 0.500);  % 무드리프트(drift-free) 절대시각 대기`, hl: true },
+          { t: `` },
+          { t: `% 실험 종료 시 반드시 정리 (try/catch 내부 권장)` },
+          { t: `% RestrictKeysForKbCheck([]); ListenChar(0); sca;` }
+        ] : [
+          { t: `fbFrames = round(0.600 / ifi);` },
+          { t: `vblITI = Screen('Flip', w, vblFb + (fbFrames - 0.5) * ifi);`, hl: true },
+          { t: `KbReleaseWait;`, hl: true },
+          { t: `WaitSecs('UntilTime', vblITI + 0.500);`, hl: true }
+        ];
+      },
+      whyByStage: [
+        [
+          { code: "Screen('DrawLines', w, crossXY, 3, 255, [xCenter yCenter], 2)", desc: '선분 2개(수평·수직)를 2×4 행렬 한 번으로 전달하고 center를 화면 중심으로 지정해 응시점을 깔끔하게 그립니다. smooth=2를 쓰려면 BlendFunction이 먼저 켜져 있어야 합니다.' },
+          { code: 'RestrictKeysForKbCheck(respKeys)', desc: '반응 키(R/B/G/Y)와 ESC만 검사하도록 제한해, 노트북 특수 키의 stuck key 오작동을 막고 macOS에서 KbCheck 속도를 높입니다.' }
+        ],
+        [
+          { code: "[~, stimOnset] = Screen('Flip', w, vblFix + (fixFrames - 0.5) * ifi)", desc: 'Flip의 2번째 반환값 StimulusOnsetTime을 기준으로 삼아야 실제 모니터에 단어가 뜬 순간부터 정확한 RT를 잴 수 있습니다. 0.5*ifi를 빼는 이유는 목표 귀선 직전에 명령을 넣어 프레임 밀림을 막기 위함입니다.' },
+          { code: 'while GetSecs < deadline ... KbCheck', desc: 'KbWait는 5ms 간격으로 슬립하며 폴링해 모든 RT에 최대 5ms 오차를 더합니다. Stroop처럼 수십 ms의 간섭 효과를 비교할 때는 KbCheck 폴링 루프가 표준입니다.' }
+        ],
+        [
+          { code: "DrawFormattedText(w, fbMsg, 'center', 'center', fbCol)", desc: '한 줄 텍스트는 DrawFormattedText의 \'center\', \'center\' 정렬이 가장 정확합니다. 이전 자극의 TextSize가 창 상태에 남아 있으므로 피드백용 크기(32)로 다시 지정합니다.' },
+          { code: "correctKey = KbName(inkKey)", desc: 'Stroop 과제의 핵심은 단어의 의미(자동 읽기)를 억제하고 글자의 잉크색에 반응하는 것입니다. 키코드는 OS마다 다르므로 숫자 하드코딩 대신 KbName을 씁니다.' }
+        ],
+        [
+          { code: "Screen('Flip', w, vblFb + (fbFrames - 0.5) * ifi)", desc: '아무 자극도 그리지 않고 Flip하면 기본 dontclear=0 규칙에 따라 창 배경색으로 자동 지워져 깔끔한 공백 ITI가 시작됩니다.' },
+          { code: "WaitSecs('UntilTime', vblITI + 0.500)", desc: '구간 대기 WaitSecs(0.5) 대신 절대 시각 기반 UntilTime을 쓰면 직전 코드 실행 시간만큼 지연이 누적되는 드리프트(drift)를 방지합니다.' }
+        ]
+      ],
+      traps: [
+        { title: '1. KbWait로 반응시간(RT)을 측정하는 실수', desc: 'docs/PsychBasic/KbWait.md에 명시된 대로 KbWait는 CPU 절약을 위해 매 확인 사이 5ms를 쉽니다. 60ms 수준의 Stroop 효과에 불필요한 5ms 잡음이 섞입니다.', fix: '해결: while GetSecs < deadline 안에서 KbCheck를 폴링하고, 실험 시작 전에 GetSecs/KbCheck를 한 번 워밍업 호출하세요.' },
+        { title: '2. 시행(Trial) 루프 안에서 Screen(\'OpenWindow\') 호출', desc: 'docs/Screen/OpenWindow.md 기준 창을 여닫는 데 1~3초(최대 15초)가 소요됩니다. 루프 안에 넣으면 실험 전체가 멈춘 것처럼 깜빡입니다.', fix: '해결: OpenWindow와 TextFont 설정은 시행 루프 바깥에서 딱 한 번만 수행하세요.' },
+        { title: '3. ListenChar(2) 누락 또는 오류 시 복원 누락', desc: 'ListenChar(2)를 빼먹으면 참가자가 누른 r/b/g/y 문자가 MATLAB 명령창에 그대로 쌓입니다. 반대로 try/catch 없이 스크립트가 죽으면 키보드가 먹통처럼 보입니다.', fix: '해결: try/catch 블록 끝에서 항상 ListenChar(0); RestrictKeysForKbCheck([]); sca;를 실행하세요(비상 시 Ctrl+C).' }
+      ],
+      checklist: {
+        counterbalance: [
+          '<strong>4 단어 × 4 잉크색 = 16셀 설계</strong>: 완전 교차 시 일치(4셀, 25%) 대 불일치(12셀, 75%)로 비율이 치우칩니다. <strong>50% 일치 / 50% 불일치</strong>를 맞추려면 일치 4셀을 각 3회씩 반복(12시행) + 불일치 12셀 각 1회(12시행) = 24시행/블록으로 균형을 맞춥니다.',
+          '<strong>반응 키 매핑 균형배치</strong>: 참가자 간에 손가락-색상 매핑(예: D-F-J-K에 빨-파-초-노 배정)을 라틴 방격(Latin square)으로 균형배치해 우세손 편향을 통제합니다.',
+          '<strong>연습 블록 분리</strong>: 색상-키 위치 학습용 중립 자극(예: "XXXX" 16시행)을 본 실험 전에 배치해 키 위치 암기 효과를 제거합니다.'
+        ],
+        pseudorand: [
+          '<strong>동일 조건 연속 제한</strong>: 일치/불일치 조건이나 동일 정답 잉크색이 <strong>3회 초과 연속</strong>되지 않도록 조건부 셔플(`while any(diff(...))`)을 적용합니다.',
+          '<strong>부정 점화(Negative Priming) 통제</strong>: 직전 시행(t-1)의 무시해야 했던 <em>단어 의미</em>가 현재 시행(t)의 <em>정답 잉크색</em>과 같아지는 시행이 과도하게 몰리지 않게 체크하거나 로그에 `isNegPrime` 플래그로 기록합니다.',
+          '<strong>시드(Seed) 저장</strong>: `rng(\'shuffle\'); s = rng;`로 난수 시드를 저장해 시행 순서를 100% 재현 가능하게 남깁니다.'
+        ],
+        logging: {
+          cols: ['subjID', 'trial', 'cond', 'word', 'inkColor', 'respKey', 'acc', 'rt_ms', 'stimOnset'],
+          types: ['str', 'int', 'str', 'str', 'str', 'str', '0/1', 'float', 'double']
+        }
+      }
+    },
+
+    posner: {
+      id: 'posner',
+      title: 'Posner 단서 과제',
+      fnRefs: ['OpenWindow', 'FrameRect', 'FillRect', 'DrawLines', 'Flip', 'GetFlipInterval', 'KbCheck', 'RestrictKeysForKbCheck'],
+      stages: [
+        { id: 'fix',    name: '응시점 & 박스',     duration: () => 500 },
+        { id: 'cue',    name: '공간 단서 + SOA',   duration: (p) => p.soaMs },
+        { id: 'target', name: '표적 제시 & 반응',  duration: () => 1500 },
+        { id: 'fb',     name: '피드백 & ITI',      duration: () => 700 }
+      ],
+      buildCode(p, st, stageIdx, commented) {
+        const ecc = p.eccentricity;
+        const soaSec = (p.soaMs / 1000).toFixed(3);
+        const soaFrames = Math.max(1, Math.round(p.soaMs / 16.6667));
+        const cueDurMs = Math.min(100, p.soaMs);
+        const cueFrames = Math.max(1, Math.round(cueDurMs / 16.6667));
+        const cueSide = st.posner.cueSide === 'left' ? 1 : 2;
+        const tgtSide = st.posner.targetSide === 'left' ? 1 : 2;
+        const validLabel = st.posner.isValid ? 'Valid (타당)' : 'Invalid (비타당)';
+
+        if (stageIdx === 0) {
+          return commented ? [
+            { t: `% [Stage 1] 좌/우 주변 위치 박스(FrameRect) + 중앙 응시점 배치`, hl: true },
+            { t: `boxSize = 96;  ecc = ${ecc};  % 중심에서 좌우 이심률(${ecc} px)`, hl: true },
+            { t: `baseBox = [0 0 boxSize boxSize];` },
+            { t: `leftBox  = CenterRectOnPointd(baseBox, xCenter - ecc, yCenter);` },
+            { t: `rightBox = CenterRectOnPointd(baseBox, xCenter + ecc, yCenter);` },
+            { t: `allBoxes = [leftBox' rightBox'];  % 4행 x 2열 일괄 그리기 행렬`, hl: true },
+            { t: `` },
+            { t: `Screen('FrameRect', w, [180 180 180], allBoxes, 2);  % 두 박스 한 번에 그리기`, hl: true },
+            { t: `Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, 255, [xCenter yCenter], 2);` },
+            { t: `vblFix = Screen('Flip', w);  % Fixation 시작 타임스탬프`, hl: true }
+          ] : [
+            { t: `boxSize = 96; ecc = ${ecc};`, hl: true },
+            { t: `leftBox  = CenterRectOnPointd([0 0 boxSize boxSize], xCenter - ecc, yCenter);` },
+            { t: `rightBox = CenterRectOnPointd([0 0 boxSize boxSize], xCenter + ecc, yCenter);` },
+            { t: `allBoxes = [leftBox' rightBox'];`, hl: true },
+            { t: `Screen('FrameRect', w, [180 180 180], allBoxes, 2);`, hl: true },
+            { t: `Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, 255, [xCenter yCenter], 2);` },
+            { t: `vblFix = Screen('Flip', w);`, hl: true }
+          ];
+        }
+        if (stageIdx === 1) {
+          const isPeriph = p.cueType === 'peripheral';
+          return commented ? [
+            { t: `% [Stage 2] 공간 단서(Cue) 제시 & SOA = ${p.soaMs} ms (${soaFrames} frames @ 60Hz)`, hl: true },
+            isPeriph
+              ? { t: `penWidths = [2 2]; penWidths(${cueSide}) = 7;  % 단서 쪽 박스만 굵게 강조`, hl: true }
+              : { t: `dirSign = ${cueSide === 1 ? -1 : 1};  % 중앙 화살표 방향(-1: 좌, +1: 우)`, hl: true },
+            isPeriph
+              ? { t: `boxCols = repmat([180;180;180], 1, 2); boxCols(:, ${cueSide}) = [250;204;21];`, hl: true }
+              : { t: `arrowXY = [-18 18 18 8 18 8; 0 0 0 -10 0 10] .* [dirSign; 1];`, hl: true },
+            isPeriph
+              ? { t: `Screen('FrameRect', w, boxCols, allBoxes, penWidths);  % 외인성 테두리 플래시`, hl: true }
+              : { t: `Screen('FrameRect', w, [180 180 180], allBoxes, 2); Screen('DrawLines', w, arrowXY, 3, [250 204 21], [xCenter yCenter], 2);`, hl: true },
+            { t: `Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, 255, [xCenter yCenter], 2);` },
+            { t: `fixFrames = round(0.500 / ifi);` },
+            { t: `vblCue = Screen('Flip', w, vblFix + (fixFrames - 0.5) * ifi);`, hl: true },
+            { t: `` },
+            { t: `% 단서 지속(${cueDurMs} ms = ${cueFrames} fr) 후 잔여 SOA 동안 기본 박스로 복귀` },
+            { t: `if ${p.soaMs} > 100` },
+            { t: `    Screen('FrameRect', w, [180 180 180], allBoxes, 2);` },
+            { t: `    Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, 255, [xCenter yCenter], 2);` },
+            { t: `    Screen('Flip', w, vblCue + (${cueFrames} - 0.5) * ifi);` },
+            { t: `end` }
+          ] : [
+            isPeriph
+              ? { t: `penWidths = [2 2]; penWidths(${cueSide}) = 7;`, hl: true }
+              : { t: `dirSign = ${cueSide === 1 ? -1 : 1}; arrowXY = [-18 18 18 8 18 8; 0 0 0 -10 0 10] .* [dirSign; 1];`, hl: true },
+            isPeriph
+              ? { t: `boxCols = repmat([180;180;180], 1, 2); boxCols(:, ${cueSide}) = [250;204;21];` }
+              : { t: `Screen('FrameRect', w, [180 180 180], allBoxes, 2);` },
+            isPeriph
+              ? { t: `Screen('FrameRect', w, boxCols, allBoxes, penWidths);`, hl: true }
+              : { t: `Screen('DrawLines', w, arrowXY, 3, [250 204 21], [xCenter yCenter], 2);`, hl: true },
+            { t: `vblCue = Screen('Flip', w, vblFix + (round(0.500/ifi) - 0.5) * ifi);`, hl: true },
+            { t: `if ${p.soaMs} > 100, Screen('FrameRect', w, [180 180 180], allBoxes, 2); Screen('Flip', w, vblCue + (${cueFrames}-0.5)*ifi); end` }
+          ];
+        }
+        if (stageIdx === 2) {
+          return commented ? [
+            { t: `% [Stage 3] 표적(Target) 제시 (${validLabel}) — 정확한 SOA(${soaSec}s) 동기화`, hl: true },
+            { t: `soaFrames = round(${soaSec} / ifi);  % 현재 SOA = ${p.soaMs} ms (${soaFrames} frames)`, hl: true },
+            { t: `targetX = xCenter + (${tgtSide === 1 ? -1 : 1}) * ${ecc};` },
+            { t: `targetRect = CenterRectOnPointd([0 0 28 28], targetX, yCenter);`, hl: true },
+            { t: `` },
+            { t: `Screen('FrameRect', w, [180 180 180], allBoxes, 2);` },
+            { t: `Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, 255, [xCenter yCenter], 2);` },
+            { t: `Screen('FillRect', w, [56 189 248], targetRect);  % 표적 사각형 채우기`, hl: true },
+            { t: `[~, targetOnset] = Screen('Flip', w, vblCue + (soaFrames - 0.5) * ifi);`, hl: true },
+            { t: `` },
+            { t: `% 왼쪽(F/LeftArrow) vs 오른쪽(J/RightArrow) 변별 반응시간 수집` },
+            { t: `while GetSecs < targetOnset + 1.500` },
+            { t: `    [keyIsDown, secs, keyCode] = KbCheck;` },
+            { t: `    if keyIsDown, rt = secs - targetOnset; break; end` },
+            { t: `end` }
+          ] : [
+            { t: `soaFrames = round(${soaSec} / ifi);`, hl: true },
+            { t: `targetRect = CenterRectOnPointd([0 0 28 28], xCenter + (${tgtSide === 1 ? -1 : 1})*${ecc}, yCenter);`, hl: true },
+            { t: `Screen('FrameRect', w, [180 180 180], allBoxes, 2);` },
+            { t: `Screen('FillRect', w, [56 189 248], targetRect);`, hl: true },
+            { t: `[~, targetOnset] = Screen('Flip', w, vblCue + (soaFrames - 0.5) * ifi);`, hl: true },
+            { t: `while GetSecs < targetOnset + 1.500` },
+            { t: `    [keyIsDown, secs, keyCode] = KbCheck;` },
+            { t: `    if keyIsDown, rt = secs - targetOnset; break; end` },
+            { t: `end` }
+          ];
+        }
+        return commented ? [
+          { t: `% [Stage 4] 피드백 표시 & 다음 시행 전 ITI 확보`, hl: true },
+          { t: `actualSOA_ms = (targetOnset - vblCue) * 1000;  % 실제 측정된 SOA 검증 기록`, hl: true },
+          { t: `DrawFormattedText(w, fbMsg, 'center', 'center', fbCol);` },
+          { t: `vblFb = Screen('Flip', w);` },
+          { t: `vblITI = Screen('Flip', w, vblFb + (round(0.400 / ifi) - 0.5) * ifi);`, hl: true },
+          { t: `WaitSecs('UntilTime', vblITI + 0.300);` }
+        ] : [
+          { t: `actualSOA_ms = (targetOnset - vblCue) * 1000;`, hl: true },
+          { t: `DrawFormattedText(w, fbMsg, 'center', 'center', fbCol);` },
+          { t: `vblFb = Screen('Flip', w);` },
+          { t: `vblITI = Screen('Flip', w, vblFb + (round(0.400/ifi) - 0.5) * ifi);`, hl: true },
+          { t: `WaitSecs('UntilTime', vblITI + 0.300);` }
+        ];
+      },
+      whyByStage: [
+        [
+          { code: "Screen('FrameRect', w, color, [leftBox' rightBox'], 2)", desc: 'docs/Screen/FrameRect.md에 따라 4×N 행렬로 여러 박스 테두리를 한 번에 전달하면 GPU 호출 횟수가 줄어들어 타이밍 지터가 감소합니다.' },
+          { code: 'CenterRectOnPointd', desc: '모니터 해상도가 달라져도 화면 중심(xCenter, yCenter) 기준 상대 좌표(±ecc)로 계산하면 좌우 대칭성이 항상 유지됩니다.' }
+        ],
+        [
+          { code: "penWidths = [2 2]; penWidths(cueSide) = 7;", desc: 'FrameRect의 penWidth에 스칼라 대신 사각형별 벡터를 넘겨, 단서 쪽 테두리만 굵고 밝게 점멸(exogenous luminance onset)시킵니다.' },
+          { code: 'SOA(Cue-Target Onset Asynchrony)', desc: '외인성 단서에서 짧은 SOA(~100–200ms)는 촉진(Facilitation: Valid가 빠름)을, 긴 SOA(>300ms)는 회귀억제(IOR: 오히려 Invalid가 빠를 수 있음)를 유발합니다.' }
+        ],
+        [
+          { code: "Screen('Flip', w, vblCue + (soaFrames - 0.5) * ifi)", desc: 'SOA는 단서 시작 시점(vblCue)을 기준으로 프레임 정수 배로 예약해야 합니다. WaitSecs(soa) 후 Flip을 부르면 귀선 대기 때문에 최대 1프레임(16.7ms) 오차가 튑니다.' },
+          { code: 'targetOnset - vblCue', desc: '실제 제시된 SOA를 타임스탬프 차이로 로그에 저장해 두면 분석 단계에서 프레임 드롭 시행을 정확히 필터링할 수 있습니다.' }
+        ],
+        [
+          { code: 'actualSOA_ms 검증', desc: '명목 SOA(예: 200ms)와 실제 VBL 기반 SOA의 차이가 ifi/2를 넘으면 프레임 미스(Missed > 0) 여부를 점검하는 품질 관리(QC) 습관이 중요합니다.' }
+        ]
+      ],
+      traps: [
+        { title: '1. SOA를 WaitSecs(0.2) + Flip()으로 구현하는 함정', desc: 'WaitSecs는 모니터 수직 귀선과 동기화되지 않으므로, 대기 직후 Flip을 부르면 다음 귀선까지 0~16.7ms 랜덤 지연이 덧붙어 SOA가 흔들립니다.', fix: '해결: 반드시 vblCue + (round(soaSec / ifi) - 0.5) * ifi를 Screen(\'Flip\')의 when 인자에 직접 넘기세요.' },
+        { title: '2. 단서 제시 전 성급한 예측 반응(Anticipatory Response) 미처리', desc: '참가자가 표적이 뜨기 전 단서만 보고 키를 누르면, 표적 루프 진입 직후 눌린 상태가 감지되어 RT가 0~5ms로 잘못 기록됩니다.', fix: '해결: SOA 동안 키 눌림이 감지되면 "너무 빨랐습니다(False Alarm)" 피드백을 주고 해당 시행을 재시행(recycle)하세요.' },
+        { title: '3. 외인성 단서에서 100% 또는 50% 타당도 혼동', desc: '외인성(주변 플래시) 비예측 단서는 보통 50% 타당도로 순수 반사적 주의 이동을 보며, 80% 타당도는 내인성 기대 효과와 혼합됩니다.', fix: '해결: 연구 가설(반사적 주의 vs 자발적 주의)에 맞춰 타당도 비율(50% vs 80%)과 중립(Neutral) 단서 조건을 명시적으로 설계하세요.' }
+      ],
+      checklist: {
+        counterbalance: [
+          '<strong>타당도 × 방향 × SOA 완전 교차</strong>: 예) 80% Valid / 20% Invalid 비율일 때, 좌·우 단서 각 50%, 좌·우 표적 각 50%, 각 SOA 수준(예: 100, 250, 500ms)마다 동일한 타당도 비율을 유지합니다.',
+          '<strong>Catch Trials (표적 미제시 시행, 10~15%)</strong>: 단순 탐지 과제(Space바 누르기)에서는 표적이 안 나오는 시행을 섞어야 예측 누르기를 막을 수 있습니다. 좌/우 변별 과제에서는 오답률로 통제합니다.',
+          '<strong>안구운동 통제</strong>: 이심률(eccentricity)을 시야각(visual angle) 4~8°로 통일하고, 참가자에게 중앙 응시점 고정을 반복 안내합니다.'
+        ],
+        pseudorand: [
+          '<strong>단서/표적 위치 연속 제한</strong>: 동일 방향(왼쪽/오른쪽) 표적이 4회 이상 연속 나오지 않도록 제한해 반응 편향을 줄입니다.',
+          '<strong>초반 블록 내 유효 비율 균일화</strong>: 전체 200시행을 한꺼번에 섞으면 초반에 Invalid가 몰려 참가자의 단서 신뢰도가 흔들립니다. 20~40시행 미니 블록 단위로 80/20 비율을 유지하며 셔플하세요.'
+        ],
+        logging: {
+          cols: ['subjID', 'trial', 'cueType', 'cueSide', 'targetSide', 'validity', 'soa_nom', 'soa_act', 'acc', 'rt_ms'],
+          types: ['str', 'int', 'str', 'L/R', 'L/R', 'Val/Inv', 'ms', 'ms', '0/1', 'float']
+        }
+      }
+    },
+
+    search: {
+      id: 'search',
+      title: 'Visual Search (L/T)',
+      fnRefs: ['OpenWindow', 'MakeTexture', 'DrawTextures', 'FillRect', 'DrawLines', 'Flip', 'KbCheck', 'GetSecs'],
+      stages: [
+        { id: 'fix',   name: '응시점 (Fixation)',      duration: () => 500 },
+        { id: 'array', name: 'L/T 탐색 배열 (16개)',    duration: () => 4000 },
+        { id: 'fb',    name: '표적 위치 확인 & 피드백', duration: () => 750 },
+        { id: 'iti',   name: '시행 간격 (ITI)',        duration: () => 500 }
+      ],
+      buildCode(p, st, stageIdx, commented) {
+        const isWhite = p.bgContext === 'white';
+        const bgRGB = isWhite ? '[245 247 250]' : '[18 19 22]';
+        const fgRGB = isWhite ? '[15 23 42]' : '[248 250 252]';
+        const jit = p.jitterPx;
+        const richQ = isWhite ? 'Q4 (우하)' : 'Q1 (좌상)';
+        const tInfo = st.search.target;
+
+        if (stageIdx === 0) {
+          return commented ? [
+            { t: `% [Stage 1] 10x10 가상 그리드 생성 + 맥락(${isWhite ? 'White' : 'Black'}) 배경 초기화`, hl: true },
+            { t: `bgColor = ${bgRGB};  stimColor = ${fgRGB};  % 배경 맥락에 따른 자극 극성 반전`, hl: true },
+            { t: `Screen('FillRect', w, bgColor);  % 전체 창 채우기 → 이후 Flip 배경색도 함께 갱신!`, hl: true },
+            { t: `Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, stimColor, [xCenter yCenter], 2);` },
+            { t: `vblFix = Screen('Flip', w);` },
+            { t: `` },
+            { t: `% 10x10 셀 중심 좌표 사전 계산 (360x360 영역, 셀 간격 36px)` },
+            { t: `[gx, gy] = meshgrid(linspace(-162, 162, 10), linspace(-162, 162, 10));`, hl: true },
+            { t: `gridCenters = [gx(:)' + xCenter; gy(:)' + yCenter];  % 2행 x 100열` }
+          ] : [
+            { t: `bgColor = ${bgRGB}; stimColor = ${fgRGB};`, hl: true },
+            { t: `Screen('FillRect', w, bgColor);`, hl: true },
+            { t: `Screen('DrawLines', w, [-10 10 0 0; 0 0 -10 10], 2, stimColor, [xCenter yCenter], 2);` },
+            { t: `vblFix = Screen('Flip', w);` },
+            { t: `[gx, gy] = meshgrid(linspace(-162, 162, 10), linspace(-162, 162, 10));`, hl: true },
+            { t: `gridCenters = [gx(:)' + xCenter; gy(:)' + yCenter];` }
+          ];
+        }
+        if (stageIdx === 1) {
+          return commented ? [
+            { t: `% [Stage 2] 15개 회전 L + 1개 회전 T 배치 (±${jit}px 지터 · Rich=${richQ})`, hl: true },
+            { t: `% 사분면 확률(Rich 50% vs Sparse 각 16.7%)로 표적 T 셀 1개 + 방해자극 L 셀 15개 선택` },
+            { t: `chosenCells = sampleQuadrantCells(richQuad, 16);  % 1번=T(${tInfo.quad}), 2..16번=L`, hl: true },
+            { t: `jitXY = randi([- ${jit}, ${jit}], 2, 16);  % 각 항목에 독립 ±${jit}px 위치 지터`, hl: true },
+            { t: `posXY = gridCenters(:, chosenCells) + jitXY;` },
+            { t: `dstRects = CenterRectOnPointd([0 0 26 26], posXY(1,:)', posXY(2,:)')';  % 4행 x 16열`, hl: true },
+            { t: `rotAngles = [0 90 180 270];` },
+            { t: `angles16 = rotAngles(randi(4, 1, 16));  % T=${tInfo.angle}도, L 15개 무작위 회전`, hl: true },
+            { t: `texPtrs = [texT, repmat(texL, 1, 15)];  % 사전 생성한 T·L 텍스처 핸들 16개`, hl: true },
+            { t: `` },
+            { t: `% 16개 회전 텍스처를 단 1회 DrawTextures 호출로 일괄 렌더링 (고속)` },
+            { t: `Screen('DrawTextures', w, texPtrs, [], dstRects, angles16, [], [], stimColor);`, hl: true },
+            { t: `[~, searchOnset] = Screen('Flip', w, vblFix + (round(0.500/ifi) - 0.5) * ifi);`, hl: true }
+          ] : [
+            { t: `chosenCells = sampleQuadrantCells(richQuad, 16);`, hl: true },
+            { t: `posXY = gridCenters(:, chosenCells) + randi([-${jit}, ${jit}], 2, 16);`, hl: true },
+            { t: `dstRects = CenterRectOnPointd([0 0 26 26], posXY(1,:)', posXY(2,:)')';`, hl: true },
+            { t: `angles16 = [0 90 180 270]; angles16 = angles16(randi(4, 1, 16));`, hl: true },
+            { t: `texPtrs = [texT, repmat(texL, 1, 15)];`, hl: true },
+            { t: `Screen('DrawTextures', w, texPtrs, [], dstRects, angles16, [], [], stimColor);`, hl: true },
+            { t: `[~, searchOnset] = Screen('Flip', w, vblFix + (round(0.500/ifi) - 0.5) * ifi);`, hl: true }
+          ];
+        }
+        if (stageIdx === 2) {
+          return commented ? [
+            { t: `% [Stage 3] T 방향(0/90/180/270°) 판정 & 표적 위치 피드백`, hl: true },
+            { t: `isCorrect = (respAngle == angles16(1));  % T는 1번 인덱스(${tInfo.angle}도)`, hl: true },
+            { t: `isRichQuad = (targetQuad == richQuad);   % 현재 시행: ${tInfo.isRich ? 'Rich 사분면' : 'Sparse 사분면'}`, hl: true },
+            { t: `Screen('DrawTextures', w, texPtrs, [], dstRects, angles16, [], [], stimColor);` },
+            { t: `Screen('FrameOval', w, [34 197 94], GrowRect(dstRects(:,1)', 8, 8), 3);  % T 강조 링`, hl: true },
+            { t: `vblFb = Screen('Flip', w);` }
+          ] : [
+            { t: `isCorrect = (respAngle == angles16(1));`, hl: true },
+            { t: `isRichQuad = (targetQuad == richQuad);`, hl: true },
+            { t: `Screen('DrawTextures', w, texPtrs, [], dstRects, angles16, [], [], stimColor);` },
+            { t: `Screen('FrameOval', w, [34 197 94], GrowRect(dstRects(:,1)', 8, 8), 3);`, hl: true },
+            { t: `vblFb = Screen('Flip', w);` }
+          ];
+        }
+        return commented ? [
+          { t: `% [Stage 4] 시행 간격(ITI) & 종료 시 텍스처 메모리 해제`, hl: true },
+          { t: `vblITI = Screen('Flip', w, vblFb + (round(0.750 / ifi) - 0.5) * ifi);`, hl: true },
+          { t: `WaitSecs('UntilTime', vblITI + 0.500);` },
+          { t: `` },
+          { t: `% 실험 종료 시 생성한 텍스처 정리 (메모리 누수 방지)` },
+          { t: `% Screen('Close', [texT texL]); sca;`, hl: true }
+        ] : [
+          { t: `vblITI = Screen('Flip', w, vblFb + (round(0.750/ifi) - 0.5) * ifi);`, hl: true },
+          { t: `WaitSecs('UntilTime', vblITI + 0.500);` },
+          { t: `% Screen('Close', [texT texL]); sca;`, hl: true }
+        ];
+      },
+      whyByStage: [
+        [
+          { code: "Screen('FillRect', w, bgColor)", desc: 'docs/Screen/FillRect.md의 핵심 부수 효과: rect 없이 전체 창을 칠하면 해당 창의 배경 지우기 색(clear color)이 바뀌어, 이후 Flip에서도 White/Black 맥락 배경이 유지됩니다.' },
+          { code: '10×10 가상 그리드 + ±Jitter', desc: '항목을 완전 무작위 좌표로 뿌리면 L과 T가 겹칠 수 있습니다. 10×10 격자에서 중복 없이 16셀을 뽑고 셀 폭보다 작은 ±지터를 더하면 겹침 없이 자연스러운 비정렬 탐색 배열을 만듭니다.' }
+        ],
+        [
+          { code: "Screen('DrawTextures', w, texPtrs, [], dstRects, angles16)", desc: 'docs/Screen/DrawTextures.md 기준: T 텍스처 1개와 L 텍스처 15개를 4×16 dstRects와 1×16 각도 벡터로 한 번에 그리면 루프보다 압도적으로 빠르고 정밀하게 회전 자극을 렌더링합니다.' },
+          { code: 'Rich(50%) vs Sparse(16.7%) 사분면 확률 학습', desc: '배경 맥락(White vs Black)에 따라 표적 T가 자주 나오는 Rich 사분면을 다르게 매핑하면, 참가자가 의식하지 못한 채 맥락-공간 확률을 학습해 Rich 사분면 RT가 빨라집니다.' }
+        ],
+        [
+          { code: 'T 방향 변별(90° vs 270° 등) 과제 설계', desc: '단순히 "T가 있나/없나"를 묻기보다 T의 회전 방향을 응답하게 하면, 표적을 실제로 찾아 식별했음을 객관적 정확도로 검증할 수 있습니다.' }
+        ],
+        [
+          { code: "Screen('MakeTexture') 사전 생성 & 종료 시 Close", desc: '시행마다 MakeTexture를 새로 호출하면 GPU 메모리가 누적 누수됩니다. 실험 시작 전 L/T 텍스처 2장만 만들어 재사용하고 종료 시 닫으세요.' }
+        ]
+      ],
+      traps: [
+        { title: '1. 시행 루프 안에서 매번 Screen(\'MakeTexture\') 생성', desc: 'L과 T 이미지를 매 시행마다 MakeTexture로 새로 만들고 Close하지 않으면 수백 시행 뒤 비디오 메모리가 고갈되어 프레임 드롭이나 크래시가 납니다.', fix: '해결: 실험 시작 전 흰색 전경+투명 배경(RGBA)으로 texL, texT 2개만 만든 뒤 DrawTextures의 modulateColor로 White/Black 맥락 색상을 바꾸세요.' },
+        { title: '2. 지터(Jitter)가 셀 여백을 초과해 자극이 겹치는 버그', desc: '셀 크기가 36px이고 자극 크기가 26px이면 최대 안전 지터는 ±5px 미만입니다. 지터를 ±14px로 키우면 인접 셀의 L과 T가 서로 겹쳐 판독이 불가능해집니다.', fix: '해결: maxJitter = floor((cellSize - stimSize) / 2) - 2 공식으로 겹침 방지 상한을 계산하세요.' },
+        { title: '3. DrawTextures 인자 차원 불일치 오류', desc: 'docs/Screen/DrawTextures.md에 명시된 대로 dstRects는 반드시 4행×N열, angles와 texPtrs는 길이 N 벡터여야 합니다. 전치(transpose)를 빼먹으면 N×4가 되어 즉시 에러가 납니다.', fix: '해결: CenterRectOnPointd 결과(N×4)에 반드시 전치(\')를 붙여 4×N으로 넘기세요.' }
+      ],
+      checklist: {
+        counterbalance: [
+          '<strong>맥락 × Rich 사분면 매핑 참가자 간 균형배치</strong>: 참가자 A는 Black=Q1 / White=Q4, 참가자 B는 Black=Q2 / White=Q3 식으로 대각 사분면을 라틴 방격 배정해 시야 편향(좌상단 우세)을 제거합니다.',
+          '<strong>L 방해자극 사분면 균등 분배</strong>: 표적 T는 Rich 50%로 치우치더라도, 전체 16개 항목(T+L)의 사분면 밀도는 각 사분면 4개씩(4-4-4-4) 균일하게 맞춰 저수준 밀도 단서를 차단합니다.',
+          '<strong>T 방향 비율 균일화</strong>: T의 회전 각도(0°, 90°, 180°, 270° 또는 좌/우 90°/270°)는 Rich와 Sparse 조건 모두에서 정확히 동수로 배정합니다.'
+        ],
+        pseudorand: [
+          '<strong>블록 단위 확률 고정</strong>: 24시행/에포크마다 맥락별 Rich 6시행 + Sparse 6시행(각 2시행)을 정확히 채운 뒤 셔플해 학습 곡선(Epoch 1→N)을 안정적으로 추적합니다.',
+          '<strong>이전 표적 셀 재사용 억제</strong>: 연속 시행에서 바로 직전 T와 동일한 10×10 셀에 표적이 뜨지 않도록 제외해 반복 위치 점화(inter-trial priming)와 순수 확률 학습을 분리합니다.'
+        ],
+        logging: {
+          cols: ['subjID', 'epoch', 'trial', 'context', 'richQ', 'tgtQ', 'isRich', 'tgtCell', 'tAngle', 'acc', 'rt_ms'],
+          types: ['str', 'int', 'int', 'W/B', 'Q1-4', 'Q1-4', '0/1', '1-100', 'deg', '0/1', 'float']
+        }
+      }
+    },
+
+    stepping: {
+      id: 'stepping',
+      title: 'Stepping Feet 착시',
+      fnRefs: ['OpenWindow', 'GetFlipInterval', 'FillRect', 'FillPoly', 'Flip', 'KbCheck', 'Priority'],
+      stages: [
+        { id: 'setup',   name: '격자 & 기하 설정',     duration: () => 2200 },
+        { id: 'loop',    name: '등속 Flip 애니메이션',  duration: () => 5000 },
+        { id: 'analyze', name: '대비 착시 벡터 해부',   duration: () => 5000 },
+        { id: 'exit',    name: 'ESC 감지 & 안전 종료',  duration: () => 2200 }
+      ],
+      buildCode(p, st, stageIdx, commented) {
+        const bw = p.barWidth;
+        const fw = p.feetWidth;
+        const spd = p.speed.toFixed(1);
+        const ratio = (fw / bw).toFixed(2);
+        const isWiggle = p.shapeMode === 'wiggle';
+        const parityNote = Math.abs((fw / bw) - Math.round(fw / bw)) < 0.25
+          ? (Math.round(fw / bw) % 2 === 0 ? '짝수 배 → 교대 보행(Stepping)' : '홀수 배 → 지렁이 수축·이완(Worm)')
+          : '비정수 배 → 위상 혼합 착시';
+
+        if (stageIdx === 0) {
+          return commented ? [
+            { t: `% [Stage 1] 수직 흑백 격자(4xN FillRect 행렬) & 블록 기하 설정`, hl: true },
+            { t: `barWidth  = ${bw};   % 수직 줄무늬 폭 (px)`, hl: true },
+            { t: `feetWidth = ${fw};   % 발(블록) 너비 (비율 ${ratio}x: ${parityNote})`, hl: true },
+            { t: `feetHeight = 32; speedPx = ${spd};  % 프레임당 이동 속도(px/frame)`, hl: true },
+            { t: `` },
+            { t: `% 화면 전체 흑백 수직 바 좌표를 4행 x N열 행렬로 한 번만 사전 계산` },
+            { t: `nBars = ceil(winWidth / barWidth);` },
+            { t: `barRects = zeros(4, nBars); barCols = zeros(3, nBars);` },
+            { t: `for k = 1:nBars`, hl: true },
+            { t: `    x0 = (k - 1) * barWidth;` },
+            { t: `    barRects(:, k) = [x0; 0; x0 + barWidth; winHeight];`, hl: true },
+            { t: `    barCols(:, k)  = mod(k, 2) * [255; 255; 255];  % 검정/흰색 교대`, hl: true },
+            { t: `end` }
+          ] : [
+            { t: `barWidth = ${bw}; feetWidth = ${fw}; feetHeight = 32; speedPx = ${spd};`, hl: true },
+            { t: `nBars = ceil(winWidth / barWidth);` },
+            { t: `barRects = zeros(4, nBars); barCols = zeros(3, nBars);` },
+            { t: `for k = 1:nBars`, hl: true },
+            { t: `    barRects(:, k) = [(k-1)*barWidth; 0; k*barWidth; winHeight];`, hl: true },
+            { t: `    barCols(:, k)  = mod(k, 2) * [255; 255; 255];`, hl: true },
+            { t: `end` }
+          ];
+        }
+        if (stageIdx === 1) {
+          return commented ? [
+            { t: `% [Stage 2] 프레임 동기 등속 애니메이션 루프 (${isWiggle ? 'Wiggle 평행사변형 · FillPoly' : 'Step 직사각형 · FillRect'})`, hl: true },
+            { t: `vbl = Screen('Flip', w);  % 첫 수직 귀선 기준 시각 확보` },
+            { t: `while ~keyCode(escKey)` },
+            { t: `    xPos = xPos + dir * ${spd};  % 두 블록은 매 프레임 완전히 동일한 등속 이동!`, hl: true },
+            { t: `    if xPos > winWidth - margin || xPos < margin, dir = -dir; end` },
+            { t: `` },
+            { t: `    % 1) 배경 수직 격자 전체를 FillRect 1회 호출로 일괄 렌더링` },
+            { t: `    Screen('FillRect', w, barCols, barRects);`, hl: true },
+            isWiggle
+              ? { t: `    % 2) Wiggle 평행사변형: 볼록 다각형이므로 isConvex=1 명시(30배+ 속도 저하 방지)`, hl: true }
+              : { t: `    % 2) 상단 밝은 발(노랑) & 하단 어두운 발(남색)을 4x2 행렬로 동시 그리기`, hl: true },
+            isWiggle
+              ? { t: `    skew = ${bw};  % 줄무늬 1폭만큼 기울여 상·하단 경계 위상차 극대화`, hl: true }
+              : { t: `    topFoot = [xPos, yTop, xPos + ${fw}, yTop + feetHeight];`, hl: true },
+            isWiggle
+              ? { t: `    ptsTop = [xPos+skew yTop; xPos+${fw}+skew yTop; xPos+${fw} yTop+32; xPos yTop+32];`, hl: true }
+              : { t: `    botFoot = [xPos, yBot, xPos + ${fw}, yBot + feetHeight];`, hl: true },
+            isWiggle
+              ? { t: `    Screen('FillPoly', w, [253 224 71], ptsTop, 1);  % isConvex = 1`, hl: true }
+              : { t: `    Screen('FillRect', w, [253 30; 224 58; 71 138], [topFoot' botFoot']);`, hl: true },
+            isWiggle
+              ? { t: `    Screen('FillPoly', w, [30 58 138], ptsBot, 1);   % 하단 평행사변형`, hl: true }
+              : { t: `    % 두 발의 x좌표는 1픽셀도 차이 나지 않음` },
+            { t: `    vbl = Screen('Flip', w, vbl + 0.5 * ifi);  % 매 프레임(60Hz) 무드롭 갱신`, hl: true },
+            { t: `end` }
+          ] : [
+            { t: `vbl = Screen('Flip', w);` },
+            { t: `while ~keyCode(escKey)` },
+            { t: `    xPos = xPos + dir * ${spd};`, hl: true },
+            { t: `    if xPos > winWidth - margin || xPos < margin, dir = -dir; end` },
+            { t: `    Screen('FillRect', w, barCols, barRects);`, hl: true },
+            isWiggle
+              ? { t: `    ptsTop = [xPos+${bw} yTop; xPos+${fw}+${bw} yTop; xPos+${fw} yTop+32; xPos yTop+32];`, hl: true }
+              : { t: `    feetRects = [xPos xPos; yTop yBot; xPos+${fw} xPos+${fw}; yTop+32 yBot+32];`, hl: true },
+            isWiggle
+              ? { t: `    Screen('FillPoly', w, [253 224 71], ptsTop, 1); Screen('FillPoly', w, [30 58 138], ptsBot, 1);`, hl: true }
+              : { t: `    Screen('FillRect', w, [253 30; 224 58; 71 138], feetRects);`, hl: true },
+            { t: `    vbl = Screen('Flip', w, vbl + 0.5 * ifi);`, hl: true },
+            { t: `end` }
+          ];
+        }
+        if (stageIdx === 2) {
+          return commented ? [
+            { t: `% [Stage 3] 대비 기반 지각 속도 변조 (Anstis, 2003 핵심 메커니즘)`, hl: true },
+            { t: `% 물리적 속도 v_phys = ${spd} px/frame은 상수이나, 지각 속도 v_perc ∝ contrast(Edge, Bar)`, hl: true },
+            { t: `leadBarIdx  = floor((xPos + ${fw}) / ${bw});  % 선행 경계(Leading edge)가 밟은 줄무늬`, hl: true },
+            { t: `trailBarIdx = floor(xPos / ${bw});            % 후행 경계(Trailing edge)가 밟은 줄무늬`, hl: true },
+            { t: `` },
+            { t: `% feetWidth / barWidth = ${ratio} (${parityNote})`, hl: true },
+            { t: `% - 짝수 배: 선행/후행 경계가 같은 색 줄무늬를 동시에 통과 → 블록 전체가 멈췄다 급발진` },
+            { t: `% - 홀수 배: 선행=고대비(빠름), 후행=저대비(느림) 교차 → 블록이 늘었다 줄어드는 지렁이 착시!` },
+            { t: `edgePhaseDiff = mod(leadBarIdx - trailBarIdx, 2);  % 0=동위상(Step), 1=역위상(Worm)`, hl: true }
+          ] : [
+            { t: `leadBarIdx  = floor((xPos + ${fw}) / ${bw});`, hl: true },
+            { t: `trailBarIdx = floor(xPos / ${bw});`, hl: true },
+            { t: `edgePhaseDiff = mod(leadBarIdx - trailBarIdx, 2);`, hl: true }
+          ];
+        }
+        return commented ? [
+          { t: `% [Stage 4] 실시간 루프 ESC 감지 & 안전한 자원 해제`, hl: true },
+          { t: `oldPrio = Priority(1);  % 애니메이션 시작 전 실시간 우선순위 확보(Windows 상한 1 권장)`, hl: true },
+          { t: `try` },
+          { t: `    % ... 애니메이션 Flip 루프 ...` },
+          { t: `    [keyIsDown, ~, keyCode] = KbCheck;` },
+          { t: `    if keyIsDown && keyCode(KbName('ESCAPE')), break; end`, hl: true },
+          { t: `catch ME` },
+          { t: `    Priority(0); ShowCursor; sca;  % 오류 시에도 화면·커서·우선순위 원복`, hl: true },
+          { t: `    rethrow(ME);` },
+          { t: `end` },
+          { t: `Priority(0); ShowCursor; sca;`, hl: true }
+        ] : [
+          { t: `Priority(1);`, hl: true },
+          { t: `try` },
+          { t: `    [~, ~, keyCode] = KbCheck;` },
+          { t: `    if keyCode(KbName('ESCAPE')), break; end`, hl: true },
+          { t: `catch ME` },
+          { t: `    Priority(0); ShowCursor; sca; rethrow(ME);`, hl: true },
+          { t: `end` },
+          { t: `Priority(0); ShowCursor; sca;`, hl: true }
+        ];
+      },
+      whyByStage: [
+        [
+          { code: "Screen('FillRect', w, barCols, barRects)", desc: '수직 격자 40~80개를 루프 밖에서 4×N 행렬로 한 번만 조립해 두고, 매 프레임 단일 FillRect 호출로 그려야 60~120Hz 프레임 예산(8~16ms) 안에 여유롭게 끝납니다.' },
+          { code: 'feetWidth / barWidth 정수비', desc: '블록 너비가 줄무늬 폭의 짝수 배면 양쪽 가장자리가 동시에 고대비/저대비를 겪어 "교대 보행"이 되고, 홀수 배면 앞뒤 가장자리가 엇박자로 가속/감속해 "지렁이 효과"가 생깁니다.' }
+        ],
+        [
+          { code: "Screen('FillPoly', w, color, pts, 1)", desc: 'docs/Screen/FillPoly.md 근거: Wiggle 모드의 평행사변형은 볼록 다각형이므로 4번째 인자 isConvex = 1을 반드시 전달해야 내부 볼록성 검사와 오목 분할(>30배 지연)을 피합니다.' },
+          { code: "vbl = Screen('Flip', w, vbl + 0.5 * ifi)", desc: '애니메이션 루프에서 직전 vbl + 0.5*ifi로 다음 귀선을 예약하면 프레임 드롭 없이 1프레임당 정확히 speedPx씩 등속 이동합니다.' }
+        ],
+        [
+          { code: 'Thompson (1982) & Anstis (2003) 대비 속도 착시', desc: '시각계는 고대비 경계의 움직임을 실제보다 빠르게, 저대비 경계를 느리게 지각합니다. 노랑 블록은 흰 줄무늬 위에서(저대비) 멈춘 듯 보이고, 남색 블록은 검정 줄무늬 위에서 멈춘 듯 보입니다.' }
+        ],
+        [
+          { code: 'Priority(1) + try/catch 안전 종료', desc: 'docs/PsychBasic/Priority.md 근거: 실시간 스케줄링으로 프레임 지터를 줄이되, Windows에서는 키보드 차단 위험이 있는 레벨 2 대신 레벨 1을 권장하며 종료 시 반드시 Priority(0)으로 복원합니다.' }
+        ]
+      ],
+      traps: [
+        { title: '1. 수직 격자 줄무늬를 for 루프로 매 프레임 FillRect 호출', desc: '80개 줄무늬를 매 프레임 80번 Screen(\'FillRect\') 호출하면 MATLAB→MEX 호출 오버헤드로 프레임이 밀려 착시가 아니라 진짜 끊김(stutter)이 발생합니다.', fix: '해결: 4×N barRects와 3×N barCols 행렬로 단 1회 FillRect를 호출하거나 MakeTexture 1장으로 사전 렌더링하세요.' },
+        { title: '2. FillPoly에서 isConvex 인자를 생략하는 습관', desc: 'docs/Screen/FillPoly.md에 따르면 오목 다각형 경로로 빠지면 30배 이상 느려집니다. 매 프레임 평행사변형을 그릴 때는 꼭짓점 순서(시계/반시계)를 맞추고 isConvex = 1을 명시해야 합니다.', fix: '해결: 꼭짓점이 자기교차하지 않도록 [좌상; 우상; 우하; 좌하] 순서로 정렬하고 isConvex = 1을 넣으세요.' },
+        { title: '3. 주사율(60Hz vs 120Hz)을 무시한 픽셀/프레임 속도 고정', desc: '노트북(60Hz)과 실험실 모니터(120Hz)에서 speedPx = 2를 그대로 쓰면 120Hz 모니터에서 실제 초당 속도가 2배 빨라집니다.', fix: '해결: 초당 픽셀 속도(pxPerSec)를 정의하고 매 프레임 dx = pxPerSec * ifi로 계산하세요.' }
+      ],
+      checklist: {
+        counterbalance: [
+          '<strong>이동 방향(좌→우 vs 우→좌) & 상하 위치(노랑 위 vs 남색 위) 균형배치</strong>: 수직 위치나 읽기 방향 편향을 배제하기 위해 2×2 조합을 동일 횟수로 제시합니다.',
+          '<strong>심리물리학 정량 측정(Nulling / Matching)</strong>: 착시 강도를 측정할 때는 참가자가 상·하단 블록 중 하나의 물리적 속도 변조 진폭을 조절해 착시를 상쇄(nulling)하거나, 비교 자극의 대비를 매칭하도록 설계합니다.'
+        ],
+        pseudorand: [
+          '<strong>비율(짝수/홀수) × 대비 수준 무선화</strong>: feetWidth/barWidth 비율(1×, 1.5×, 2×, 3×)과 격자 대비(20%, 50%, 100%) 조건을 블록 내 무작위 순서로 배치합니다.',
+          '<strong>초기 위상(Start X Phase) 무작위화</strong>: 매 시행 시작 x좌표를 `rand * 2 * barWidth`만큼 오프셋해 특정 줄무늬 위치 고정 효과를 제거합니다.'
+        ],
+        logging: {
+          cols: ['subjID', 'trial', 'shapeMode', 'barW_px', 'feetW_px', 'ratio', 'contrast', 'speed_pxF', 'rating_or_null', 'missedFrames'],
+          types: ['str', 'int', 'Step/Wig', 'int', 'int', 'float', '0-1', 'float', 'float', 'int']
+        }
+      }
+    }
+  };
+
+  /* =========================================================================
+   * 3. APPLICATION STATE
+   * ========================================================================= */
+  const state = {
+    paradigm: 'stroop',
+    playing: true,
+    offscreenPaused: false,
+    stageIdx: 0,
+    stageElapsedMs: 0,
+    trialNum: 1,
+    codeCommented: true,
+    activeDocKey: null,
+    activeCheckTab: 'counterbalance',
+    lastTimestamp: 0,
+    frameCount: 0,
+
+    // Paradigm parameters (reactive!)
+    params: {
+      stroop: {
+        condMode: 'mixed', // mixed | congruent | incongruent
+        fontSize: 58,
+        maxRespMs: 2000,
+        bgMode: 'gray'     // gray | black
+      },
+      posner: {
+        validityMode: 'mixed80', // mixed80 | valid | invalid
+        soaMs: 200,
+        cueType: 'peripheral',   // peripheral | central
+        eccentricity: 175
+      },
+      search: {
+        bgContext: 'black', // black | white
+        showQuadrants: true,
+        showGrid: false,
+        showTargetHint: false,
+        jitterPx: 7
+      },
+      stepping: {
+        barWidth: 20,
+        feetWidth: 40, // 2x barWidth (even = stepping)
+        speed: 1.6,
+        shapeMode: 'step', // step | wiggle
+        contrast: 100,
+        hideGrating: false
+      }
+    },
+
+    // Current trial dynamic instances
+    trial: {
+      stroop: {
+        word: STROOP_COLORS[0],
+        ink: STROOP_COLORS[1],
+        isCongruent: false,
+        responded: false,
+        respId: null,
+        correct: false,
+        rtMs: null
+      },
+      posner: {
+        cueSide: 'left',
+        targetSide: 'left',
+        isValid: true,
+        responded: false,
+        respSide: null,
+        correct: false,
+        rtMs: null
+      },
+      search: {
+        items: [], // { type: 'T'|'L', cellIdx, row, col, cx, cy, x, y, angle, quad, isRich }
+        target: { quad: 'Q1', angle: 90, isRich: true, x: 320, y: 200, cellIdx: 12 },
+        richQuad: 'Q1',
+        responded: false,
+        correct: false,
+        rtMs: null
+      },
+      stepping: {
+        x: 70,
+        dir: 1
+      }
+    },
+
+    // Behavioral stats per paradigm
+    stats: {
+      stroop: { congRTs: [], incongRTs: [], correct: 0, total: 0, lastRow: null },
+      posner: { validRTs: [], invalidRTs: [], correct: 0, total: 0, lastRow: null },
+      search: { richRTs: [], sparseRTs: [], correct: 0, total: 0, lastRow: null },
+      stepping: { framesRendered: 0, phaseFlips: 0, lastRow: null }
+    }
+  };
+
+  /* =========================================================================
+   * 4. DOM REFERENCES
+   * ========================================================================= */
+  const els = {
+    tabButtons: Array.from(document.querySelectorAll('.paradigm-tab')),
+    studioPanel: document.getElementById('studioPanel'),
+    monitorShell: document.getElementById('monitorShell'),
+    canvas: document.getElementById('expCanvas'),
+    hudStage: document.getElementById('hudStage'),
+    hudCondition: document.getElementById('hudCondition'),
+    hudClock: document.getElementById('hudClock'),
+    hudFrames: document.getElementById('hudFrames'),
+    runDot: document.getElementById('runDot'),
+    runStateLabel: document.getElementById('runStateLabel'),
+    trialCountChip: document.getElementById('trialCountChip'),
+    responsePrompt: document.getElementById('responsePrompt'),
+    responseBtns: document.getElementById('responseBtns'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    btnStep: document.getElementById('btnStep'),
+    btnReset: document.getElementById('btnReset'),
+    timelineTrack: document.getElementById('timelineTrack'),
+    controlsContainer: document.getElementById('controlsContainer'),
+    paramSummaryBadge: document.getElementById('paramSummaryBadge'),
+    metricsGrid: document.getElementById('metricsGrid'),
+    rtCompareBar: document.getElementById('rtCompareBar'),
+    btnClearStats: document.getElementById('btnClearStats'),
+    codeStageBadge: document.getElementById('codeStageBadge'),
+    modeCommented: document.getElementById('modeCommented'),
+    modeClean: document.getElementById('modeClean'),
+    btnCopyCode: document.getElementById('btnCopyCode'),
+    codeSurface: document.getElementById('codeSurface'),
+    fnRefStrip: document.getElementById('fnRefStrip'),
+    fnDocDrawer: document.getElementById('fnDocDrawer'),
+    whyStageLabel: document.getElementById('whyStageLabel'),
+    whyList: document.getElementById('whyList'),
+    trapList: document.getElementById('trapList'),
+    checkTabs: Array.from(document.querySelectorAll('.check-tab')),
+    checkBody: document.getElementById('checkBody')
+  };
+
+  const ctx = els.canvas.getContext('2d');
+  const LOGICAL_W = 640;
+  const LOGICAL_H = 400;
+
+  function resizeCanvasHiDPI() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    els.canvas.width = Math.round(LOGICAL_W * dpr);
+    els.canvas.height = Math.round(LOGICAL_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvasHiDPI();
+
+  /* =========================================================================
+   * 5. TRIAL GENERATORS FOR EACH PARADIGM
+   * ========================================================================= */
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function generateStroopTrial() {
+    const p = state.params.stroop;
+    let isCong;
+    if (p.condMode === 'congruent') isCong = true;
+    else if (p.condMode === 'incongruent') isCong = false;
+    else isCong = Math.random() < 0.5;
+
+    const ink = pickRandom(STROOP_COLORS);
+    let word = ink;
+    if (!isCong) {
+      const others = STROOP_COLORS.filter(c => c.id !== ink.id);
+      word = pickRandom(others);
+    }
+    state.trial.stroop = {
+      word,
+      ink,
+      isCongruent: isCong,
+      responded: false,
+      respId: null,
+      correct: false,
+      rtMs: null
+    };
+  }
+
+  function generatePosnerTrial() {
+    const p = state.params.posner;
+    const cueSide = Math.random() < 0.5 ? 'left' : 'right';
+    let isValid;
+    if (p.validityMode === 'valid') isValid = true;
+    else if (p.validityMode === 'invalid') isValid = false;
+    else isValid = Math.random() < 0.8;
+
+    const targetSide = isValid ? cueSide : (cueSide === 'left' ? 'right' : 'left');
+    state.trial.posner = {
+      cueSide,
+      targetSide,
+      isValid,
+      responded: false,
+      respSide: null,
+      correct: false,
+      rtMs: null
+    };
+  }
+
+  function getQuadOfCell(row, col) {
+    if (row < 5 && col < 5) return 'Q1';
+    if (row < 5 && col >= 5) return 'Q2';
+    if (row >= 5 && col < 5) return 'Q3';
+    return 'Q4';
+  }
+
+  function generateSearchTrial() {
+    const p = state.params.search;
+    const richQuad = p.bgContext === 'white' ? 'Q4' : 'Q1';
+    const isRich = Math.random() < 0.5;
+    const sparseQuads = ['Q1', 'Q2', 'Q3', 'Q4'].filter(q => q !== richQuad);
+    const targetQuad = isRich ? richQuad : pickRandom(sparseQuads);
+
+    // 10x10 grid centered in 640x400 -> 340x340 field (cell = 34px)
+    const fieldSize = 340;
+    const cellSize = fieldSize / 10;
+    const startX = (LOGICAL_W - fieldSize) / 2;
+    const startY = (LOGICAL_H - fieldSize) / 2;
+
+    // Partition 100 cells by quadrant, pick 4 per quadrant (total 16: balanced density!)
+    const quadCells = { Q1: [], Q2: [], Q3: [], Q4: [] };
+    for (let r = 0; r < 10; r++) {
+      for (let c = 0; c < 10; c++) {
+        // Avoid dead-center 4 cells overlapping fixation cross slightly
+        if ((r === 4 || r === 5) && (c === 4 || c === 5)) continue;
+        quadCells[getQuadOfCell(r, c)].push({ r, c, cellIdx: r * 10 + c + 1 });
+      }
+    }
+
+    const items = [];
+    const angles = [0, 90, 180, 270];
+    let targetObj = null;
+
+    ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => {
+      const pool = quadCells[q].slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const chosen = pool.slice(0, 4);
+      chosen.forEach((cell, idx) => {
+        const isT = (q === targetQuad && idx === 0);
+        const cx = startX + (cell.c + 0.5) * cellSize;
+        const cy = startY + (cell.r + 0.5) * cellSize;
+        const nx = Math.random() * 2 - 1;
+        const ny = Math.random() * 2 - 1;
+        const jx = nx * p.jitterPx;
+        const jy = ny * p.jitterPx;
+        const angle = pickRandom(angles);
+        const item = {
+          type: isT ? 'T' : 'L',
+          cellIdx: cell.cellIdx,
+          row: cell.r,
+          col: cell.c,
+          cx, cy,
+          _nx: nx, _ny: ny,
+          jx, jy,
+          x: cx + jx,
+          y: cy + jy,
+          angle,
+          quad: q,
+          isRich: q === richQuad
+        };
+        items.push(item);
+        if (isT) targetObj = item;
+      });
+    });
+
+    state.trial.search = {
+      items,
+      target: targetObj,
+      richQuad,
+      responded: false,
+      correct: false,
+      rtMs: null
+    };
+  }
+
+  function applySearchJitterLive() {
+    const jit = state.params.search.jitterPx;
+    for (const item of state.trial.search.items) {
+      // Scale existing normalized jitter smoothly so slider feels alive
+      const normX = item._nx ?? (item._nx = (Math.random() * 2 - 1));
+      const normY = item._ny ?? (item._ny = (Math.random() * 2 - 1));
+      item.jx = normX * jit;
+      item.jy = normY * jit;
+      item.x = item.cx + item.jx;
+      item.y = item.cy + item.jy;
+    }
+  }
+
+  function initTrialForParadigm(pid) {
+    if (pid === 'stroop') generateStroopTrial();
+    else if (pid === 'posner') generatePosnerTrial();
+    else if (pid === 'search') generateSearchTrial();
+    else if (pid === 'stepping') {
+      state.trial.stepping.x = 64;
+      state.trial.stepping.dir = 1;
+    }
+  }
+
+  /* =========================================================================
+   * 6. INTERACTIVE USER RESPONSES (Stroop, Posner, Visual Search, Stepping)
+   * ========================================================================= */
+  function handleStroopResponse(colorId) {
+    if (state.paradigm !== 'stroop') return;
+    // Allow clicking during stimulus stage (or auto-jump if user clicks early in fixation)
+    if (state.stageIdx !== 1) return;
+    const t = state.trial.stroop;
+    if (t.responded) return;
+
+    t.responded = true;
+    t.respId = colorId;
+    t.correct = (colorId === t.ink.id);
+    t.rtMs = Math.max(120, Math.round(state.stageElapsedMs));
+
+    const st = state.stats.stroop;
+    st.total += 1;
+    if (t.correct) {
+      st.correct += 1;
+      if (t.isCongruent) st.congRTs.push(t.rtMs);
+      else st.incongRTs.push(t.rtMs);
+    }
+    st.lastRow = [
+      'S01', state.trialNum, t.isCongruent ? 'Cong' : 'Incong',
+      t.word.word, t.ink.label, colorId.toUpperCase(),
+      t.correct ? 1 : 0, t.rtMs, (performance.now() / 1000).toFixed(3)
+    ];
+
+    jumpToStage(2);
+    renderStats();
+    if (state.activeCheckTab === 'logging') renderChecklist();
+  }
+
+  function handlePosnerResponse(side) {
+    if (state.paradigm !== 'posner') return;
+    if (state.stageIdx !== 2) return;
+    const t = state.trial.posner;
+    if (t.responded) return;
+
+    t.responded = true;
+    t.respSide = side;
+    t.correct = (side === t.targetSide);
+    t.rtMs = Math.max(100, Math.round(state.stageElapsedMs));
+
+    const st = state.stats.posner;
+    st.total += 1;
+    if (t.correct) {
+      st.correct += 1;
+      if (t.isValid) st.validRTs.push(t.rtMs);
+      else st.invalidRTs.push(t.rtMs);
+    }
+    st.lastRow = [
+      'S01', state.trialNum, state.params.posner.cueType === 'peripheral' ? 'Exog' : 'Endog',
+      t.cueSide === 'left' ? 'L' : 'R',
+      t.targetSide === 'left' ? 'L' : 'R',
+      t.isValid ? 'Valid' : 'Invalid',
+      state.params.posner.soaMs,
+      Math.round(Math.round(state.params.posner.soaMs / 16.6667) * 16.6667),
+      t.correct ? 1 : 0, t.rtMs
+    ];
+
+    jumpToStage(3);
+    renderStats();
+    if (state.activeCheckTab === 'logging') renderChecklist();
+  }
+
+  function handleSearchResponse(angleOrClick, clickedT = false) {
+    if (state.paradigm !== 'search') return;
+    if (state.stageIdx !== 1) return;
+    const t = state.trial.search;
+    if (t.responded) return;
+
+    t.responded = true;
+    t.correct = clickedT ? true : (angleOrClick === t.target.angle);
+    t.rtMs = Math.max(150, Math.round(state.stageElapsedMs));
+
+    const st = state.stats.search;
+    st.total += 1;
+    if (t.correct) {
+      st.correct += 1;
+      if (t.target.isRich) st.richRTs.push(t.rtMs);
+      else st.sparseRTs.push(t.rtMs);
+    }
+    st.lastRow = [
+      'S01', 1, state.trialNum,
+      state.params.search.bgContext === 'white' ? 'White' : 'Black',
+      t.richQuad, t.target.quad, t.target.isRich ? 1 : 0,
+      t.target.cellIdx, t.target.angle, t.correct ? 1 : 0, t.rtMs
+    ];
+
+    jumpToStage(2);
+    renderStats();
+    if (state.activeCheckTab === 'logging') renderChecklist();
+  }
+
+  /* =========================================================================
+   * 7. CANVAS RENDERERS (4 High-DPI Cognitive Paradigms)
+   * ========================================================================= */
+  function drawFixationCross(cx, cy, color, arm = 12, lw = 2.5) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - arm, cy);
+    ctx.lineTo(cx + arm, cy);
+    ctx.moveTo(cx, cy - arm);
+    ctx.lineTo(cx, cy + arm);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderStroopCanvas() {
+    const p = state.params.stroop;
+    const t = state.trial.stroop;
+    const bg = p.bgMode === 'gray' ? '#808080' : '#0b0d12';
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    const cx = LOGICAL_W / 2;
+    const cy = LOGICAL_H / 2;
+
+    if (state.stageIdx === 0) {
+      drawFixationCross(cx, cy, '#ffffff', 14, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.font = '500 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Fixation (500 ms) — 중앙에 시선 고정', cx, cy + 44);
+    } else if (state.stageIdx === 1) {
+      ctx.save();
+      ctx.font = `800 ${p.fontSize}px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = t.ink.hex;
+      // Subtle shadow for readability on gray
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(t.word.word, cx, cy);
+      ctx.restore();
+
+      // Subtle countdown bar at bottom of monitor
+      const frac = Math.max(0, 1 - state.stageElapsedMs / p.maxRespMs);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(140, LOGICAL_H - 28, 360, 6);
+      ctx.fillStyle = frac < 0.25 ? '#f87171' : '#60a5fa';
+      ctx.fillRect(140, LOGICAL_H - 28, 360 * frac, 6);
+    } else if (state.stageIdx === 2) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      let msg, col;
+      if (!t.responded) {
+        msg = '시간 초과 (Timeout)';
+        col = '#fde047';
+      } else if (t.correct) {
+        msg = `정답!  ${t.rtMs} ms`;
+        col = '#4ade80';
+      } else {
+        msg = `오답 — 정답 잉크색: ${t.ink.label}`;
+        col = '#f87171';
+      }
+      ctx.font = '700 28px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      ctx.fillStyle = col;
+      ctx.fillText(msg, cx, cy - 8);
+      ctx.font = '500 13px ui-monospace, monospace';
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillText(`조건: ${t.isCongruent ? 'Congruent (일치)' : 'Incongruent (불일치)'}  |  단어="${t.word.word}" · 잉크=${t.ink.label}`, cx, cy + 28);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '500 12.5px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ITI (500 ms) — 빈 배경 화면 (Screen(\'Flip\') dontclear=0)', cx, cy);
+    }
+  }
+
+  function renderPosnerCanvas() {
+    const p = state.params.posner;
+    const t = state.trial.posner;
+    ctx.fillStyle = '#181b22';
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    const cx = LOGICAL_W / 2;
+    const cy = LOGICAL_H / 2;
+    const ecc = p.eccentricity;
+    const boxSize = 94;
+    const leftX = cx - ecc;
+    const rightX = cx + ecc;
+
+    const drawBoxes = (highlightSide = null) => {
+      [['left', leftX], ['right', rightX]].forEach(([side, bx]) => {
+        const isHl = highlightSide === side;
+        ctx.save();
+        ctx.strokeStyle = isHl ? '#facc15' : '#64748b';
+        ctx.lineWidth = isHl ? 6 : 2;
+        if (isHl) {
+          ctx.shadowColor = 'rgba(250, 204, 21, 0.55)';
+          ctx.shadowBlur = 12;
+        }
+        ctx.strokeRect(bx - boxSize / 2, cy - boxSize / 2, boxSize, boxSize);
+        ctx.restore();
+      });
+    };
+
+    const drawCentralArrow = (side) => {
+      const dir = side === 'left' ? -1 : 1;
+      ctx.save();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - dir * 18, cy);
+      ctx.lineTo(cx + dir * 18, cy);
+      ctx.moveTo(cx + dir * 8, cy - 10);
+      ctx.lineTo(cx + dir * 18, cy);
+      ctx.lineTo(cx + dir * 8, cy + 10);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (state.stageIdx === 0) {
+      drawBoxes(null);
+      drawFixationCross(cx, cy, '#e2e8f0', 10, 2.5);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Fixation (500 ms) · 이심률 ±${ecc} px`, cx, LOGICAL_H - 26);
+    } else if (state.stageIdx === 1) {
+      const cueActive = state.stageElapsedMs <= Math.min(100, p.soaMs);
+      if (p.cueType === 'peripheral') {
+        drawBoxes(cueActive ? t.cueSide : null);
+        drawFixationCross(cx, cy, '#e2e8f0', 10, 2.5);
+      } else {
+        drawBoxes(null);
+        if (cueActive) drawCentralArrow(t.cueSide);
+        else drawFixationCross(cx, cy, '#e2e8f0', 10, 2.5);
+      }
+      // SOA progress indicator
+      const soaFrames = Math.max(1, Math.round(p.soaMs / 16.6667));
+      const zoneLabel = p.soaMs <= 250 ? '촉진 구간 (Facilitation)' : (p.soaMs >= 350 ? '회귀억제 구간 (IOR)' : '전이 구간');
+      ctx.fillStyle = '#facc15';
+      ctx.font = '600 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Cue: ${t.cueSide === 'left' ? '← LEFT' : 'RIGHT →'}  |  SOA ${p.soaMs} ms (${soaFrames} fr) · ${zoneLabel}`, cx, LOGICAL_H - 26);
+    } else if (state.stageIdx === 2) {
+      drawBoxes(null);
+      drawFixationCross(cx, cy, '#e2e8f0', 10, 2.5);
+      // Target star/diamond inside target box
+      const tx = t.targetSide === 'left' ? leftX : rightX;
+      ctx.save();
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+      ctx.shadowBlur = 10;
+      ctx.fillRect(tx - 15, cy - 15, 30, 30);
+      ctx.restore();
+
+      const frac = Math.max(0, 1 - state.stageElapsedMs / 1500);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(160, LOGICAL_H - 24, 320, 5);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(160, LOGICAL_H - 24, 320 * frac, 5);
+    } else {
+      drawBoxes(null);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const valTag = t.isValid ? 'Valid (타당 단서)' : 'Invalid (비타당 단서)';
+      let msg, col;
+      if (!t.responded) {
+        msg = '시간 초과 (Timeout)';
+        col = '#fde047';
+      } else if (t.correct) {
+        msg = `정답! ${t.rtMs} ms`;
+        col = '#4ade80';
+      } else {
+        msg = '오답 (표적 방향과 반대)';
+        col = '#f87171';
+      }
+      ctx.font = '700 24px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      ctx.fillStyle = col;
+      ctx.fillText(msg, cx, cy - 10);
+      ctx.font = '500 12.5px ui-monospace, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`${valTag} · SOA ${p.soaMs} ms · 표적=${t.targetSide.toUpperCase()}`, cx, cy + 24);
+    }
+  }
+
+  function drawLetterLT(item, color, highlight = false) {
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.rotate((item.angle * Math.PI) / 180);
+    ctx.strokeStyle = highlight ? '#22c55e' : color;
+    ctx.lineWidth = 3.6;
+    ctx.lineCap = 'square';
+    const s = 10;
+    ctx.beginPath();
+    if (item.type === 'T') {
+      // Top crossbar + vertical stem
+      ctx.moveTo(-s, -s);
+      ctx.lineTo(s, -s);
+      ctx.moveTo(0, -s);
+      ctx.lineTo(0, s);
+    } else {
+      // L: vertical bar on left + bottom bar (slight offset for realistic visual search difficulty)
+      ctx.moveTo(-s * 0.75, -s);
+      ctx.lineTo(-s * 0.75, s);
+      ctx.lineTo(s * 0.95, s);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderSearchCanvas() {
+    const p = state.params.search;
+    const t = state.trial.search;
+    const isWhite = p.bgContext === 'white';
+    const bg = isWhite ? '#f1f5f9' : '#12141a';
+    const fg = isWhite ? '#0f172a' : '#f8fafc';
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    const fieldSize = 340;
+    const cellSize = fieldSize / 10;
+    const startX = (LOGICAL_W - fieldSize) / 2;
+    const startY = (LOGICAL_H - fieldSize) / 2;
+    const cx = LOGICAL_W / 2;
+    const cy = LOGICAL_H / 2;
+
+    // Optional Rich / Sparse Quadrant Overlay
+    if (p.showQuadrants && state.stageIdx !== 3) {
+      const half = fieldSize / 2;
+      const quads = [
+        { id: 'Q1', x: startX, y: startY },
+        { id: 'Q2', x: startX + half, y: startY },
+        { id: 'Q3', x: startX, y: startY + half },
+        { id: 'Q4', x: startX + half, y: startY + half }
+      ];
+      quads.forEach(q => {
+        const isRich = q.id === t.richQuad;
+        ctx.save();
+        ctx.fillStyle = isRich
+          ? (isWhite ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.18)')
+          : (isWhite ? 'rgba(100, 116, 139, 0.06)' : 'rgba(148, 163, 184, 0.06)');
+        ctx.fillRect(q.x, q.y, half, half);
+        ctx.strokeStyle = isRich
+          ? 'rgba(16, 185, 129, 0.65)'
+          : (isWhite ? 'rgba(100, 116, 139, 0.35)' : 'rgba(148, 163, 184, 0.25)');
+        ctx.lineWidth = isRich ? 1.8 : 1;
+        ctx.setLineDash(isRich ? [] : [4, 4]);
+        ctx.strokeRect(q.x + 1, q.y + 1, half - 2, half - 2);
+        ctx.setLineDash([]);
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        ctx.fillStyle = isRich ? (isWhite ? '#047857' : '#34d399') : (isWhite ? '#64748b' : '#94a3b8');
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(isRich ? `${q.id} RICH (50%)` : `${q.id} SPARSE (16.7%)`, q.x + 7, q.y + 6);
+        ctx.restore();
+      });
+    }
+
+    // Optional 10x10 Grid & Jitter Overlay
+    if (p.showGrid && state.stageIdx !== 3) {
+      ctx.save();
+      ctx.strokeStyle = isWhite ? 'rgba(15, 23, 42, 0.12)' : 'rgba(248, 250, 252, 0.12)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const gx = startX + i * cellSize;
+        const gy = startY + i * cellSize;
+        ctx.beginPath();
+        ctx.moveTo(gx, startY);
+        ctx.lineTo(gx, startY + fieldSize);
+        ctx.moveTo(startX, gy);
+        ctx.lineTo(startX + fieldSize, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (state.stageIdx === 0) {
+      drawFixationCross(cx, cy, fg, 11, 2.5);
+      ctx.fillStyle = isWhite ? '#475569' : '#94a3b8';
+      ctx.font = '500 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Context: ${isWhite ? 'White (Rich=Q4)' : 'Black (Rich=Q1)'} · 10×10 Grid`, cx, LOGICAL_H - 12);
+    } else if (state.stageIdx === 1 || state.stageIdx === 2) {
+      // Draw jitter vectors if grid overlay enabled
+      if (p.showGrid) {
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.fillStyle = '#f59e0b';
+        ctx.lineWidth = 1.2;
+        for (const item of t.items) {
+          ctx.beginPath();
+          ctx.arc(item.cx, item.cy, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(item.cx, item.cy);
+          ctx.lineTo(item.x, item.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw all 15 Ls + 1 T
+      for (const item of t.items) {
+        const hl = (item.type === 'T') && (p.showTargetHint || state.stageIdx === 2);
+        drawLetterLT(item, fg, hl);
+      }
+
+      // Highlight T ring in feedback or hint mode
+      if (t.target && (p.showTargetHint || state.stageIdx === 2)) {
+        ctx.save();
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(t.target.x, t.target.y, 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (state.stageIdx === 2) {
+        ctx.save();
+        ctx.fillStyle = isWhite ? 'rgba(15, 23, 42, 0.88)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(150, 10, 340, 34);
+        ctx.strokeStyle = '#334155';
+        ctx.strokeRect(150, 10, 340, 34);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 13px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+        const fbTxt = !t.responded
+          ? `시간 초과 · T는 ${t.target.quad}(${t.target.angle}°)에 있었습니다`
+          : (t.correct
+            ? `정답! ${t.rtMs} ms · ${t.target.quad} (${t.target.isRich ? 'Rich' : 'Sparse'})`
+            : `오답 · T 방향은 ${t.target.angle}° (${t.target.quad})`);
+        ctx.fillStyle = !t.responded ? '#fde047' : (t.correct ? '#4ade80' : '#f87171');
+        ctx.fillText(fbTxt, cx, 27);
+        ctx.restore();
+      }
+    } else {
+      ctx.fillStyle = isWhite ? '#64748b' : '#94a3b8';
+      ctx.font = '500 12.5px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ITI (500 ms) — 다음 L/T 배열 생성 준비', cx, cy);
+    }
+  }
+
+  function renderSteppingCanvas() {
+    const p = state.params.stepping;
+    const t = state.trial.stepping;
+    const bw = p.barWidth;
+    const fw = p.feetWidth;
+    const fh = 34;
+    const yTop = 122;
+    const yBot = 244;
+
+    // 1) Grating background (or neutral gray when Hide Grating is active)
+    if (p.hideGrating) {
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    } else {
+      const cFrac = p.contrast / 100;
+      const hi = Math.round(128 + 127 * cFrac);
+      const lo = Math.round(128 - 128 * cFrac);
+      const colHi = `rgb(${hi},${hi},${hi})`;
+      const colLo = `rgb(${lo},${lo},${lo})`;
+      const nBars = Math.ceil(LOGICAL_W / bw) + 1;
+      for (let i = 0; i < nBars; i++) {
+        ctx.fillStyle = (i % 2 === 0) ? colLo : colHi;
+        ctx.fillRect(i * bw, 0, bw + 0.5, LOGICAL_H);
+      }
+    }
+
+    // 2) Draw Top (Yellow / High Luminance) & Bottom (Dark Blue / Low Luminance) Feet
+    const x = t.x;
+    const isWiggle = p.shapeMode === 'wiggle';
+    const skew = isWiggle ? bw : 0;
+
+    const drawFoot = (fx, fy, fillCol) => {
+      ctx.save();
+      ctx.fillStyle = fillCol;
+      if (isWiggle) {
+        ctx.beginPath();
+        ctx.moveTo(fx + skew, fy);
+        ctx.lineTo(fx + fw + skew, fy);
+        ctx.lineTo(fx + fw, fy + fh);
+        ctx.lineTo(fx, fy + fh);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      ctx.restore();
+    };
+
+    drawFoot(x, yTop, '#fde047'); // High-luminance Yellow
+    drawFoot(x, yBot, '#1e3a8a'); // Low-luminance Dark Blue
+
+    // Subtle vertical alignment guideline when grating is hidden OR in Setup/Analyze stages
+    if (p.hideGrating || state.stageIdx === 0 || state.stageIdx === 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, yTop - 22);
+      ctx.lineTo(x, yBot + fh + 22);
+      ctx.moveTo(x + fw, yTop - 22);
+      ctx.lineTo(x + fw, yBot + fh + 22);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Stage-specific analytical overlays
+    if (state.stageIdx === 0) {
+      // Geometry caliper banner
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.fillRect(16, 14, 608, 42);
+      ctx.strokeStyle = '#334155';
+      ctx.strokeRect(16, 14, 608, 42);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 12px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const ratio = (fw / bw).toFixed(2);
+      ctx.fillText(`barWidth=${bw}px | feetWidth=${fw}px | ratio=${ratio}x | mode=${isWiggle ? 'Wiggle(FillPoly)' : 'Step(FillRect)'}`, 28, 35);
+      ctx.restore();
+    } else if (state.stageIdx === 2) {
+      // Real-time Contrast Illusion Vector Analysis
+      const leadX = x + (t.dir > 0 ? fw : 0);
+      const trailX = x + (t.dir > 0 ? 0 : fw);
+      const leadIsWhite = Math.floor(leadX / bw) % 2 === 1;
+      const trailIsWhite = Math.floor(trailX / bw) % 2 === 1;
+
+      const yellowLeadFast = !leadIsWhite; // yellow vs black bar = high contrast = FAST!
+      const blueLeadFast = leadIsWhite;    // dark blue vs white bar = high contrast = FAST!
+
+      const drawEdgeTag = (ex, ey, isFast, label) => {
+        ctx.save();
+        ctx.fillStyle = isFast ? '#22c55e' : '#f97316';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(ex - 44, ey - 28, 88, 18);
+        ctx.fillStyle = isFast ? '#86efac' : '#fdba74';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, ex, ey - 19);
+        ctx.restore();
+      };
+
+      drawEdgeTag(leadX, yTop + fh / 2, yellowLeadFast, yellowLeadFast ? '고대비·빠름' : '저대비·멈춤');
+      drawEdgeTag(leadX, yBot + fh / 2, blueLeadFast, blueLeadFast ? '고대비·빠름' : '저대비·멈춤');
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(16, LOGICAL_H - 46, 608, 34);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11.5px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const samePhase = leadIsWhite === trailIsWhite;
+      ctx.fillText(
+        `선행/후행 위상: ${samePhase ? '동위상 (Even → 교대 보행)' : '역위상 (Odd → 지렁이 수축·이완)'}  |  빨간 점선: 두 발의 실제 X좌표는 100% 일치`,
+        LOGICAL_W / 2, LOGICAL_H - 29
+      );
+      ctx.restore();
+    } else if (state.stageIdx === 3) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 18px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ESC 감지 → Priority(0); ShowCursor; sca;', LOGICAL_W / 2, LOGICAL_H / 2 - 12);
+      ctx.font = '500 12.5px ui-monospace, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('안전 종료 가드(try/catch)로 커서·화면·우선순위를 원복합니다.', LOGICAL_W / 2, LOGICAL_H / 2 + 18);
+      ctx.restore();
+    }
+
+    if (p.hideGrating) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.fillRect(150, 14, 340, 32);
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '700 12px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('격자 숨김: 두 블록은 완전히 똑같은 등속으로 이동합니다!', LOGICAL_W / 2, 30);
+      ctx.restore();
+    }
+  }
+
+  function renderMonitor() {
+    if (state.paradigm === 'stroop') renderStroopCanvas();
+    else if (state.paradigm === 'posner') renderPosnerCanvas();
+    else if (state.paradigm === 'search') renderSearchCanvas();
+    else renderSteppingCanvas();
+  }
+
+  /* =========================================================================
+   * 8. UI RENDERERS (Timeline, Response Bar, Controls, Code Anatomy, Stats)
+   * ========================================================================= */
+  function renderTimeline() {
+    const def = PARADIGMS[state.paradigm];
+    const p = state.params[state.paradigm];
+    els.timelineTrack.innerHTML = def.stages.map((st, idx) => {
+      const dur = st.duration(p);
+      const isCurrent = idx === state.stageIdx;
+      return `
+        <button type="button" class="stage-btn" data-stage-idx="${idx}" aria-current="${isCurrent ? 'step' : 'false'}">
+          <div class="stage-idx">
+            <span>STAGE ${idx + 1}</span>
+            <span>${dur} ms</span>
+          </div>
+          <div class="stage-name">${st.name}</div>
+          <div class="stage-progress-bg"><div class="stage-progress-fill" data-prog-idx="${idx}"></div></div>
+        </button>
+      `;
+    }).join('');
+    updateTimelineProgress();
+  }
+
+  function updateTimelineProgress() {
+    const def = PARADIGMS[state.paradigm];
+    const p = state.params[state.paradigm];
+    const curDur = def.stages[state.stageIdx].duration(p);
+    const pct = Math.min(100, (state.stageElapsedMs / Math.max(1, curDur)) * 100);
+
+    els.timelineTrack.querySelectorAll('.stage-progress-fill').forEach(el => {
+      const idx = Number(el.dataset.progIdx);
+      if (idx < state.stageIdx) el.style.width = '100%';
+      else if (idx === state.stageIdx) el.style.width = `${pct.toFixed(1)}%`;
+      else el.style.width = '0%';
+    });
+
+    const curStage = def.stages[state.stageIdx];
+    els.hudStage.textContent = `Stage ${state.stageIdx + 1} · ${curStage.name}`;
+    els.hudClock.textContent = `t = ${Math.round(state.stageElapsedMs)} ms`;
+    els.hudFrames.textContent = `${Math.floor(state.stageElapsedMs / 16.6667)} fr`;
+    els.trialCountChip.textContent = `Trial #${state.trialNum}`;
+
+    // Condition badge
+    if (state.paradigm === 'stroop') {
+      els.hudCondition.textContent = state.trial.stroop.isCongruent ? 'Congruent (일치)' : 'Incongruent (불일치)';
+    } else if (state.paradigm === 'posner') {
+      els.hudCondition.textContent = `${state.trial.posner.isValid ? 'Valid' : 'Invalid'} · SOA ${state.params.posner.soaMs}ms`;
+    } else if (state.paradigm === 'search') {
+      const t = state.trial.search.target;
+      els.hudCondition.textContent = `${state.params.search.bgContext === 'white' ? 'White' : 'Black'} · ${t.isRich ? 'Rich' : 'Sparse'}(${t.quad})`;
+    } else {
+      const ratio = (state.params.stepping.feetWidth / state.params.stepping.barWidth).toFixed(2);
+      els.hudCondition.textContent = `${state.params.stepping.shapeMode === 'wiggle' ? 'Wiggle' : 'Step'} · ${ratio}×`;
+    }
+  }
+
+  function renderResponseBar() {
+    const pid = state.paradigm;
+    els.canvas.classList.toggle('interactive-canvas', pid === 'search');
+
+    if (pid === 'stroop') {
+      els.responsePrompt.innerHTML = '단어 뜻이 아닌 <strong>잉크색</strong> 클릭 (키보드 R/B/G/Y):';
+      els.responseBtns.innerHTML = STROOP_COLORS.map(c => `
+        <button type="button" class="resp-btn" data-stroop-color="${c.id}">
+          <span class="resp-swatch" style="background:${c.hex}"></span>
+          <span>${c.label}</span>
+          <span class="resp-kbd">${c.key.toUpperCase()}</span>
+        </button>
+      `).join('');
+    } else if (pid === 'posner') {
+      els.responsePrompt.innerHTML = '파란 표적이 뜬 <strong>방향</strong>을 빠르게 클릭 (키보드 F/J 또는 ←/→):';
+      els.responseBtns.innerHTML = `
+        <button type="button" class="resp-btn" data-posner-side="left">← 왼쪽 표적 <span class="resp-kbd">F / ←</span></button>
+        <button type="button" class="resp-btn" data-posner-side="right">오른쪽 표적 → <span class="resp-kbd">J / →</span></button>
+      `;
+    } else if (pid === 'search') {
+      els.responsePrompt.innerHTML = '캔버스에서 <strong>T를 직접 클릭</strong>하거나 아래 <strong>T의 회전 각도</strong> 선택:';
+      els.responseBtns.innerHTML = [
+        { a: 0, lbl: 'T 0° (⊤)' },
+        { a: 90, lbl: 'T 90° (⊣)' },
+        { a: 180, lbl: 'T 180° (⊥)' },
+        { a: 270, lbl: 'T 270° (⊢)' }
+      ].map(o => `<button type="button" class="resp-btn" data-search-angle="${o.a}">${o.lbl}</button>`).join('');
+    } else {
+      const hidden = state.params.stepping.hideGrating;
+      els.responsePrompt.innerHTML = '착시 검증: 격자를 숨겨 두 블록의 <strong>실제 등속 운동</strong>을 확인하세요:';
+      els.responseBtns.innerHTML = `
+        <button type="button" class="resp-btn" id="btnToggleGrating">${hidden ? '👁️ 격자 다시 보이기' : '🔍 격자 숨기기 (진실 확인)'}</button>
+        <button type="button" class="resp-btn" data-step-preset="even">짝수 배 (2× 스텝)</button>
+        <button type="button" class="resp-btn" data-step-preset="odd">홀수 배 (3× 지렁이)</button>
+      `;
+    }
+  }
+
+  function renderControls() {
+    const pid = state.paradigm;
+    const p = state.params[pid];
+
+    if (pid === 'stroop') {
+      els.paramSummaryBadge.textContent = `${p.condMode === 'mixed' ? '50:50 혼합' : p.condMode} · ${p.fontSize}px`;
+      els.controlsContainer.innerHTML = `
+        <div class="ctrl-item full">
+          <div class="ctrl-label-row"><span>시행 조건 모드</span><span class="ctrl-val">${p.condMode}</span></div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-set="stroop.condMode" data-val="mixed" aria-pressed="${p.condMode === 'mixed'}">자동 혼합 (50/50)</button>
+            <button type="button" class="seg-btn" data-set="stroop.condMode" data-val="congruent" aria-pressed="${p.condMode === 'congruent'}">일치 (Congruent)</button>
+            <button type="button" class="seg-btn" data-set="stroop.condMode" data-val="incongruent" aria-pressed="${p.condMode === 'incongruent'}">불일치 (Incongruent)</button>
+          </div>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slStroopFont">글자 크기 (TextSize)</label><span class="ctrl-val" data-val-for="stroop.fontSize">${p.fontSize} px</span></div>
+          <input id="slStroopFont" type="range" min="36" max="84" step="2" value="${p.fontSize}" data-range="stroop.fontSize" />
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slStroopMax">반응 제한시간</label><span class="ctrl-val" data-val-for="stroop.maxRespMs">${p.maxRespMs} ms</span></div>
+          <input id="slStroopMax" type="range" min="1000" max="3500" step="250" value="${p.maxRespMs}" data-range="stroop.maxRespMs" />
+        </div>
+        <div class="ctrl-item full">
+          <div class="ctrl-label-row"><span>배경 휘도 (OpenWindow color)</span><span class="ctrl-val">${p.bgMode === 'gray' ? '[128 128 128]' : '[0 0 0]'}</span></div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-set="stroop.bgMode" data-val="gray" aria-pressed="${p.bgMode === 'gray'}">중립 회색 [128]</button>
+            <button type="button" class="seg-btn" data-set="stroop.bgMode" data-val="black" aria-pressed="${p.bgMode === 'black'}">검정 배경 [0]</button>
+          </div>
+        </div>
+      `;
+    } else if (pid === 'posner') {
+      const soaFrames = Math.max(1, Math.round(p.soaMs / 16.6667));
+      const zone = p.soaMs <= 250 ? '촉진(Facilitation)' : (p.soaMs >= 350 ? '회귀억제(IOR)' : '전이 구간');
+      els.paramSummaryBadge.textContent = `SOA ${p.soaMs}ms (${soaFrames}fr) · ${zone}`;
+      els.controlsContainer.innerHTML = `
+        <div class="ctrl-item full">
+          <div class="ctrl-label-row">
+            <label for="slPosnerSOA">Cue–Target SOA (프레임 동기 예약)</label>
+            <span class="ctrl-val" data-val-for="posner.soaMs">${p.soaMs} ms (${soaFrames} frames @ 60Hz)</span>
+          </div>
+          <input id="slPosnerSOA" type="range" min="50" max="800" step="17" value="${p.soaMs}" data-range="posner.soaMs" />
+          <div class="ctrl-hint">50–250ms: Valid 단서 촉진 효과 · 350ms+: 외인성 회귀억제(IOR) 구간</div>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><span>단서 타당성 비율</span><span class="ctrl-val">${p.validityMode}</span></div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-set="posner.validityMode" data-val="mixed80" aria-pressed="${p.validityMode === 'mixed80'}">80% Valid</button>
+            <button type="button" class="seg-btn" data-set="posner.validityMode" data-val="valid" aria-pressed="${p.validityMode === 'valid'}">Valid</button>
+            <button type="button" class="seg-btn" data-set="posner.validityMode" data-val="invalid" aria-pressed="${p.validityMode === 'invalid'}">Invalid</button>
+          </div>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><span>단서 유형</span><span class="ctrl-val">${p.cueType === 'peripheral' ? '외인성' : '내인성'}</span></div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-set="posner.cueType" data-val="peripheral" aria-pressed="${p.cueType === 'peripheral'}">주변 플래시</button>
+            <button type="button" class="seg-btn" data-set="posner.cueType" data-val="central" aria-pressed="${p.cueType === 'central'}">중앙 화살표</button>
+          </div>
+        </div>
+        <div class="ctrl-item full">
+          <div class="ctrl-label-row"><label for="slPosnerEcc">주변 박스 이심률 (Eccentricity)</label><span class="ctrl-val" data-val-for="posner.eccentricity">±${p.eccentricity} px</span></div>
+          <input id="slPosnerEcc" type="range" min="115" max="230" step="5" value="${p.eccentricity}" data-range="posner.eccentricity" />
+        </div>
+      `;
+    } else if (pid === 'search') {
+      els.paramSummaryBadge.textContent = `${p.bgContext === 'white' ? 'White (Rich Q4)' : 'Black (Rich Q1)'} · ±${p.jitterPx}px`;
+      els.controlsContainer.innerHTML = `
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><span>배경 맥락 (Context Polarity)</span><span class="ctrl-val">${p.bgContext.toUpperCase()}</span></div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-set="search.bgContext" data-val="black" aria-pressed="${p.bgContext === 'black'}">Black (Rich=Q1)</button>
+            <button type="button" class="seg-btn" data-set="search.bgContext" data-val="white" aria-pressed="${p.bgContext === 'white'}">White (Rich=Q4)</button>
+          </div>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slSearchJit">셀 내 위치 지터 (±Jitter)</label><span class="ctrl-val" data-val-for="search.jitterPx">±${p.jitterPx} px</span></div>
+          <input id="slSearchJit" type="range" min="0" max="14" step="1" value="${p.jitterPx}" data-range="search.jitterPx" />
+        </div>
+        <div class="ctrl-item full">
+          <div class="toggle-row">
+            <label class="check-pill"><input type="checkbox" ${p.showQuadrants ? 'checked' : ''} data-toggle="search.showQuadrants" /> Rich / Sparse 사분면 오버레이</label>
+            <label class="check-pill"><input type="checkbox" ${p.showGrid ? 'checked' : ''} data-toggle="search.showGrid" /> 10×10 가상 그리드 &amp; 지터 벡터</label>
+            <label class="check-pill"><input type="checkbox" ${p.showTargetHint ? 'checked' : ''} data-toggle="search.showTargetHint" /> 표적 T 위치 힌트</label>
+            <button type="button" class="btn btn-sm" id="btnReshuffleSearch">🔀 새 배열 생성</button>
+          </div>
+        </div>
+      `;
+    } else {
+      const ratio = p.feetWidth / p.barWidth;
+      const nearInt = Math.round(ratio);
+      const isCloseInt = Math.abs(ratio - nearInt) < 0.22;
+      const parityText = isCloseInt
+        ? (nearInt % 2 === 0 ? `짝수 배 (${nearInt}× · 교대 보행)` : `홀수 배 (${nearInt}× · 지렁이 효과!)`)
+        : `${ratio.toFixed(2)}× (위상 혼합)`;
+      els.paramSummaryBadge.textContent = `${parityText} · ${p.shapeMode === 'wiggle' ? 'Wiggle' : 'Step'}`;
+      els.controlsContainer.innerHTML = `
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slStepBar">격자 폭 (barWidth)</label><span class="ctrl-val" data-val-for="stepping.barWidth">${p.barWidth} px</span></div>
+          <input id="slStepBar" type="range" min="10" max="36" step="2" value="${p.barWidth}" data-range="stepping.barWidth" />
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slStepFeet">발 너비 (feetWidth)</label><span class="ctrl-val" data-val-for="stepping.feetWidth">${p.feetWidth} px (${ratio.toFixed(2)}×)</span></div>
+          <input id="slStepFeet" type="range" min="16" max="120" step="2" value="${p.feetWidth}" data-range="stepping.feetWidth" />
+          <div class="ctrl-hint" data-hint-for="stepping.feetWidth">${parityText}</div>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slStepSpeed">등속 이동 속도 (speed)</label><span class="ctrl-val" data-val-for="stepping.speed">${p.speed.toFixed(1)} px/fr</span></div>
+          <input id="slStepSpeed" type="range" min="0.5" max="4.0" step="0.1" value="${p.speed}" data-range="stepping.speed" />
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label-row"><label for="slStepContrast">격자 휘도 대비</label><span class="ctrl-val" data-val-for="stepping.contrast">${p.contrast}%</span></div>
+          <input id="slStepContrast" type="range" min="0" max="100" step="5" value="${p.contrast}" data-range="stepping.contrast" />
+        </div>
+        <div class="ctrl-item full">
+          <div class="ctrl-label-row"><span>블록 기하 형태 (Step vs Wiggle)</span><span class="ctrl-val">${p.shapeMode === 'wiggle' ? 'FillPoly (평행사변형)' : 'FillRect (직사각형)'}</span></div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-set="stepping.shapeMode" data-val="step" aria-pressed="${p.shapeMode === 'step'}">Step 직사각형 (FillRect)</button>
+            <button type="button" class="seg-btn" data-set="stepping.shapeMode" data-val="wiggle" aria-pressed="${p.shapeMode === 'wiggle'}">Wiggle 평행사변형 (FillPoly · isConvex=1)</button>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function mean(arr) {
+    if (!arr.length) return null;
+    return Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+  }
+
+  function renderStats() {
+    const pid = state.paradigm;
+    if (pid === 'stroop') {
+      const s = state.stats.stroop;
+      const mC = mean(s.congRTs);
+      const mI = mean(s.incongRTs);
+      const diff = (mC !== null && mI !== null) ? (mI - mC) : null;
+      const acc = s.total ? Math.round((s.correct / s.total) * 100) : null;
+      els.metricsGrid.innerHTML = `
+        <div class="metric-box"><div class="metric-label">일치 (Cong) 평균 RT</div><div class="metric-num">${mC !== null ? mC + ' ms' : '—'}</div><div class="metric-sub">${s.congRTs.length}회 응답</div></div>
+        <div class="metric-box"><div class="metric-label">불일치 (Incong) 평균 RT</div><div class="metric-num">${mI !== null ? mI + ' ms' : '—'}</div><div class="metric-sub">${s.incongRTs.length}회 응답</div></div>
+        <div class="metric-box"><div class="metric-label">Stroop 간섭량 / 정확도</div><div class="metric-num">${diff !== null ? (diff >= 0 ? '+' : '') + diff + ' ms' : '—'}</div><div class="metric-sub">${acc !== null ? '정확도 ' + acc + '%' : '위 색상 버튼을 눌러 체험'}</div></div>
+      `;
+      const maxBar = Math.max(mC || 0, mI || 0, 800);
+      els.rtCompareBar.innerHTML = `
+        <div class="rt-row"><span>Congruent</span><div class="rt-track"><div class="rt-fill-1" style="width:${mC ? Math.min(100, mC / maxBar * 100) : 0}%"></div></div><span>${mC ? mC + 'ms' : '—'}</span></div>
+        <div class="rt-row"><span>Incongruent</span><div class="rt-track"><div class="rt-fill-2" style="width:${mI ? Math.min(100, mI / maxBar * 100) : 0}%"></div></div><span>${mI ? mI + 'ms' : '—'}</span></div>
+      `;
+    } else if (pid === 'posner') {
+      const s = state.stats.posner;
+      const mV = mean(s.validRTs);
+      const mI = mean(s.invalidRTs);
+      const diff = (mV !== null && mI !== null) ? (mI - mV) : null;
+      const acc = s.total ? Math.round((s.correct / s.total) * 100) : null;
+      els.metricsGrid.innerHTML = `
+        <div class="metric-box"><div class="metric-label">Valid 평균 RT</div><div class="metric-num">${mV !== null ? mV + ' ms' : '—'}</div><div class="metric-sub">${s.validRTs.length}회 응답</div></div>
+        <div class="metric-box"><div class="metric-label">Invalid 평균 RT</div><div class="metric-num">${mI !== null ? mI + ' ms' : '—'}</div><div class="metric-sub">${s.invalidRTs.length}회 응답</div></div>
+        <div class="metric-box"><div class="metric-label">단서 타당성 효과 (Inv−Val)</div><div class="metric-num">${diff !== null ? (diff >= 0 ? '+' : '') + diff + ' ms' : '—'}</div><div class="metric-sub">${acc !== null ? '정확도 ' + acc + '%' : 'F / J 키로 직접 반응해 보세요'}</div></div>
+      `;
+      const maxBar = Math.max(mV || 0, mI || 0, 700);
+      els.rtCompareBar.innerHTML = `
+        <div class="rt-row"><span>Valid Cue</span><div class="rt-track"><div class="rt-fill-1" style="width:${mV ? Math.min(100, mV / maxBar * 100) : 0}%"></div></div><span>${mV ? mV + 'ms' : '—'}</span></div>
+        <div class="rt-row"><span>Invalid Cue</span><div class="rt-track"><div class="rt-fill-2" style="width:${mI ? Math.min(100, mI / maxBar * 100) : 0}%"></div></div><span>${mI ? mI + 'ms' : '—'}</span></div>
+      `;
+    } else if (pid === 'search') {
+      const s = state.stats.search;
+      const mR = mean(s.richRTs);
+      const mS = mean(s.sparseRTs);
+      const diff = (mR !== null && mS !== null) ? (mS - mR) : null;
+      const acc = s.total ? Math.round((s.correct / s.total) * 100) : null;
+      els.metricsGrid.innerHTML = `
+        <div class="metric-box"><div class="metric-label">Rich 사분면 평균 RT</div><div class="metric-num">${mR !== null ? mR + ' ms' : '—'}</div><div class="metric-sub">${s.richRTs.length}회 탐색</div></div>
+        <div class="metric-box"><div class="metric-label">Sparse 사분면 평균 RT</div><div class="metric-num">${mS !== null ? mS + ' ms' : '—'}</div><div class="metric-sub">${s.sparseRTs.length}회 탐색</div></div>
+        <div class="metric-box"><div class="metric-label">공간 단서 이득 (Sp−Ri)</div><div class="metric-num">${diff !== null ? (diff >= 0 ? '+' : '') + diff + ' ms' : '—'}</div><div class="metric-sub">${acc !== null ? '정확도 ' + acc + '%' : 'T를 클릭하거나 각도 선택'}</div></div>
+      `;
+      const maxBar = Math.max(mR || 0, mS || 0, 2000);
+      els.rtCompareBar.innerHTML = `
+        <div class="rt-row"><span>Rich (50%)</span><div class="rt-track"><div class="rt-fill-1" style="width:${mR ? Math.min(100, mR / maxBar * 100) : 0}%"></div></div><span>${mR ? mR + 'ms' : '—'}</span></div>
+        <div class="rt-row"><span>Sparse (16.7%)</span><div class="rt-track"><div class="rt-fill-2" style="width:${mS ? Math.min(100, mS / maxBar * 100) : 0}%"></div></div><span>${mS ? mS + 'ms' : '—'}</span></div>
+      `;
+    } else {
+      const p = state.params.stepping;
+      const ratio = p.feetWidth / p.barWidth;
+      const pxSec = Math.round(p.speed * 60);
+      const nearInt = Math.round(ratio);
+      const phaseMode = Math.abs(ratio - nearInt) < 0.22
+        ? (nearInt % 2 === 0 ? 'Even (교대 스텝)' : 'Odd (지렁이 착시)')
+        : '혼합 위상';
+      els.metricsGrid.innerHTML = `
+        <div class="metric-box"><div class="metric-label">너비 비율 (feet / bar)</div><div class="metric-num">${ratio.toFixed(2)}×</div><div class="metric-sub">${phaseMode}</div></div>
+        <div class="metric-box"><div class="metric-label">물리 등속도 (60Hz)</div><div class="metric-num">${pxSec} px/s</div><div class="metric-sub">${p.speed.toFixed(1)} px/frame (동일)</div></div>
+        <div class="metric-box"><div class="metric-label">대비 / 기하 모드</div><div class="metric-num">${p.hideGrating ? '0%' : p.contrast + '%'}</div><div class="metric-sub">${p.shapeMode === 'wiggle' ? 'FillPoly 평행사변형' : 'FillRect 직사각형'}</div></div>
+      `;
+      els.rtCompareBar.innerHTML = `
+        <div class="rt-row"><span>격자 대비 강도</span><div class="rt-track"><div class="rt-fill-1" style="width:${p.hideGrating ? 0 : p.contrast}%"></div></div><span>${p.hideGrating ? '숨김' : p.contrast + '%'}</span></div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+   * 9. MATLAB SYNTAX HIGHLIGHTER & CODE ANATOMY PANEL (100% Pure PTB-3)
+   * ========================================================================= */
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightMatlabLine(raw) {
+    // Split comment first (outside single-quoted strings)
+    let inStr = false;
+    let cmtIdx = -1;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === "'") inStr = !inStr;
+      else if (ch === '%' && !inStr) { cmtIdx = i; break; }
+    }
+    const codePart = cmtIdx >= 0 ? raw.slice(0, cmtIdx) : raw;
+    const cmtPart = cmtIdx >= 0 ? raw.slice(cmtIdx) : '';
+
+    // Tokenize strings, keywords, PTB functions, numbers cleanly
+    const tokenRe = /('[^']*')|\b(if|elseif|else|end|for|while|break|try|catch|function|return)\b|\b(Screen|DrawFormattedText|KbName|KbCheck|KbWait|KbReleaseWait|RestrictKeysForKbCheck|GetSecs|WaitSecs|Priority|CenterRectOnPointd|RectCenter|ListenChar|ShowCursor|HideCursor|sca|rethrow)\b|\b(\d+(?:\.\d+)?)\b/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = tokenRe.exec(codePart)) !== null) {
+      out += escapeHtml(codePart.slice(last, m.index));
+      if (m[1]) out += `<span class="tok-str">${escapeHtml(m[1])}</span>`;
+      else if (m[2]) out += `<span class="tok-kw">${escapeHtml(m[2])}</span>`;
+      else if (m[3]) out += `<span class="tok-fn">${escapeHtml(m[3])}</span>`;
+      else if (m[4]) out += `<span class="tok-num">${escapeHtml(m[4])}</span>`;
+      last = tokenRe.lastIndex;
+    }
+    out += escapeHtml(codePart.slice(last));
+    if (cmtPart) out += `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>`;
+    return out || ' ';
+  }
+
+  function getCurrentCodeLines() {
+    const def = PARADIGMS[state.paradigm];
+    return def.buildCode(state.params[state.paradigm], state.trial, state.stageIdx, state.codeCommented);
+  }
+
+  function renderCodeAnatomy() {
+    const def = PARADIGMS[state.paradigm];
+    const st = def.stages[state.stageIdx];
+    const lines = getCurrentCodeLines();
+
+    els.codeStageBadge.textContent = `Stage ${state.stageIdx + 1} · ${st.name}`;
+    els.modeCommented.setAttribute('aria-pressed', String(state.codeCommented));
+    els.modeClean.setAttribute('aria-pressed', String(!state.codeCommented));
+
+    els.codeSurface.innerHTML = lines.map((ln, idx) => `
+      <div class="code-line${ln.hl ? ' hl' : ''}">
+        <span class="code-ln">${idx + 1}</span>
+        <span>${highlightMatlabLine(ln.t)}</span>
+      </div>
+    `).join('');
+
+    // Function reference chips grounded in docs/Screen & docs/PsychBasic
+    els.fnRefStrip.innerHTML = def.fnRefs.map(key => {
+      const doc = PTB_DOCS[key];
+      const active = state.activeDocKey === key;
+      return `<button type="button" class="fn-chip" data-doc-key="${key}" aria-pressed="${active}">${doc.name}</button>`;
+    }).join('');
+
+    renderFnDocDrawer();
+
+    // Why list for active stage
+    els.whyStageLabel.textContent = `Stage ${state.stageIdx + 1} · ${st.name}`;
+    const whys = def.whyByStage[state.stageIdx] || [];
+    els.whyList.innerHTML = whys.map(w => `
+      <li class="why-item">
+        <code>${escapeHtml(w.code)}</code>
+        <p>${w.desc}</p>
+      </li>
+    `).join('');
+
+    // Beginner traps
+    els.trapList.innerHTML = def.traps.map(tr => `
+      <div class="trap-item">
+        <div class="trap-title">${tr.title}</div>
+        <p class="trap-desc">${tr.desc}</p>
+        <div class="trap-fix">✅ ${tr.fix}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderFnDocDrawer() {
+    if (!state.activeDocKey || !PTB_DOCS[state.activeDocKey]) {
+      els.fnDocDrawer.hidden = true;
+      return;
+    }
+    const d = PTB_DOCS[state.activeDocKey];
+    els.fnDocDrawer.hidden = false;
+    els.fnDocDrawer.innerHTML = `
+      <div class="fn-doc-head">
+        <span class="fn-doc-sig">${escapeHtml(d.sig)}</span>
+        <span class="fn-doc-src">출처: ${d.source}</span>
+      </div>
+      <p class="fn-doc-body">${d.summary}</p>
+      <div class="fn-doc-caution"><strong>주의:</strong> ${d.caution}</div>
+    `;
+  }
+
+  function renderChecklist() {
+    const def = PARADIGMS[state.paradigm];
+    const cl = def.checklist;
+    els.checkTabs.forEach(btn => {
+      btn.setAttribute('aria-selected', String(btn.dataset.check === state.activeCheckTab));
+    });
+
+    if (state.activeCheckTab === 'counterbalance') {
+      els.checkBody.innerHTML = `<ul class="checklist-ul">${cl.counterbalance.map(i => `<li>${i}</li>`).join('')}</ul>`;
+    } else if (state.activeCheckTab === 'pseudorand') {
+      els.checkBody.innerHTML = `<ul class="checklist-ul">${cl.pseudorand.map(i => `<li>${i}</li>`).join('')}</ul>`;
+    } else {
+      const log = cl.logging;
+      const last = state.stats[state.paradigm].lastRow;
+      let sampleRow = last;
+      if (!sampleRow) {
+        if (state.paradigm === 'stroop') sampleRow = ['S01', 1, 'Incong', '빨강', '파랑', 'B', 1, 542, '104.218'];
+        else if (state.paradigm === 'posner') sampleRow = ['S01', 1, 'Exog', 'L', 'L', 'Valid', 200, 200, 1, 318];
+        else if (state.paradigm === 'search') sampleRow = ['S01', 1, 1, 'Black', 'Q1', 'Q1', 1, 14, 90, 1, 864];
+        else sampleRow = ['S01', 1, 'Step', 20, 40, '2.00', '1.00', '1.6', '0.42', 0];
+      }
+      els.checkBody.innerHTML = `
+        <div class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>${log.cols.map(c => `<th>${c}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              <tr>${log.types.map(t => `<td style="opacity:0.7">${t}</td>`).join('')}</tr>
+              <tr>${sampleRow.map(v => `<td><strong>${escapeHtml(String(v))}</strong></td>`).join('')}</tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ctrl-hint" style="margin-top:6px;">${last ? '방금 직접 체험하신 시행의 실제 로그 행이 반영되었습니다.' : '위 모니터에서 직접 반응하면 마지막 행이 실시간 체험 로그로 갱신됩니다.'}</div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+   * 10. STAGE NAVIGATION & ANIMATION LOOP
+   * ========================================================================= */
+  function jumpToStage(idx, resetTrial = false) {
+    const def = PARADIGMS[state.paradigm];
+    state.stageIdx = ((idx % def.stages.length) + def.stages.length) % def.stages.length;
+    state.stageElapsedMs = 0;
+    if (resetTrial) {
+      state.trialNum += 1;
+      initTrialForParadigm(state.paradigm);
+    }
+    renderTimeline();
+    renderCodeAnatomy();
+    renderMonitor();
+  }
+
+  function switchParadigm(pid) {
+    if (!PARADIGMS[pid]) return;
+    state.paradigm = pid;
+    state.stageIdx = (pid === 'stepping') ? 1 : 0; // Start Stepping Feet directly in live motion loop!
+    state.stageElapsedMs = 0;
+    state.trialNum = 1;
+    state.activeDocKey = null;
+
+    els.tabButtons.forEach(btn => {
+      const sel = btn.dataset.paradigm === pid;
+      btn.setAttribute('aria-selected', String(sel));
+      btn.tabIndex = sel ? 0 : -1;
+    });
+    els.studioPanel.setAttribute('aria-labelledby', `tab-${pid}`);
+
+    initTrialForParadigm(pid);
+    renderResponseBar();
+    renderControls();
+    renderTimeline();
+    renderCodeAnatomy();
+    renderStats();
+    renderChecklist();
+    renderMonitor();
+  }
+
+  function updatePlayPauseUI() {
+    const active = state.playing && !state.offscreenPaused;
+    els.btnPlayPause.textContent = state.playing ? '⏸ 일시정지' : '▶ 재생';
+    els.runDot.classList.toggle('paused', !active);
+    els.runStateLabel.textContent = state.playing ? (state.offscreenPaused ? '화면 밖 절전' : '실행 중') : '일시정지';
+  }
+
+  function tick(ts) {
+    if (!state.lastTimestamp) state.lastTimestamp = ts;
+    const dt = Math.min(50, Math.max(0, ts - state.lastTimestamp));
+    state.lastTimestamp = ts;
+
+    if (state.playing && !state.offscreenPaused) {
+      state.stageElapsedMs += dt;
+      state.frameCount += 1;
+
+      // Stepping Feet continuous smooth motion in Stage 1 & Stage 2
+      if (state.paradigm === 'stepping' && (state.stageIdx === 1 || state.stageIdx === 2)) {
+        const p = state.params.stepping;
+        const t = state.trial.stepping;
+        const step = p.speed * (dt / 16.6667);
+        t.x += t.dir * step;
+        const minX = 28;
+        const maxX = LOGICAL_W - 28 - p.feetWidth - (p.shapeMode === 'wiggle' ? p.barWidth : 0);
+        if (t.x >= maxX) { t.x = maxX; t.dir = -1; }
+        else if (t.x <= minX) { t.x = minX; t.dir = 1; }
+      }
+
+      const def = PARADIGMS[state.paradigm];
+      const dur = def.stages[state.stageIdx].duration(state.params[state.paradigm]);
+
+      // In Stepping Feet stage 1/2, loop continuously without snapping away so users can watch smoothly!
+      if (state.paradigm === 'stepping' && (state.stageIdx === 1 || state.stageIdx === 2)) {
+        if (state.stageElapsedMs >= dur) {
+          state.stageElapsedMs = state.stageElapsedMs % dur;
+        }
+      } else if (state.stageElapsedMs >= dur) {
+        const nextIdx = (state.stageIdx + 1) % def.stages.length;
+        const wrapped = nextIdx === 0;
+        jumpToStage(nextIdx, wrapped);
+      }
+
+      updateTimelineProgress();
+      renderMonitor();
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================================
+   * 11. EVENT LISTENERS (Tabs, Controls, Responses, Keyboard, Offscreen Pause)
+   * ========================================================================= */
+  // Accessible Tablist clicks + Arrow/Home/End keyboard navigation
+  els.tabButtons.forEach((btn, i) => {
+    btn.addEventListener('click', () => switchParadigm(btn.dataset.paradigm));
+    btn.addEventListener('keydown', (e) => {
+      let target = null;
+      if (e.key === 'ArrowRight') target = els.tabButtons[(i + 1) % els.tabButtons.length];
+      else if (e.key === 'ArrowLeft') target = els.tabButtons[(i - 1 + els.tabButtons.length) % els.tabButtons.length];
+      else if (e.key === 'Home') target = els.tabButtons[0];
+      else if (e.key === 'End') target = els.tabButtons[els.tabButtons.length - 1];
+      if (target) {
+        e.preventDefault();
+        target.focus();
+        switchParadigm(target.dataset.paradigm);
+      }
+    });
+  });
+
+  // Transport controls
+  els.btnPlayPause.addEventListener('click', () => {
+    state.playing = !state.playing;
+    updatePlayPauseUI();
+  });
+
+  els.btnStep.addEventListener('click', () => {
+    const def = PARADIGMS[state.paradigm];
+    const nextIdx = (state.stageIdx + 1) % def.stages.length;
+    jumpToStage(nextIdx, nextIdx === 0);
+  });
+
+  els.btnReset.addEventListener('click', () => {
+    state.trialNum += 1;
+    initTrialForParadigm(state.paradigm);
+    jumpToStage(state.paradigm === 'stepping' ? 1 : 0, false);
+    renderStats();
+  });
+
+  // Interactive Stage Timeline clicks
+  els.timelineTrack.addEventListener('click', (e) => {
+    const btn = e.target.closest('.stage-btn');
+    if (!btn) return;
+    jumpToStage(Number(btn.dataset.stageIdx), false);
+  });
+
+  // Interactive Response Buttons
+  els.responseBtns.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.stroopColor) {
+      handleStroopResponse(btn.dataset.stroopColor);
+    } else if (btn.dataset.posnerSide) {
+      handlePosnerResponse(btn.dataset.posnerSide);
+    } else if (btn.dataset.searchAngle !== undefined) {
+      handleSearchResponse(Number(btn.dataset.searchAngle), false);
+    } else if (btn.id === 'btnToggleGrating') {
+      state.params.stepping.hideGrating = !state.params.stepping.hideGrating;
+      renderResponseBar();
+      renderStats();
+      renderMonitor();
+    } else if (btn.dataset.stepPreset) {
+      const bw = state.params.stepping.barWidth;
+      state.params.stepping.feetWidth = btn.dataset.stepPreset === 'even' ? Math.min(120, bw * 2) : Math.min(120, bw * 3);
+      renderControls();
+      renderCodeAnatomy();
+      renderStats();
+      renderMonitor();
+    }
+  });
+
+  // Direct canvas click for Visual Search (click directly on T!)
+  els.canvas.addEventListener('click', (e) => {
+    if (state.paradigm !== 'search' || state.stageIdx !== 1) return;
+    const rect = els.canvas.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+    const my = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+    const t = state.trial.search.target;
+    if (!t) return;
+    const dist = Math.hypot(mx - t.x, my - t.y);
+    if (dist <= 24) {
+      handleSearchResponse(t.angle, true);
+    } else {
+      // Clicked on a distractor L -> mark incorrect
+      handleSearchResponse(-1, false);
+    }
+  });
+
+  function updateSliderReadoutsInPlace(pid) {
+    const p = state.params[pid];
+    const setVal = (k, txt) => {
+      const el = els.controlsContainer.querySelector(`[data-val-for="${k}"]`);
+      if (el) el.textContent = txt;
+    };
+    if (pid === 'stroop') {
+      setVal('stroop.fontSize', `${p.fontSize} px`);
+      setVal('stroop.maxRespMs', `${p.maxRespMs} ms`);
+      els.paramSummaryBadge.textContent = `${p.condMode === 'mixed' ? '50:50 혼합' : p.condMode} · ${p.fontSize}px`;
+    } else if (pid === 'posner') {
+      const soaFrames = Math.max(1, Math.round(p.soaMs / 16.6667));
+      const zone = p.soaMs <= 250 ? '촉진(Facilitation)' : (p.soaMs >= 350 ? '회귀억제(IOR)' : '전이 구간');
+      setVal('posner.soaMs', `${p.soaMs} ms (${soaFrames} frames @ 60Hz)`);
+      setVal('posner.eccentricity', `±${p.eccentricity} px`);
+      els.paramSummaryBadge.textContent = `SOA ${p.soaMs}ms (${soaFrames}fr) · ${zone}`;
+    } else if (pid === 'search') {
+      setVal('search.jitterPx', `±${p.jitterPx} px`);
+      els.paramSummaryBadge.textContent = `${p.bgContext === 'white' ? 'White (Rich Q4)' : 'Black (Rich Q1)'} · ±${p.jitterPx}px`;
+    } else if (pid === 'stepping') {
+      const ratio = p.feetWidth / p.barWidth;
+      const nearInt = Math.round(ratio);
+      const isCloseInt = Math.abs(ratio - nearInt) < 0.22;
+      const parityText = isCloseInt
+        ? (nearInt % 2 === 0 ? `짝수 배 (${nearInt}× · 교대 보행)` : `홀수 배 (${nearInt}× · 지렁이 효과!)`)
+        : `${ratio.toFixed(2)}× (위상 혼합)`;
+      setVal('stepping.barWidth', `${p.barWidth} px`);
+      setVal('stepping.feetWidth', `${p.feetWidth} px (${ratio.toFixed(2)}×)`);
+      setVal('stepping.speed', `${p.speed.toFixed(1)} px/fr`);
+      setVal('stepping.contrast', `${p.contrast}%`);
+      const hint = els.controlsContainer.querySelector('[data-hint-for="stepping.feetWidth"]');
+      if (hint) hint.textContent = parityText;
+      els.paramSummaryBadge.textContent = `${parityText} · ${p.shapeMode === 'wiggle' ? 'Wiggle' : 'Step'}`;
+    }
+  }
+
+  // Parameter Controls (sliders, segmented buttons, checkboxes)
+  els.controlsContainer.addEventListener('input', (e) => {
+    const target = e.target;
+    if (!target.dataset.range) return;
+    const [pid, key] = target.dataset.range.split('.');
+    state.params[pid][key] = Number(target.value);
+
+    if (pid === 'search' && key === 'jitterPx') {
+      applySearchJitterLive();
+    }
+    updateSliderReadoutsInPlace(pid);
+    renderTimeline();
+    renderCodeAnatomy();
+    renderStats();
+    renderMonitor();
+  });
+
+  els.controlsContainer.addEventListener('click', (e) => {
+    const seg = e.target.closest('.seg-btn');
+    if (seg && seg.dataset.set) {
+      const [pid, key] = seg.dataset.set.split('.');
+      state.params[pid][key] = seg.dataset.val;
+      if (pid === 'stroop' && key === 'condMode') generateStroopTrial();
+      if (pid === 'posner' && key === 'validityMode') generatePosnerTrial();
+      if (pid === 'search' && key === 'bgContext') generateSearchTrial();
+      renderControls();
+      renderCodeAnatomy();
+      renderStats();
+      renderMonitor();
+      return;
+    }
+    if (e.target.closest('#btnReshuffleSearch')) {
+      generateSearchTrial();
+      jumpToStage(1, false);
+      renderStats();
+    }
+  });
+
+  els.controlsContainer.addEventListener('change', (e) => {
+    const chk = e.target;
+    if (!chk.dataset.toggle) return;
+    const [pid, key] = chk.dataset.toggle.split('.');
+    state.params[pid][key] = chk.checked;
+    renderMonitor();
+  });
+
+  // Code Commented vs Clean Submission Toggle (100% Pure PTB-3)
+  els.modeCommented.addEventListener('click', () => {
+    state.codeCommented = true;
+    renderCodeAnatomy();
+  });
+
+  els.modeClean.addEventListener('click', () => {
+    state.codeCommented = false;
+    renderCodeAnatomy();
+  });
+
+  // Copy PTB-3 Code Button
+  els.btnCopyCode.addEventListener('click', async () => {
+    const text = getCurrentCodeLines().map(l => l.t).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      els.btnCopyCode.textContent = '✓ 복사됨';
+    } catch {
+      els.btnCopyCode.textContent = '선택 복사';
+    }
+    setTimeout(() => { els.btnCopyCode.textContent = '📋 복사'; }, 1400);
+  });
+
+  // Function Docs Drawer Chips
+  els.fnRefStrip.addEventListener('click', (e) => {
+    const chip = e.target.closest('.fn-chip');
+    if (!chip) return;
+    const key = chip.dataset.docKey;
+    state.activeDocKey = (state.activeDocKey === key) ? null : key;
+    renderCodeAnatomy();
+  });
+
+  // Checklist Sub-tabs
+  els.checkTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      state.activeCheckTab = tab.dataset.check;
+      renderChecklist();
+    });
+  });
+
+  // Clear Behavioral Stats
+  els.btnClearStats.addEventListener('click', () => {
+    const pid = state.paradigm;
+    if (pid === 'stroop') state.stats.stroop = { congRTs: [], incongRTs: [], correct: 0, total: 0, lastRow: null };
+    else if (pid === 'posner') state.stats.posner = { validRTs: [], invalidRTs: [], correct: 0, total: 0, lastRow: null };
+    else if (pid === 'search') state.stats.search = { richRTs: [], sparseRTs: [], correct: 0, total: 0, lastRow: null };
+    renderStats();
+    if (state.activeCheckTab === 'logging') renderChecklist();
+  });
+
+  // Keyboard shortcuts for interactive RT experience
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toLowerCase();
+    if (state.paradigm === 'stroop' && state.stageIdx === 1) {
+      if (k === 'r' || k === '1') handleStroopResponse('red');
+      else if (k === 'b' || k === '2') handleStroopResponse('blue');
+      else if (k === 'g' || k === '3') handleStroopResponse('green');
+      else if (k === 'y' || k === '4') handleStroopResponse('yellow');
+    } else if (state.paradigm === 'posner' && state.stageIdx === 2) {
+      if (k === 'f' || e.key === 'ArrowLeft') { e.preventDefault(); handlePosnerResponse('left'); }
+      else if (k === 'j' || e.key === 'ArrowRight') { e.preventDefault(); handlePosnerResponse('right'); }
+    } else if (state.paradigm === 'search' && state.stageIdx === 1) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); handleSearchResponse(0); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); handleSearchResponse(90); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); handleSearchResponse(180); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); handleSearchResponse(270); }
+    }
+  });
+
+  // Efficient Background Processing: pause canvas loop when monitor is off-screen
+  if ('contentVisibility' in document.documentElement.style) {
+    els.monitorShell.addEventListener('contentvisibilityautostatechange', (ev) => {
+      state.offscreenPaused = Boolean(ev.skipped);
+      updatePlayPauseUI();
+    });
+  } else if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        state.offscreenPaused = !entry.isIntersecting;
+        updatePlayPauseUI();
+      });
+    }, { rootMargin: '120px' });
+    io.observe(els.monitorShell);
+  }
+
+  /* =========================================================================
+   * 12. BOOTSTRAP
+   * ========================================================================= */
+  switchParadigm('stroop');
+  updatePlayPauseUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

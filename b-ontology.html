@@ -1,0 +1,3345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PTB Atlas — Psychtoolbox-3 목적·개념·함수 온톨로지 맵</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Local atlas tokens only (never redefine Orca tokens on :root) */
+  .atlas-root {
+    --atlas-c-screen: var(--chart-1, #2563eb);
+    --atlas-c-visual: var(--chart-2, #059669);
+    --atlas-c-timing: var(--chart-3, #d97706);
+    --atlas-c-response: var(--chart-4, #7c3aed);
+    --atlas-c-audio: var(--chart-5, #db2777);
+    --atlas-c-data: #0d9488;
+    --atlas-surface: var(--card, #f8fafc);
+    --atlas-surface-2: var(--background, #ffffff);
+    --atlas-line: var(--border, #e2e8f0);
+    --atlas-muted-fg: var(--muted-foreground, #64748b);
+    --atlas-radius: var(--radius, 10px);
+    --atlas-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    container: atlas / inline-size;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  :where(button, input, a, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--ring, #2563eb);
+    outline-offset: 2px;
+  }
+
+  /* ── Top Header & Controls ── */
+  .atlas-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-block-end: 12px;
+    border-block-end: 1px solid var(--atlas-line);
+  }
+
+  .atlas-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .atlas-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+
+  .atlas-logo {
+    flex: 0 0 auto;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    background: color-mix(in srgb, var(--primary, #2563eb) 14%, var(--atlas-surface));
+    border: 1px solid color-mix(in srgb, var(--primary, #2563eb) 32%, var(--atlas-line));
+    display: grid;
+    place-items: center;
+    color: var(--primary, #2563eb);
+  }
+
+  .atlas-brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .atlas-version-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--secondary, #e2e8f0);
+    color: var(--secondary-foreground, #1e293b);
+    letter-spacing: 0;
+  }
+
+  .atlas-subtitle {
+    margin: 1px 0 0;
+    font-size: 12.5px;
+    color: var(--atlas-muted-fg);
+  }
+
+  .atlas-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 240px;
+    max-inline-size: 360px;
+    margin-inline-start: auto;
+  }
+
+  .atlas-search-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .atlas-search-icon {
+    position: absolute;
+    inset-inline-start: 10px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--atlas-muted-fg);
+    pointer-events: none;
+  }
+
+  .atlas-search {
+    inline-size: 100%;
+    block-size: 34px;
+    padding-inline: 32px 28px;
+    border-radius: var(--atlas-radius);
+    border: 1px solid var(--input, #cbd5e1);
+    background: var(--atlas-surface-2);
+    color: var(--foreground, #171717);
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .atlas-search::placeholder {
+    color: var(--atlas-muted-fg);
+  }
+
+  .atlas-search-clear {
+    position: absolute;
+    inset-inline-end: 6px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--atlas-muted-fg);
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    place-items: center;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .atlas-search-clear.visible { display: grid; }
+  .atlas-search-clear:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .atlas-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-block-size: 30px;
+    padding: 4px 10px;
+    border-radius: var(--atlas-radius);
+    border: 1px solid var(--atlas-line);
+    background: var(--atlas-surface);
+    color: var(--foreground, #171717);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .atlas-btn:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .atlas-btn[aria-pressed="true"] {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .atlas-btn-icon {
+    min-inline-size: 30px;
+    padding: 4px 7px;
+  }
+
+  /* ── Filter Bar & Roadmap Bar ── */
+  .atlas-bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .atlas-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .atlas-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--atlas-muted-fg);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-inline-end: 3px;
+  }
+
+  .atlas-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--atlas-line);
+    background: var(--atlas-surface);
+    color: var(--foreground, #171717);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .atlas-chip:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .atlas-chip[aria-pressed="true"] {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+
+  .atlas-chip[aria-pressed="true"] .chip-dot {
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  }
+
+  .chip-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
+
+  .atlas-roadmap-chip[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--primary, #2563eb) 14%, var(--atlas-surface-2));
+    color: var(--primary, #2563eb);
+    border-color: var(--primary, #2563eb);
+  }
+
+  /* ── Main Split Workspace ── */
+  .atlas-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  @container atlas (inline-size >= 920px) {
+    .atlas-workspace {
+      grid-template-columns: minmax(0, 1.68fr) minmax(310px, 380px);
+    }
+  }
+
+  /* ── Graph Card ── */
+  .atlas-graph-card {
+    background: var(--atlas-surface);
+    color: var(--card-foreground, #171717);
+    border: 1px solid var(--atlas-line);
+    border-radius: var(--atlas-radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+
+  .atlas-canvas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .atlas-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--atlas-muted-fg);
+  }
+
+  .atlas-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-shape {
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+  .legend-shape.goal {
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 3px;
+    background: var(--primary, #2563eb);
+  }
+  .legend-shape.concept {
+    inline-size: 14px;
+    block-size: 10px;
+    border-radius: 999px;
+    border: 2px solid var(--atlas-muted-fg);
+  }
+  .legend-shape.fn {
+    inline-size: 14px;
+    block-size: 10px;
+    border-radius: 3px;
+    border: 1.5px solid var(--atlas-muted-fg);
+    background: var(--atlas-surface-2);
+  }
+  .legend-shape.partner {
+    inline-size: 16px;
+    block-size: 0;
+    border-top: 2px dashed var(--primary, #2563eb);
+  }
+
+  .atlas-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .atlas-seg {
+    display: inline-flex;
+    border: 1px solid var(--atlas-line);
+    border-radius: var(--atlas-radius);
+    overflow: clip;
+    background: var(--atlas-surface-2);
+    margin-inline-end: 4px;
+  }
+
+  .atlas-seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--atlas-muted-fg);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    cursor: pointer;
+    min-block-size: 28px;
+  }
+
+  .atlas-seg button:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .atlas-seg button[aria-pressed="true"] {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+  }
+
+  .atlas-zoom-readout {
+    font-family: var(--atlas-mono);
+    font-size: 11px;
+    color: var(--atlas-muted-fg);
+    min-inline-size: 40px;
+    text-align: center;
+  }
+
+  /* ── Roadmap Stepper Strip ── */
+  .atlas-roadmap-strip {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    background: color-mix(in srgb, var(--primary, #2563eb) 7%, var(--atlas-surface-2));
+    border: 1px solid color-mix(in srgb, var(--primary, #2563eb) 28%, var(--atlas-line));
+  }
+  .atlas-roadmap-strip.active { display: flex; }
+
+  .atlas-roadmap-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .atlas-roadmap-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--foreground, #171717);
+  }
+
+  .atlas-roadmap-desc {
+    font-size: 12px;
+    color: var(--atlas-muted-fg);
+    margin-inline-start: 6px;
+    font-weight: 400;
+  }
+
+  .atlas-roadmap-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .roadmap-step-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--atlas-line);
+    background: var(--atlas-surface-2);
+    color: var(--foreground, #171717);
+    font-family: var(--atlas-mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    min-block-size: 26px;
+  }
+
+  .roadmap-step-btn:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+
+  .roadmap-step-btn.current {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+    font-weight: 700;
+  }
+
+  .roadmap-step-num {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .roadmap-arrow {
+    color: var(--atlas-muted-fg);
+    font-size: 11px;
+    user-select: none;
+  }
+
+  /* ── SVG Viewport ── */
+  .atlas-viewport {
+    position: relative;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    border: 1px solid var(--atlas-line);
+    background: var(--atlas-surface-2);
+    background-image: radial-gradient(color-mix(in srgb, var(--atlas-muted-fg) 18%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: clip;
+    aspect-ratio: 1200 / 770;
+    min-block-size: 460px;
+    cursor: grab;
+    user-select: none;
+  }
+  .atlas-viewport.dragging { cursor: grabbing; }
+  .atlas-viewport.radial-mode { aspect-ratio: 1200 / 820; }
+
+  .atlas-svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* SVG Graph Elements */
+  .tier-band-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: var(--muted-foreground, #64748b);
+    letter-spacing: 0.04em;
+  }
+
+  .edge-tree {
+    fill: none;
+    stroke: var(--border, #cbd5e1);
+    stroke-width: 1.35;
+    opacity: 0.72;
+    transition: opacity 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
+  }
+  .edge-tree.dimmed { opacity: 0.1; }
+  .edge-tree.highlighted {
+    opacity: 0.95;
+    stroke-width: 2.2;
+  }
+
+  .edge-partner {
+    fill: none;
+    stroke-width: 1.85;
+    stroke-dasharray: 5 4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease;
+  }
+  .edge-partner.visible { opacity: 0.85; }
+
+  .edge-roadmap {
+    fill: none;
+    stroke: var(--primary, #2563eb);
+    stroke-width: 2.4;
+    opacity: 0.88;
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+  }
+
+  .graph-node {
+    cursor: pointer;
+    transition: opacity 0.16s ease;
+  }
+  .graph-node.dimmed { opacity: 0.17; }
+  .graph-node:focus-visible .node-shape {
+    stroke-width: 2.8;
+    stroke: var(--ring, #2563eb);
+  }
+
+  .node-shape {
+    transition: fill 0.14s ease, stroke 0.14s ease, stroke-width 0.14s ease;
+  }
+
+  .graph-node:hover .node-shape {
+    filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14));
+  }
+
+  .graph-node.selected .node-shape {
+    stroke-width: 2.6;
+    filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+  }
+
+  .node-label {
+    pointer-events: none;
+    fill: var(--foreground, #171717);
+  }
+  .node-label-goal {
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .node-label-sub {
+    font-size: 9.5px;
+    fill: var(--muted-foreground, #64748b);
+    pointer-events: none;
+  }
+  .node-label-concept {
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .node-label-fn {
+    font-family: var(--atlas-mono);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .radial-mode .node-label-concept {
+    font-size: 10px;
+  }
+  .radial-mode .node-label-fn {
+    font-size: 9.6px;
+  }
+  .node-label-on-solid {
+    fill: #ffffff;
+  }
+
+  .step-badge-bg {
+    fill: var(--primary, #2563eb);
+    stroke: var(--background, #ffffff);
+    stroke-width: 1.6;
+  }
+  .step-badge-text {
+    fill: var(--primary-foreground, #ffffff);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  /* Hover Tooltip */
+  .atlas-tooltip {
+    position: absolute;
+    z-index: 10;
+    pointer-events: none;
+    max-inline-size: 260px;
+    padding: 8px 10px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    background: var(--popover, #0f172a);
+    color: var(--popover-foreground, #f8fafc);
+    border: 1px solid var(--atlas-line);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    font-size: 12px;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .atlas-tooltip.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tt-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    margin-block-end: 3px;
+  }
+  .tt-tier {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .tt-body {
+    opacity: 0.9;
+    font-size: 11.5px;
+  }
+
+  .atlas-canvas-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--atlas-muted-fg);
+  }
+
+  /* ── Rich Inspector Panel ── */
+  .atlas-inspector {
+    background: var(--atlas-surface);
+    color: var(--card-foreground, #171717);
+    border: 1px solid var(--atlas-line);
+    border-radius: var(--atlas-radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+    overscroll-behavior: contain;
+  }
+
+  .ins-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block-end: 10px;
+    border-block-end: 1px solid var(--atlas-line);
+  }
+
+  .ins-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ins-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--secondary, #e2e8f0);
+    color: var(--secondary-foreground, #1e293b);
+  }
+
+  .ins-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ins-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    word-break: break-word;
+  }
+  .ins-title.mono { font-family: var(--atlas-mono); font-size: 15px; }
+
+  .ins-role {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary, #2563eb);
+  }
+
+  .ins-section {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ins-section h3 {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--atlas-muted-fg);
+    text-transform: uppercase;
+  }
+
+  .ins-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--foreground, #171717);
+  }
+
+  .ins-code-wrap {
+    position: relative;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    border: 1px solid var(--atlas-line);
+    background: var(--atlas-surface-2);
+    padding: 10px 12px;
+  }
+
+  .ins-code {
+    margin: 0;
+    font-family: var(--atlas-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--foreground, #171717);
+  }
+
+  .ins-copy-btn {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 6px;
+    min-block-size: 24px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+  }
+
+  .ins-partners {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .partner-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--atlas-line);
+    background: var(--atlas-surface-2);
+    color: var(--foreground, #171717);
+    font-family: var(--atlas-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    min-block-size: 28px;
+    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+  .partner-chip:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+    border-color: var(--primary, #2563eb);
+  }
+  .partner-rel {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--atlas-muted-fg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--muted, #f1f5f9);
+  }
+
+  .ins-trap {
+    padding: 10px 12px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    border: 1px solid color-mix(in srgb, var(--destructive, #dc2626) 35%, var(--atlas-line));
+    background: color-mix(in srgb, var(--destructive, #dc2626) 7%, var(--atlas-surface-2));
+  }
+  .ins-trap h3 {
+    color: var(--destructive, #dc2626);
+    margin-block-end: 4px;
+  }
+  .ins-trap p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .ins-doc-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    border: 1px solid color-mix(in srgb, var(--primary, #2563eb) 32%, var(--atlas-line));
+    background: color-mix(in srgb, var(--primary, #2563eb) 8%, var(--atlas-surface-2));
+    color: var(--primary, #2563eb);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background-color 0.14s ease;
+  }
+  .ins-doc-link:hover {
+    background: color-mix(in srgb, var(--primary, #2563eb) 14%, var(--atlas-surface-2));
+    text-decoration: underline;
+  }
+  .ins-doc-url {
+    display: block;
+    font-family: var(--atlas-mono);
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--atlas-muted-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ins-path-note {
+    padding: 8px 10px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    background: color-mix(in srgb, var(--primary, #2563eb) 10%, var(--atlas-surface-2));
+    border-inline-start: 3px solid var(--primary, #2563eb);
+    font-size: 12px;
+  }
+
+  .atlas-empty-banner {
+    display: none;
+    padding: 8px 12px;
+    border-radius: calc(var(--atlas-radius) - 2px);
+    background: var(--muted, #f1f5f9);
+    color: var(--muted-foreground, #475569);
+    font-size: 12.5px;
+  }
+  .atlas-empty-banner.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<style id="gh-pages-shell">
+  body { max-width: 1380px !important; margin: 0 auto !important; padding: 16px 20px 40px !important; }
+  .gh-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; padding:8px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:13px; color:#0f172a; }
+  .gh-topbar a { color:#2563eb; text-decoration:none; font-weight:700; }
+  .gh-topbar a:hover { text-decoration:underline; }
+  .gh-topbar-links { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; }
+  .gh-topbar-links a { color:#475569; font-weight:600; }
+  .gh-topbar-links a.cur { color:#2563eb; font-weight:700; text-decoration:underline; }
+  @media (prefers-color-scheme: dark) {
+    .gh-topbar { background:#111827; border-color:#334155; color:#f1f5f9; }
+    .gh-topbar a { color:#60a5fa; }
+    .gh-topbar-links a { color:#94a3b8; }
+    .gh-topbar-links a.cur { color:#60a5fa; }
+  }
+</style>
+
+</head>
+<body>
+<div class="gh-topbar"><a href="./index.html">← 5개 시안 갤러리</a><span>시안 B · PTB Atlas (개념 온톨로지 맵)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="cur">B. 온톨로지</a><a href="./c-paradigms.html" class="">C. 인지과제</a><a href="./d-reference.html" class="">D. 사전</a><a href="./e-clinic.html" class="">E. 클리닉</a></div></div>
+
+<div class="atlas-root" id="atlas-root">
+  <header class="atlas-header">
+    <div class="atlas-title-row">
+      <div class="atlas-brand">
+        <div class="atlas-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <circle cx="4" cy="6" r="2"></circle>
+            <circle cx="20" cy="6" r="2"></circle>
+            <circle cx="4" cy="18" r="2"></circle>
+            <circle cx="20" cy="18" r="2"></circle>
+            <line x1="9.6" y1="10.2" x2="5.7" y2="7.2"></line>
+            <line x1="14.4" y1="10.2" x2="18.3" y2="7.2"></line>
+            <line x1="9.6" y1="13.8" x2="5.7" y2="16.8"></line>
+            <line x1="14.4" y1="13.8" x2="18.3" y2="16.8"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>
+            PTB Atlas
+            <span class="atlas-version-pill">PTB-3 · 6 목적 · 12 개념 · 42 함수</span>
+          </h1>
+          <p class="atlas-subtitle">인지실험 초보자를 위한 MATLAB/Psychtoolbox-3 목적 → 핵심 개념 → 함수 온톨로지 맵</p>
+        </div>
+      </div>
+
+      <div class="atlas-search-wrap">
+        <div class="atlas-search-box">
+          <label class="visually-hidden" for="atlas-search">함수, 개념, 실험 목적 검색</label>
+          <svg class="atlas-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="atlas-search" class="atlas-search" type="search" placeholder="예: Flip, 키보드, 텍스처, VBL, 저장..." autocomplete="off" />
+          <button type="button" id="atlas-search-clear" class="atlas-search-clear" aria-label="검색어 지우기">&times;</button>
+        </div>
+        <button type="button" id="btn-reset-all" class="atlas-btn" title="필터·로드맵·줌 초기화">초기화</button>
+      </div>
+    </div>
+
+    <div class="atlas-bar-row">
+      <div class="atlas-chip-group" role="group" aria-label="목적별 출발점 필터" id="domain-filters"></div>
+      <div class="atlas-chip-group" role="group" aria-label="학습 로드맵 경로" id="roadmap-toggles"></div>
+    </div>
+  </header>
+
+  <div id="atlas-live" class="visually-hidden" aria-live="polite"></div>
+
+  <main class="atlas-workspace">
+    <section class="atlas-graph-card" aria-labelledby="graph-heading">
+      <h2 id="graph-heading" class="visually-hidden">PTB-3 온톨로지 지식 그래프</h2>
+
+      <div class="atlas-canvas-toolbar">
+        <div class="atlas-legend" aria-label="그래프 범례">
+          <span class="atlas-legend-item"><span class="legend-shape goal"></span>실험 목적 (Tier 1)</span>
+          <span class="atlas-legend-item"><span class="legend-shape concept"></span>핵심 개념 (Tier 2)</span>
+          <span class="atlas-legend-item"><span class="legend-shape fn"></span>PTB-3/MATLAB 함수 (Tier 3)</span>
+          <span class="atlas-legend-item"><span class="legend-shape partner"></span>함께 쓰는 짝꿍 연결</span>
+        </div>
+
+        <div class="atlas-zoom-controls">
+          <div class="atlas-seg" role="group" aria-label="그래프 레이아웃 전환">
+            <button type="button" id="layout-layered" aria-pressed="true">계층형 맵</button>
+            <button type="button" id="layout-radial" aria-pressed="false">동심원 맵</button>
+          </div>
+          <button type="button" id="btn-zoom-out" class="atlas-btn atlas-btn-icon" aria-label="축소">&minus;</button>
+          <span id="zoom-readout" class="atlas-zoom-readout" aria-live="off">100%</span>
+          <button type="button" id="btn-zoom-in" class="atlas-btn atlas-btn-icon" aria-label="확대">+</button>
+          <button type="button" id="btn-zoom-reset" class="atlas-btn" aria-label="화면 맞춤">맞춤</button>
+        </div>
+      </div>
+
+      <div class="atlas-roadmap-strip" id="roadmap-strip">
+        <div class="atlas-roadmap-head">
+          <div>
+            <span class="atlas-roadmap-title" id="roadmap-strip-title"></span>
+            <span class="atlas-roadmap-desc" id="roadmap-strip-desc"></span>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="atlas-btn" id="btn-step-prev">&larr; 이전 단계</button>
+            <button type="button" class="atlas-btn" id="btn-step-next">다음 단계 &rarr;</button>
+            <button type="button" class="atlas-btn" id="btn-roadmap-close">경로 끄기</button>
+          </div>
+        </div>
+        <div class="atlas-roadmap-steps" id="roadmap-steps"></div>
+      </div>
+
+      <div class="atlas-empty-banner" id="search-empty">검색 조건과 일치하는 노드가 없습니다. 다른 키워드(예: Flip, KbCheck, 텍스처, 오디오)를 입력하거나 초기화하세요.</div>
+
+      <div class="atlas-viewport" id="atlas-viewport">
+        <svg id="atlas-svg" class="atlas-svg" viewBox="0 0 1200 770" role="img" aria-label="Psychtoolbox-3 실험 목적, 핵심 개념, 함수 온톨로지 그래프">
+          <title>PTB Atlas — 목적, 개념, 함수 온톨로지 맵</title>
+          <g id="svg-pan-zoom">
+            <g id="layer-guides"></g>
+            <g id="layer-edges"></g>
+            <g id="layer-partners"></g>
+            <g id="layer-roadmap"></g>
+            <g id="layer-nodes"></g>
+          </g>
+        </svg>
+        <div class="atlas-tooltip" id="atlas-tooltip" role="tooltip"></div>
+      </div>
+
+      <div class="atlas-canvas-footer">
+        <span id="status-count">총 60개 노드 (목적 6 · 개념 12 · 함수 42) — 노드를 클릭하면 연결 계층과 짝꿍 함수가 강조됩니다.</span>
+        <span>드래그: 이동 · Ctrl/⌘+휠 또는 +/&minus;: 확대·축소 · Esc: 선택 해제</span>
+      </div>
+    </section>
+
+    <aside class="atlas-inspector" id="atlas-inspector" aria-label="선택 노드 상세 인스펙터">
+      <!-- Rendered dynamically by JS -->
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ── 1. Domains (6 Purpose Starting Points) ── */
+  const DOMAINS = [
+    { id: 'all',      label: '전체',           colorVar: '--primary',        fallback: '#2563eb' },
+    { id: 'screen',   label: '화면·좌표',       colorVar: '--atlas-c-screen', fallback: '#2563eb' },
+    { id: 'visual',   label: '시각 자극',       colorVar: '--atlas-c-visual', fallback: '#059669' },
+    { id: 'timing',   label: '타이밍·VBL',      colorVar: '--atlas-c-timing', fallback: '#d97706' },
+    { id: 'response', label: '응답·RT',         colorVar: '--atlas-c-response', fallback: '#7c3aed' },
+    { id: 'audio',    label: '청각·기초',       colorVar: '--atlas-c-audio',  fallback: '#db2777' },
+    { id: 'data',     label: '데이터·안전종료',  colorVar: '--atlas-c-data',   fallback: '#0d9488' }
+  ];
+
+  const DOMAIN_MAP = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
+
+  /* ── 2. Ontology Nodes (Tier 1: Goal [6], Tier 2: Concept [12], Tier 3: Function [42]) ── */
+  const NODES = [
+    // ═══ TIER 1: GOALS (6) ═══
+    {
+      id: 'g-screen', tier: 1, domain: 'screen', wing: 'left',
+      label: '화면·좌표 열기', shortSub: '디스플레이 · 창 · 색범위',
+      role: '실험 캔버스(창)를 열고 좌표·색상 기준을 잡는 출발점',
+      summary: '모든 시각 실험은 어느 모니터에 창을 열지 결정하고(`Screen(\'Screens\')`), 온스크린 창을 띄운 뒤(`Screen(\'OpenWindow\')`), 화면 크기·중심 좌표와 색상 범위(0~255 또는 0~1)를 통일하는 단계에서 시작합니다.',
+      why: '초보자가 고정 픽셀 좌표(예: 500, 300)를 하드코딩하면 실험실 모니터를 옮겼을 때 자극 위치가 전부 어긋납니다. 창 열기와 좌표 기준을 먼저 잡아야 어떤 해상도에서도 재현 가능한 실험이 됩니다.',
+      code: "screens = Screen('Screens');\nscreenNum = max(screens);\n[win, winRect] = Screen('OpenWindow', screenNum, 128);\n[xCenter, yCenter] = RectCenter(winRect);",
+      partners: [
+        { id: 'fn-openwindow', rel: '핵심 진입' },
+        { id: 'fn-rect', rel: '좌표 조회' },
+        { id: 'fn-flip', rel: '다음 단계' },
+        { id: 'fn-closeall', rel: '종료 짝꿍' }
+      ],
+      trap: '디버깅용 작은 창(`rect` 지정)을 본 실험에 그대로 남겨 두면 VBL 동기화와 자극 제시 타임스탬프 정밀도가 크게 떨어집니다. 본 실험은 반드시 불투명 전체화면으로 실행하세요.',
+      docUrl: 'https://psychtoolbox.org/overview.html',
+      docTitle: 'Psychtoolbox Overview'
+    },
+    {
+      id: 'g-visual', tier: 1, domain: 'visual', wing: 'left',
+      label: '시각 자극 그리기', shortSub: '도형 · 글자 · 텍스처',
+      role: '고정점, 도형, 지시문, 이미지·가보 패치를 백버퍼에 그리는 단계',
+      summary: 'PTB-3의 모든 그리기 함수는 화면에 곧바로 나타나지 않고 보이지 않는 백버퍼(backbuffer)에 먼저 그려집니다. 도형·텍스트·텍스처를 모두 그린 뒤 `Screen(\'Flip\')`을 호출해야 참가자 눈에 한꺼번에 제시됩니다.',
+      why: '인지실험 자극은 단순 십자 고정점(`DrawLines`)부터 지시문(`DrawFormattedText`), 사진·가보 자극(`MakeTexture`+`DrawTexture`)까지 다양합니다. 목적에 맞는 그리기 도구를 고르면 코드가 짧아지고 프레임 드롭을 막을 수 있습니다.',
+      code: "% 백버퍼에 고정점 + 안내문 준비\nScreen('DrawLines', win, crossCoords, 3, 255, [xCenter yCenter]);\nDrawFormattedText(win, '준비되면 스페이스바', 'center', yCenter + 80, 255);\nScreen('Flip', win);",
+      partners: [
+        { id: 'fn-drawlines', rel: '고정점' },
+        { id: 'fn-drawformattedtext', rel: '지시문' },
+        { id: 'fn-maketexture', rel: '이미지 변환' },
+        { id: 'fn-blendfunction', rel: '투명·부드러움' }
+      ],
+      trap: '자극을 그린 뒤 `Screen(\'Flip\')`을 잊어버리거나, `MakeTexture`를 매 프레임 반복 호출해 GPU 메모리를 누수시키는 실수가 가장 흔합니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-DrawTexture',
+      docTitle: 'Screen(\'DrawTexture\') 공식 문서'
+    },
+    {
+      id: 'g-audio', tier: 1, domain: 'audio', wing: 'left',
+      label: '청각·환경 기초', shortSub: '초기화 · 입력격리 · 오디오',
+      role: 'OpenGL 환경 점검, 키 입력 유출 차단, 저지연 청각 자극 제어',
+      summary: '실험 시작 전 PTB-3 환경을 검증(`AssertOpenGL`)하고, 참가자의 키 입력이 MATLAB 명령창에 찍히지 않도록 보호(`ListenChar`)하며, 필요 시 밀리초 수준 정밀도의 청각 자극(`PsychPortAudio`)이나 간단한 피드백음(`Beeper`)을 재생합니다.',
+      why: '시각 실험만 하더라도 오답 피드백음이나 청각 단서를 붙이는 경우가 많고, `AssertOpenGL`과 `ListenChar`는 실험실 PC 간 호환성 사고와 명령창 오염을 막는 기본 안전장치입니다.',
+      code: "AssertOpenGL;\nInitializePsychSound(1);\npahandle = PsychPortAudio('Open', [], 1, 1, 48000, 2);\nPsychPortAudio('FillBuffer', pahandle, waveData);\nPsychPortAudio('Start', pahandle, 1, 0, 1);",
+      partners: [
+        { id: 'fn-assertopengl', rel: '환경 검증' },
+        { id: 'fn-listenchar', rel: '입력 격리' },
+        { id: 'fn-ppa-open', rel: '오디오 장치' },
+        { id: 'fn-beeper', rel: '간단 비프' }
+      ],
+      trap: 'Windows 기본 오디오(MME)나 MATLAB 내장 `sound()`는 지연이 수백 ms까지 흔들립니다. 정밀한 청각 자극·동기화가 필요하면 반드시 `InitializePsychSound(1)` + `PsychPortAudio`를 사용하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/InitializePsychSound',
+      docTitle: 'InitializePsychSound 공식 문서'
+    },
+    {
+      id: 'g-timing', tier: 1, domain: 'timing', wing: 'right',
+      label: '정밀 타이밍·VBL', shortSub: '수직동기 · 시계 · 우선순위',
+      role: '모니터 수직 귀선(VBL)에 맞춰 밀리초 미만 오차로 자극 제시',
+      summary: '모니터는 60Hz라면 약 16.67ms마다 화면을 갱신합니다. `Screen(\'Flip\')`은 다음 수직 귀선(VBL) 경계에 정확히 버퍼를 교체하고 실제 제시 시각(`VBLTimestamp`)을 돌려주며, `GetSecs`·`WaitSecs`·`Priority`가 시간 기준과 실행 안정성을 지킵니다.',
+      why: 'MATLAB의 `pause()`나 `tic/toc` 대신 VBL 기반 `Flip`과 `GetSecs`를 써야 50ms·100ms 같은 짧은 자극 제시 시간과 반응시간(RT)의 기준 시점이 과학적으로 타당해집니다.',
+      code: "ifi = Screen('GetFlipInterval', win);\nvbl = Screen('Flip', win);\n% 정확히 30프레임 뒤 자극 교체 예약 (반 프레임 여유)\nvbl2 = Screen('Flip', win, vbl + (30 - 0.5) * ifi);",
+      partners: [
+        { id: 'fn-flip', rel: '버퍼 교체' },
+        { id: 'fn-getflipinterval', rel: '프레임 간격' },
+        { id: 'fn-getsecs', rel: '기준 시계' },
+        { id: 'fn-priority', rel: '실시간 우선순위' }
+      ],
+      trap: '목표 시각을 `vbl + 0.500`처럼 프레임 경계에 딱 맞춰 넘기면 미세한 지연만으로 다음 프레임으로 밀려 16.7ms 오차가 납니다. 항상 `vbl + (nFrames - 0.5) * ifi`처럼 반 프레임 일찍 예약하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/SyncTrouble',
+      docTitle: 'SyncTrouble — 동기화 문제 원인과 해결'
+    },
+    {
+      id: 'g-resp', tier: 1, domain: 'response', wing: 'right',
+      label: '참가자 응답·RT', shortSub: '키보드 · 큐 · 마우스',
+      role: '키보드·마우스 반응을 밀리초 정밀도로 수집하고 RT 계산',
+      summary: '키 이름과 키코드를 OS 독립적으로 통일(`KbName`)한 뒤, 폴링 방식(`KbCheck`, `KbWait`), 키 제한(`RestrictKeysForKbCheck`), 백그라운드 이벤트 큐(`KbQueueCheck`), 또는 마우스 추적(`GetMouse`)으로 반응을 측정합니다.',
+      why: '반응시간(RT = 응답 시각 - 자극 제시 `VBLTimestamp`)은 인지심리학의 핵심 종속변수입니다. 폴링과 이벤트 큐의 차이를 알면 짧은 키 누름 누락이나 직전 시행 키 잔존 오류를 막을 수 있습니다.',
+      code: "KbName('UnifyKeyNames');\nleftKey = KbName('LeftArrow'); rightKey = KbName('RightArrow');\nRestrictKeysForKbCheck([leftKey, rightKey, KbName('ESCAPE')]);\n[secs, keyCode] = KbWait([], 2);\nrt = secs - stimOnset;",
+      partners: [
+        { id: 'fn-kbname', rel: '키 이름 통일' },
+        { id: 'fn-kbcheck', rel: '실시간 폴링' },
+        { id: 'fn-kbqueuecheck', rel: '정밀 이벤트큐' },
+        { id: 'fn-flip', rel: 'RT 기준시각' }
+      ],
+      trap: '이전 시행에서 누른 키를 아직 떼지 않았는데 다음 시행의 `KbCheck`/`KbWait`가 즉시 통과해 버리는 현상이 매우 잦습니다. 시행 사이에 `KbReleaseWait` 또는 `KbWait([], 2)`를 두세요.',
+      docUrl: 'https://psychtoolbox.org/docs/KbCheck',
+      docTitle: 'KbCheck 공식 문서'
+    },
+    {
+      id: 'g-data', tier: 1, domain: 'data', wing: 'right',
+      label: '데이터·안전 종료', shortSub: '예외 복구 · 무선화 · 저장',
+      role: '실험 오류 시 화면·커서를 안전 복구하고 시행 데이터를 영구 저장',
+      summary: '전체화면 실험 중 오류가 나면 화면이 얼어붙을 수 있으므로 `try / catch` 블록 안에서 `Screen(\'CloseAll\')`, `ShowCursor`, `Priority(0)`, `ListenChar(0)`를 정리하고 `psychrethrow`로 원인을 보고합니다. 시행 순서는 `randperm`으로 무선화하고 결과는 `writetable`(CSV)과 `save`(.mat)로 이중 저장합니다.',
+      why: '코드가 잘 돌아가는 것만큼 중요한 것이 "망가졌을 때 안전하게 빠져나오기"와 "참가자 데이터를 절대 잃어버리지 않기"입니다.',
+      code: "try\n  % 실험 본문\ncatch ME\n  Screen('CloseAll'); ShowCursor; Priority(0); ListenChar(0);\n  psychrethrow(psychlasterror);\nend",
+      partners: [
+        { id: 'fn-closeall', rel: '일괄 해제' },
+        { id: 'fn-psychrethrow', rel: '오류 재보고' },
+        { id: 'fn-writetable', rel: 'CSV 저장' },
+        { id: 'fn-save', rel: 'MAT 백업' }
+      ],
+      trap: '실험이 끝난 뒤 마지막에만 파일 저장을 하면 중간 중단 시 앞선 시행 데이터가 전부 날아갑니다. 블록 끝이나 매 시행마다 중간 저장하거나 `catch` 안에서도 부분 결과를 저장하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-CloseAll',
+      docTitle: 'Screen(\'CloseAll\') 공식 문서'
+    },
+
+    // ═══ TIER 2: CONCEPTS (12) ═══
+    {
+      id: 'c-win', tier: 2, domain: 'screen', parent: 'g-screen', wing: 'left',
+      label: '디스플레이·창 관리',
+      role: '모니터 선택과 온스크린 창·GPU 파이프라인 초기화',
+      summary: '다중 모니터 환경에서 자극용 디스플레이 번호를 조회하고, 일반 `OpenWindow` 또는 고기능 `PsychImaging` 파이프라인으로 실험 창을 엽니다.',
+      why: '실험실 듀얼 모니터에서 연구자 화면이 아닌 참가자 화면에 정확히 창을 띄우고, Retina·색보정 등 고급 기능이 필요할 때 올바른 창 생성 경로를 고르기 위해 필요합니다.',
+      code: "screenNum = max(Screen('Screens'));\n[win, rect] = Screen('OpenWindow', screenNum, 128);",
+      partners: [
+        { id: 'fn-screens', rel: '모니터 목록' },
+        { id: 'fn-openwindow', rel: '표준 창 열기' },
+        { id: 'fn-psychimaging', rel: '파이프라인 창' }
+      ],
+      trap: '모니터 케이블을 다시 꽂은 뒤에는 `clear all` 없이 `Screen(\'Screens\')`를 불러도 캐시된 옛 목록이 그대로 나옵니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-OpenWindow',
+      docTitle: 'Screen(\'OpenWindow\') 공식 문서'
+    },
+    {
+      id: 'c-coord', tier: 2, domain: 'screen', parent: 'g-screen', wing: 'left',
+      label: '좌표계·색범위·버퍼',
+      role: '좌상단 원점 좌표, 색상 정규화(0~1/0~255), 오프스크린 캔버스',
+      summary: 'PTB-3 좌표는 화면 왼쪽 위 `(0, 0)`에서 오른쪽·아래로 증가하며 `[left top right bottom]` 4원소 사각형(`rect`)으로 표현합니다. 색상 범위는 `ColorRange`로 제어합니다.',
+      why: '수학의 데카르트 좌표계(아래→위 y 증가)와 반대로 y축이 아래로 증가한다는 점을 이해해야 자극이 위아래로 뒤집히는 버그를 피할 수 있습니다.',
+      code: "rect = Screen('Rect', win);\nScreen('ColorRange', win, 1.0); % 0~1 정규화 색범위",
+      partners: [
+        { id: 'fn-rect', rel: '영역 조회' },
+        { id: 'fn-colorrange', rel: '색 최대값' },
+        { id: 'fn-openoffscreen', rel: '오프스크린 캔버스' }
+      ],
+      trap: '`ColorRange`를 `1.0`으로 바꾼 상태에서 RGB 값으로 `[255 255 255]`를 넣으면 모두 `1.0`(흰색)으로 잘려(clamping) 자극이 하얗게 날아갑니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-Rect',
+      docTitle: 'Screen(\'Rect\') 공식 문서'
+    },
+    {
+      id: 'c-draw', tier: 2, domain: 'visual', parent: 'g-visual', wing: 'left',
+      label: '도형·선·텍스트',
+      role: '기본 기하 도형, 고정점 선분, 중앙 정렬 지시문 그리기',
+      summary: '사각형(`FillRect`), 원/타원(`FillOval`), 십자 고정점용 선분(`DrawLines`), 그리고 줄바꿈·정렬을 지원하는 문자열(`DrawFormattedText`)과 글자 크기(`TextSize`)를 다룹니다.',
+      why: 'Stroop, Posner, Flanker 같은 대표 인지과제의 80%는 기본 도형·고정점·텍스트 조합만으로 즉시 구현할 수 있습니다.',
+      code: "Screen('TextSize', win, 36);\nDrawFormattedText(win, '빨강', 'center', 'center', [0 0 255]);",
+      partners: [
+        { id: 'fn-fillrect', rel: '사각형' },
+        { id: 'fn-filloval', rel: '원·타원' },
+        { id: 'fn-drawlines', rel: '고정점 선분' },
+        { id: 'fn-drawformattedtext', rel: '서식 텍스트' }
+      ],
+      trap: '여러 도형을 `for` 루프로 하나씩 그리는 것보다 좌표 행렬(4×N)을 한 번에 넘기는 벡터화 호출이 훨씬 빠르고 프레임 드롭이 없습니다.',
+      docUrl: 'https://psychtoolbox.org/docs/DrawFormattedText',
+      docTitle: 'DrawFormattedText 공식 문서'
+    },
+    {
+      id: 'c-tex', tier: 2, domain: 'visual', parent: 'g-visual', wing: 'left',
+      label: '텍스처·블렌딩·점군',
+      role: '이미지 행렬의 GPU 텍스처화, 알파 합성, 고속 점군 렌더링',
+      summary: 'MATLAB 행렬(사진, Gabor, 노이즈)을 GPU 메모리의 OpenGL 텍스처로 올려(`MakeTexture`) 회전·크기 조절과 함께 고속으로 그리고(`DrawTexture`), `BlendFunction`으로 투명도·안티앨리어싱을 활성화합니다.',
+      why: '실시간 애니메이션이나 사진·격자 자극에서 CPU 행렬을 매번 복사하면 프레임이 밀립니다. 텍스처 사전 생성 + 알파 블렌딩이 OpenGL 기반 PTB-3 성능의 핵심입니다.',
+      code: "Screen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');\ntex = Screen('MakeTexture', win, imgMatrix);\nScreen('DrawTexture', win, tex, [], dstRect, angle);",
+      partners: [
+        { id: 'fn-maketexture', rel: '텍스처 생성' },
+        { id: 'fn-drawtexture', rel: '텍스처 표시' },
+        { id: 'fn-blendfunction', rel: '알파 합성' },
+        { id: 'fn-drawdots', rel: '점군 자극' }
+      ],
+      trap: '`BlendFunction` 기본값은 블렌딩 꺼짐(`GL_ONE`, `GL_ZERO`)입니다. 켜지 않으면 PNG 투명 배경이나 부드러운 점·선이 네모나게 깨져 보입니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-BlendFunction',
+      docTitle: 'Screen(\'BlendFunction\') 공식 문서'
+    },
+    {
+      id: 'c-setup', tier: 2, domain: 'audio', parent: 'g-audio', wing: 'left',
+      label: '환경 검증·입력 격리',
+      role: 'PTB-3 OpenGL 확인 및 키 입력이 명령창으로 새지 않게 차단',
+      summary: '실험 맨 앞줄에서 PTB-3 설치와 OpenGL 가속을 확인(`AssertOpenGL`)하고, 참가자가 누른 키가 MATLAB 에디터나 명령창을 덮어쓰지 않도록 `ListenChar`로 입력 흐름을 제어합니다.',
+      why: '실험 중 참가자가 누른 `f`, `j`, `space`가 MATLAB 스크립트 창에 그대로 타이핑되어 코드를 망가뜨리는 사고를 예방합니다.',
+      code: "AssertOpenGL;\nListenChar(-1); % 명령창 키 입력 차단 (종료 시 ListenChar(0) 필수)",
+      partners: [
+        { id: 'fn-assertopengl', rel: 'OpenGL 확인' },
+        { id: 'fn-listenchar', rel: '명령창 차단' },
+        { id: 'fn-closeall', rel: '종료 복구' }
+      ],
+      trap: '`ListenChar(2)` 또는 `ListenChar(-1)`을 켜고 오류 복구(`catch`)에서 `ListenChar(0)`을 호출하지 않으면 실험 종료 후 키보드가 먹통처럼 보입니다(Ctrl+C로 복구).',
+      docUrl: 'https://psychtoolbox.org/docs/ListenChar',
+      docTitle: 'ListenChar 공식 문서'
+    },
+    {
+      id: 'c-sound', tier: 2, domain: 'audio', parent: 'g-audio', wing: 'left',
+      label: '저지연 오디오 재생',
+      role: 'PsychPortAudio 드라이버 기반 정밀 소리 제시 및 간단 비프음',
+      summary: '오디오 장치를 열고(`Open`) `-1.0 ~ +1.0` 부동소수점 파형 행렬을 버퍼에 채운 뒤(`FillBuffer`), 목표 시각에 맞춰 재생(`Start`)합니다. 타이밍이 덜 민감한 간단 알림음은 `Beeper`로 1줄 처리합니다.',
+      why: '시청각 동기화 실험이나 청각 Go/No-Go 과제에서는 소리 시작 지연이 몇 ms 이내로 일정해야 합니다.',
+      code: "InitializePsychSound(1);\npa = PsychPortAudio('Open', [], 1, 1, 48000, 2);\nPsychPortAudio('FillBuffer', pa, [tone; tone]);\ntAudio = PsychPortAudio('Start', pa, 1, 0, 1);",
+      partners: [
+        { id: 'fn-ppa-open', rel: '장치 열기' },
+        { id: 'fn-ppa-fill', rel: '파형 채우기' },
+        { id: 'fn-ppa-start', rel: '정밀 재생' },
+        { id: 'fn-beeper', rel: '간단 비프' }
+      ],
+      trap: '`FillBuffer`에는 행=채널, 열=샘플 구조의 `-1~+1` `double`/`single` 행렬을 넣어야 합니다. `int16`이나 전치(transpose)된 행렬을 넣으면 오류나 찢어지는 소음이 납니다.',
+      docUrl: 'https://psychtoolbox.org/docs/PsychPortAudio-Open',
+      docTitle: 'PsychPortAudio(\'Open\') 공식 문서'
+    },
+    {
+      id: 'c-vbl', tier: 2, domain: 'timing', parent: 'g-timing', wing: 'right',
+      label: '수직동기·더블버퍼링',
+      role: 'VBL 동기화 버퍼 교체, 주사 간격 측정, 동기화 검사 설정',
+      summary: '화면 찢어짐(tearing) 없이 자극을 바꾸려면 백버퍼와 프론트버퍼를 수직 귀선(VBL) 순간에 교체해야 합니다. `Flip`, `GetFlipInterval`, `DrawingFinished`, `Preference`가 이 파이프라인을 담당합니다.',
+      why: '이 개념을 이해해야 "SYNCHRONIZATION FAILURE" 오류의 의미를 알고, 프레임 단위 정확한 자극 제시 시간을 설계할 수 있습니다.',
+      code: "ifi = Screen('GetFlipInterval', win);\nScreen('DrawingFinished', win);\n[vbl, onset, ~, missed] = Screen('Flip', win);",
+      partners: [
+        { id: 'fn-flip', rel: 'VBL 교체' },
+        { id: 'fn-getflipinterval', rel: 'IFI 측정' },
+        { id: 'fn-drawingfinished', rel: '그리기 완료 힌트' },
+        { id: 'fn-preference', rel: '동기화 설정' }
+      ],
+      trap: '`SkipSyncTests`를 1로 꺼 두면 당장 에러는 넘어가지만, 실제 본 실험에서 화면 찢어짐과 부정확한 자극 제시 시점이 숨겨진 채 데이터가 오염됩니다.',
+      docUrl: 'https://psychtoolbox.org/docs/SyncTrouble',
+      docTitle: 'SyncTrouble 공식 문서'
+    },
+    {
+      id: 'c-clock', tier: 2, domain: 'timing', parent: 'g-timing', wing: 'right',
+      label: '고정밀 시계·우선순위',
+      role: '마이크로초급 시스템 시계, 무드리프트 대기, 실시간 CPU 우선순위',
+      summary: '모든 PTB-3 타임스탬프(`Flip`, `KbCheck`, `PsychPortAudio`)는 `GetSecs`와 같은 단일 시계를 공유합니다. `WaitSecs`는 오차 없는 대기를, `Priority`는 OS 배경 작업 간섭 억제를 담당합니다.',
+      why: '시각 자극 시작(`VBLTimestamp`)과 키보드 응답(`KbCheck`의 `secs`)을 단순 뺄셈으로 RT 계산할 수 있는 이유가 바로 `GetSecs` 공통 시간축 때문입니다.',
+      code: "Priority(MaxPriority(win));\nt0 = GetSecs;\nWaitSecs('UntilTime', t0 + 0.500);\nPriority(0);",
+      partners: [
+        { id: 'fn-getsecs', rel: '공통 시계' },
+        { id: 'fn-waitsecs', rel: '정밀 대기' },
+        { id: 'fn-priority', rel: '실시간 스케줄링' }
+      ],
+      trap: '`WaitSecs(0.5)`를 루프에서 반복하면 루프 오버헤드가 매번 누적(drift)됩니다. 정해진 일정표대로 진행할 때는 `WaitSecs(\'UntilTime\', targetTime)`을 쓰세요.',
+      docUrl: 'https://psychtoolbox.org/docs/GetSecs',
+      docTitle: 'GetSecs 공식 문서'
+    },
+    {
+      id: 'c-kbd', tier: 2, domain: 'response', parent: 'g-resp', wing: 'right',
+      label: '키보드 폴링·이벤트큐',
+      role: 'OS 독립 키 매핑, 즉시 상태 확인, 놓침 없는 비동기 이벤트큐',
+      summary: '간단한 대기·응답은 `KbCheck`·`KbWait`·`KbReleaseWait`와 `RestrictKeysForKbCheck`로 처리하고, 매우 짧은 키 입력이나 누름/뗌 시각 모두를 놓치지 않으려면 `KbQueueCheck` 계열을 씁니다.',
+      why: '루프 도중 잠깐 눌렸다 떼어진 키는 폴링(`KbCheck`)이 놓칠 수 있습니다. 과제 특성에 따라 폴링과 큐를 구분해 쓰면 반응 누락을 없앨 수 있습니다.',
+      code: "KbName('UnifyKeyNames');\nKbQueueCreate; KbQueueStart;\n[pressed, firstPress] = KbQueueCheck;\nKbQueueStop; KbQueueRelease;",
+      partners: [
+        { id: 'fn-kbname', rel: '키코드 변환' },
+        { id: 'fn-kbcheck', rel: '즉시 폴링' },
+        { id: 'fn-kbwait', rel: '입력 대기' },
+        { id: 'fn-kbqueuecheck', rel: '백그라운드 큐' }
+      ],
+      trap: '`KbName(\'UnifyKeyNames\')`를 호출하지 않으면 macOS와 Windows에서 방향키·ESC·엔터 키 이름이 달라 다른 OS 실험실 PC에서 코드가 바로 깨집니다.',
+      docUrl: 'https://psychtoolbox.org/docs/KbQueueCreate',
+      docTitle: 'KbQueue 계열 공식 문서'
+    },
+    {
+      id: 'c-mouse', tier: 2, domain: 'response', parent: 'g-resp', wing: 'right',
+      label: '마우스·커서 제어',
+      role: '포인터 좌표·클릭 상태 수집 및 시각 실험 중 커서 숨기기',
+      summary: '마우스 클릭·궤적 추적 과제에서는 `GetMouse`로 `(x, y)` 좌표와 버튼 상태를 읽고, 키보드 반응 위주 시각 실험에서는 주의를 흩뜨리지 않도록 `HideCursor`로 커서를 숨깁니다.',
+      why: '화면 한가운데 남아 있는 마우스 화살표는 시각적 주의(attentional capture)를 유발해 실험 결과를 왜곡합니다.',
+      code: "HideCursor(win);\n[mx, my, buttons] = GetMouse(win);\nShowCursor('Arrow', win);",
+      partners: [
+        { id: 'fn-getmouse', rel: '좌표·버튼' },
+        { id: 'fn-hidecursor', rel: '커서 숨김/복구' },
+        { id: 'fn-rect', rel: '히트 영역 판정' }
+      ],
+      trap: '`HideCursor`를 호출한 뒤 예외 발생 시 `ShowCursor`를 복구하지 않으면 실험이 끝난 뒤에도 MATLAB에서 커서가 보이지 않아 당황하게 됩니다.',
+      docUrl: 'https://psychtoolbox.org/docs/GetMouse',
+      docTitle: 'GetMouse 공식 문서'
+    },
+    {
+      id: 'c-safe', tier: 2, domain: 'data', parent: 'g-data', wing: 'right',
+      label: '예외 안전 종료·해제',
+      role: '창·텍스처 리소스 해제와 try/catch 기반 오류 복구',
+      summary: '실험 도중 불필요한 텍스처는 `Screen(\'Close\', tex)`로 부분 해제하고, 실험 종료나 예외 발생 시 `Screen(\'CloseAll\')`로 모든 창·리소스를 닫은 뒤 `psychrethrow`로 정확한 에러 스택을 남깁니다.',
+      why: '전체화면 창이 오류로 멈췄을 때 자동 복구 블록이 없으면 강제 재부팅이나 `sca` 수동 타이핑에 의존해야 합니다.',
+      code: "try\n  % ... 실험 실행 ...\ncatch\n  Screen('CloseAll'); ShowCursor; Priority(0); ListenChar(0);\n  psychrethrow(psychlasterror);\nend",
+      partners: [
+        { id: 'fn-closeall', rel: '전체 닫기' },
+        { id: 'fn-close', rel: '텍스처 해제' },
+        { id: 'fn-psychrethrow', rel: '오류 출력' }
+      ],
+      trap: '오류 메시지 확인을 위해 `catch`에서 아무것도 다시 던지지 않으면 에러가 조용히 삼켜져 원인을 찾을 수 없습니다. 정리 후 반드시 `psychrethrow` 또는 `rethrow`를 호출하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/psychrethrow',
+      docTitle: 'psychrethrow 공식 문서'
+    },
+    {
+      id: 'c-log', tier: 2, domain: 'data', parent: 'g-data', wing: 'right',
+      label: '시행 무선화·데이터 저장',
+      role: '조건 순서 무작위 섞기 및 CSV·MAT 결과 파일 기록',
+      summary: 'MATLAB 기본 함수 `randperm`(및 `rng(\'shuffle\')`)으로 시행 조건을 균형 있게 섞고, 시행별 자극·정답·RT를 표(`table`)로 모아 `writetable`(.csv)과 `save`(.mat)로 안전하게 저장합니다.',
+      why: '분석 도구(R, Python, SPSS, JASP)에서 바로 읽을 수 있는 tidy CSV와, 원시 타임스탬프·파라미터를 통째로 보존하는 `.mat` 백업을 함께 남겨야 재현성이 보장됩니다.',
+      code: "rng('shuffle');\norder = randperm(nTrials);\nT = table(trialIdx, cond, respKey, rt, acc);\nwritetable(T, sprintf('sub-%02d.csv', subId));\nsave(sprintf('sub-%02d.mat', subId), 'T', 'cfg');",
+      partners: [
+        { id: 'fn-randperm', rel: '시행 무선화' },
+        { id: 'fn-writetable', rel: 'CSV 내보내기' },
+        { id: 'fn-save', rel: 'MAT 전체 저장' }
+      ],
+      trap: '참가자 ID로 파일명을 만들 때 기존 파일 존재 여부를 확인하지 않으면 같은 번호를 실수로 입력해 이전 참가자 데이터를 덮어쓸 수 있습니다.',
+      docUrl: 'https://www.mathworks.com/help/matlab/ref/writetable.html',
+      docTitle: 'MATLAB writetable 공식 문서'
+    },
+
+    // ═══ TIER 3: FUNCTIONS (42) ═══
+    // --- Domain: screen (6) ---
+    {
+      id: 'fn-screens', tier: 3, domain: 'screen', parent: 'c-win', wing: 'left',
+      label: "Screen('Screens')",
+      role: '사용 가능한 디스플레이 화면 번호 목록 반환',
+      summary: '현재 시스템에서 사용 가능한 논리/물리 디스플레이에 대응하는 화면 번호 배열 `screenNumbers`를 돌려줍니다. 보통 `max(Screen(\'Screens\'))`로 보조(자극용) 모니터를 선택합니다.',
+      why: '단일 노트북인지 듀얼 모니터 실험실인지 코드 수정 없이 자동으로 대응하게 해 주는 첫 줄 관용구입니다.',
+      code: "screens = Screen('Screens');\nscreenNumber = max(screens);",
+      partners: [
+        { id: 'fn-openwindow', rel: '창 열기 전달' },
+        { id: 'fn-rect', rel: '화면 크기 조회' },
+        { id: 'fn-assertopengl', rel: '사전 점검' }
+      ],
+      trap: '화면 목록은 MATLAB 시작 또는 `clear all` 후 `Screen()` 첫 호출 때 한 번만 캐싱됩니다. 실험 중 모니터를 다시 연결했다면 반드시 `clear all`을 실행해야 새 모니터가 감지됩니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-Screens',
+      docTitle: "Screen('Screens') 공식 문서"
+    },
+    {
+      id: 'fn-openwindow', tier: 3, domain: 'screen', parent: 'c-win', wing: 'left',
+      label: "Screen('OpenWindow')",
+      role: '온스크린 자극 창 열기 + VBL 동기화 자동 보정',
+      summary: '지정한 화면 번호에 온스크린 창을 열고 창 핸들 `windowPtr`과 크기 `rect`를 반환합니다. 창을 열 때 PTB가 자동으로 수직 귀선(VBL) 동기화 검사와 주사 간격 보정을 수행합니다.',
+      why: '이후 모든 `Screen` 그리기·`Flip`·`GetFlipInterval` 함수가 첫 번째 인자로 요구하는 `windowPtr`을 발급받는 핵심 관문입니다.',
+      code: "[win, winRect] = Screen('OpenWindow', screenNumber, [128 128 128]);",
+      partners: [
+        { id: 'fn-screens', rel: '화면 번호 획득' },
+        { id: 'fn-flip', rel: '버퍼 교체' },
+        { id: 'fn-getflipinterval', rel: '주사 간격 확인' },
+        { id: 'fn-closeall', rel: '창 닫기' }
+      ],
+      trap: '디버깅용으로 4번째 인자 `rect`(예: `[0 0 800 600]`)를 넣어 부분 창으로 열면 편하지만, 그리기 성능과 자극 시작 시점 타임스탬프가 무너집니다. 본 실험에서는 `rect`를 비워 전체화면으로 여세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-OpenWindow',
+      docTitle: "Screen('OpenWindow') 공식 문서"
+    },
+    {
+      id: 'fn-psychimaging', tier: 3, domain: 'screen', parent: 'c-win', wing: 'left',
+      label: 'PsychImaging',
+      role: 'GPU 이미지 처리 파이프라인(Retina·색보정·스테레오) 설정 및 창 열기',
+      summary: '`PrepareConfiguration` → `AddTask` → `OpenWindow` 3단계 순서로 GPU 이미지 처리 파이프라인을 구성해 창을 엽니다. macOS Retina 네이티브 해상도, 감마·색보정, 스테레오 출력을 표준화해 처리합니다.',
+      why: '단순한 `Screen(\'OpenWindow\')`를 넘어 0~1 부동소수점 색공간, 정밀 색보정, 고해상도 디스플레이 대응이 필요할 때 공식 권장 진입점입니다.',
+      code: "PsychImaging('PrepareConfiguration');\nPsychImaging('AddTask', 'General', 'NormalizedHighresColorRange');\n[win, winRect] = PsychImaging('OpenWindow', screenNumber, 0.5);",
+      partners: [
+        { id: 'fn-openwindow', rel: '대체/확장 진입' },
+        { id: 'fn-colorrange', rel: '정규화 색범위' },
+        { id: 'fn-screens', rel: '화면 선택' }
+      ],
+      trap: '`PrepareConfiguration` → `AddTask` → `OpenWindow` 순서를 건너뛰거나 `Screen(\'OpenWindow\')`를 섞어 호출하면 추가한 `AddTask` 설정이 전혀 적용되지 않습니다.',
+      docUrl: 'https://psychtoolbox.org/docs/PsychImaging',
+      docTitle: 'PsychImaging 공식 문서'
+    },
+    {
+      id: 'fn-rect', tier: 3, domain: 'screen', parent: 'c-coord', wing: 'left',
+      label: "Screen('Rect')",
+      role: '창·텍스처·화면의 로컬 사각형 영역 `[0 0 width height]` 반환',
+      summary: '지정한 창, 텍스처 또는 화면의 로컬 사각형 영역(`rect`)을 반환합니다. 기본값(`realFBSize=0`)에서는 좌측 상단이 항상 `(0, 0)`이며 자극 그리기에 실제로 쓸 수 있는 영역 크기를 알려 줍니다.',
+      why: '고정점 중앙 배치, 자극 크기 비율 계산, 텍스처 원본 크기 조회를 화면 해상도에 독립적으로 작성할 때 필수입니다.',
+      code: "winRect = Screen('Rect', win);\n[xCenter, yCenter] = RectCenter(winRect);\ntexRect = Screen('Rect', tex);",
+      partners: [
+        { id: 'fn-openwindow', rel: '창 핸들' },
+        { id: 'fn-fillrect', rel: '영역 그리기' },
+        { id: 'fn-drawtexture', rel: '배치 사각형' }
+      ],
+      trap: '스테레오 모드나 특수 출력 모드에서는 사용 가능한 로컬 크기와 실제 프레임버퍼 픽셀 크기가 다를 수 있습니다. 좌표 계산은 `OpenWindow`가 돌려준 `rect`나 `Screen(\'Rect\')`를 기준으로 삼으세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-Rect',
+      docTitle: "Screen('Rect') 공식 문서"
+    },
+    {
+      id: 'fn-colorrange', tier: 3, domain: 'screen', parent: 'c-coord', wing: 'left',
+      label: "Screen('ColorRange')",
+      role: '창의 색상 성분 최대값(255 vs 1.0) 및 클램핑 동작 설정',
+      summary: '창에 그릴 때 PTB가 기대하는 색상 성분 최대값(`maximumvalue`)과 범위 초과 시 잘라내기(clamping) 여부, `MakeTexture`의 `double` 행렬 적용 여부를 조회하거나 변경합니다.',
+      why: '색상·대비(contrast) 수식을 `0.0 ~ 1.0` 실수로 계산하는 정신물리학 실험에서 매번 `255`를 곱하지 않고 직관적으로 색을 지정할 수 있습니다.',
+      code: "% 색상 범위를 0.0~1.0으로 변경 (MakeTexture double 입력에도 적용)\nScreen('ColorRange', win, 1.0, 1, 1);",
+      partners: [
+        { id: 'fn-psychimaging', rel: '고정밀 색공간' },
+        { id: 'fn-maketexture', rel: 'double 행렬 변환' },
+        { id: 'fn-fillrect', rel: '색상 인자' }
+      ],
+      trap: '`ColorRange`를 `1.0`으로 바꾼 뒤 기존 데모 코드의 `[128 128 128]`이나 `255`를 그대로 쓰면 모두 `1.0`(순백색)으로 클램핑되어 자극이 사라져 보입니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-ColorRange',
+      docTitle: "Screen('ColorRange') 공식 문서"
+    },
+    {
+      id: 'fn-openoffscreen', tier: 3, domain: 'screen', parent: 'c-coord', wing: 'left',
+      label: "Screen('OpenOffscreenWindow')",
+      role: '미리 그려 두고 텍스처처럼 재사용하는 오프스크린 캔버스 생성',
+      summary: '화면에 보이지 않지만 일반 창처럼 `FillRect`·`DrawLines` 등을 그릴 수 있는 OpenGL 텍스처 기반 오프스크린 창을 엽니다. 완성된 오프스크린 창은 `DrawTexture`로 화면에 빠르게 복사할 수 있습니다.',
+      why: '수백 개의 도형으로 이뤄진 복잡한 배경이나 격자판을 시행마다 다시 그리지 않고 한 번 그려 캐싱해 둘 때 유용합니다.',
+      code: "offWin = Screen('OpenOffscreenWindow', win, 128, [0 0 400 400]);\nScreen('FillOval', offWin, 255, [150 150 250 250]);\nScreen('DrawTexture', win, offWin);",
+      partners: [
+        { id: 'fn-drawtexture', rel: '화면 복사' },
+        { id: 'fn-maketexture', rel: '행렬 대안' },
+        { id: 'fn-close', rel: '개별 해제' }
+      ],
+      trap: '이미 만들어 둔 MATLAB 이미지 행렬을 띄울 목적이라면 `OpenOffscreenWindow`보다 `Screen(\'MakeTexture\')`가 훨씬 빠르고 메모리 효율적입니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-OpenOffscreenWindow',
+      docTitle: "Screen('OpenOffscreenWindow') 공식 문서"
+    },
+
+    // --- Domain: visual (9) ---
+    {
+      id: 'fn-fillrect', tier: 3, domain: 'visual', parent: 'c-draw', wing: 'left',
+      label: "Screen('FillRect')",
+      role: '단일 또는 다중 사각형 영역을 지정 색상으로 채우기',
+      summary: '지정한 `rect`(`[left top right bottom]`, 다중일 때는 4×N 행렬)를 `color`로 채웁니다. `rect`를 생략하면 창 전체를 채우므로 배경을 특정 색으로 지울 때도 사용합니다.',
+      why: 'Posner 단서 상자, 시각 탐색 배경 카드, 진행 막대, 전체 배경 색상 전환 등 가장 자주 쓰는 기본 도형 함수입니다.',
+      code: "boxRect = CenterRectOnPointd([0 0 120 120], xCenter, yCenter);\nScreen('FillRect', win, [220 60 60], boxRect);",
+      partners: [
+        { id: 'fn-rect', rel: '좌표 기준' },
+        { id: 'fn-filloval', rel: '원형 도형' },
+        { id: 'fn-flip', rel: '화면 제시' }
+      ],
+      trap: '`rect` 좌표 순서는 `[x, y, width, height]`가 아니라 `[left, top, right, bottom]`입니다. 너비/높이를 그대로 넣으면 이상한 위치에 찌그러진 사각형이 그려집니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-FillRect',
+      docTitle: "Screen('FillRect') 공식 문서"
+    },
+    {
+      id: 'fn-filloval', tier: 3, domain: 'visual', parent: 'c-draw', wing: 'left',
+      label: "Screen('FillOval')",
+      role: '사각형 영역에 내접하는 원·타원 채우기',
+      summary: '지정한 `rect`에 내접하는 타원 내부를 `color`로 채웁니다. 정사각형 `rect`를 주면 완벽한 원이 되며, 4×N 행렬을 넘기면 한 번의 호출로 여러 원을 고속 렌더링합니다.',
+      why: '표적 원형 자극, 원형 고정점, Go/No-Go 신호등 자극, 다중 원형 탐색 배열을 만들 때 핵심 함수입니다.',
+      code: "dotRect = CenterRectOnPointd([0 0 40 40], xCenter, yCenter);\nScreen('FillOval', win, [255 255 0], dotRect);",
+      partners: [
+        { id: 'fn-fillrect', rel: '사각 도형' },
+        { id: 'fn-drawdots', rel: '대량 점군' },
+        { id: 'fn-flip', rel: '화면 제시' }
+      ],
+      trap: '한 프레임에 수십 개의 원을 그려야 할 때 `for` 루프로 `FillOval`을 반복 호출하면 느려집니다. 4×N `rect` 행렬과 3×N `color` 행렬을 한 번에 넘기세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-FillOval',
+      docTitle: "Screen('FillOval') 공식 문서"
+    },
+    {
+      id: 'fn-drawlines', tier: 3, domain: 'visual', parent: 'c-draw', wing: 'left',
+      label: "Screen('DrawLines')",
+      role: '여러 선분(십자 고정점·화살표·눈금)을 한 번에 고속 그리기',
+      summary: '2행 행렬 `xy`의 연속된 열 쌍(시작점, 끝점)으로 여러 선분을 빠르게 그립니다. 모든 좌표는 `center` 인자 기준의 상대 좌표로 계산되므로 십자 고정점을 화면 중앙에 두기 매우 편합니다.',
+      why: '거의 모든 인지실험의 첫 화면인 십자 고정점(`+`)을 가장 깔끔하고 정밀하게 그리는 표준 방법입니다.',
+      code: "fixCoords = [-15 15 0 0; 0 0 -15 15];\nScreen('DrawLines', win, fixCoords, 3, 255, [xCenter yCenter], 2);",
+      partners: [
+        { id: 'fn-blendfunction', rel: '부드러운 선 필수' },
+        { id: 'fn-rect', rel: '중심점 계산' },
+        { id: 'fn-flip', rel: '고정점 제시' }
+      ],
+      trap: '`smooth` 옵션(1 또는 2)으로 부드러운 안티앨리어싱 선을 그리려면 `Screen(\'BlendFunction\', win, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)`를 먼저 켜 두어야 합니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-DrawLines',
+      docTitle: "Screen('DrawLines') 공식 문서"
+    },
+    {
+      id: 'fn-drawformattedtext', tier: 3, domain: 'visual', parent: 'c-draw', wing: 'left',
+      label: 'DrawFormattedText',
+      role: '중앙 정렬·자동 줄바꿈을 지원하는 지시문/단어 자극 출력',
+      summary: 'PTB 창에 서식이 적용된 문자열을 그립니다. `sx`, `sy`에 `\'center\'`를 넘겨 화면 정중앙에 배치하고 `wrapat`으로 자동 줄바꿈을 처리할 수 있습니다.',
+      why: '저수준 `Screen(\'DrawText\')`는 줄바꿈과 중앙 정렬을 직접 계산해야 하지만, `DrawFormattedText`는 실험 지시문과 Stroop 단어 자극을 1줄로 정렬해 줍니다.',
+      code: "Screen('TextSize', win, 32);\nDrawFormattedText(win, '실험 안내\\n스페이스바를 누르세요', 'center', 'center', 255);",
+      partners: [
+        { id: 'fn-textsize', rel: '글자 크기 설정' },
+        { id: 'fn-flip', rel: '지시문 표시' },
+        { id: 'fn-kbwait', rel: '안내 넘기기' }
+      ],
+      trap: '공식 문서가 명시하듯 경계 사각형(bounding box)과 여러 줄 중앙 정렬은 글꼴·OS에 따른 근사치입니다. 한글 출력 시 시스템에 설치된 한글 폰트(`Screen(\'TextFont\')`)를 지정하고 `double(text)` 또는 UTF-8 인코딩을 확인하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/DrawFormattedText',
+      docTitle: 'DrawFormattedText 공식 문서'
+    },
+    {
+      id: 'fn-textsize', tier: 3, domain: 'visual', parent: 'c-draw', wing: 'left',
+      label: "Screen('TextSize')",
+      role: '지정한 창의 텍스트 글꼴 크기 조회 및 설정',
+      summary: '지정한 창 `windowPtr`에서 이후 그려질 텍스트의 크기를 설정하고 이전 크기(`oldTextSize`)를 반환합니다. 새 창의 기본 크기는 `Screen(\'Preference\', \'DefaultFontSize\')`로 바꿀 수 있습니다.',
+      why: '초기 기본 글꼴 크기는 OS마다 다르므로, 지시문·단어 자극을 그리기 전에 명시적으로 크기를 지정해야 실험실 환경이 바뀌어도 시각 각도가 유지됩니다.',
+      code: "oldSize = Screen('TextSize', win, 42);\nDrawFormattedText(win, 'START', 'center', 'center', 255);\nScreen('TextSize', win, oldSize);",
+      partners: [
+        { id: 'fn-drawformattedtext', rel: '텍스트 출력' },
+        { id: 'fn-preference', rel: '기본 글꼴 크기' },
+        { id: 'fn-openwindow', rel: '창 핸들' }
+      ],
+      trap: '`TextSize`는 창 상태(state)로 남기 때문에, 제목을 크게(60) 그린 뒤 본문을 그릴 때 크기를 되돌리지 않으면 다음 지시문까지 전부 거대하게 출력됩니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-TextSize',
+      docTitle: "Screen('TextSize') 공식 문서"
+    },
+    {
+      id: 'fn-maketexture', tier: 3, domain: 'visual', parent: 'c-tex', wing: 'left',
+      label: "Screen('MakeTexture')",
+      role: 'MATLAB 2D/3D 이미지 행렬을 고속 OpenGL 텍스처로 변환',
+      summary: '휘도(1채널), LA(2채널), RGB(3채널), RGBA(4채널) MATLAB 행렬을 GPU 텍스처로 변환해 핸들 `textureIndex`를 반환합니다. OpenGL 기반 PTB-3에서 이미지·자극 애니메이션의 표준 수단입니다.',
+      why: '`imread`로 읽은 사진이나 수식으로 만든 Gabor·노이즈 행렬을 시행 전에 미리 텍스처로 변환해 두면 제시 시점 지연을 0에 가깝게 줄일 수 있습니다.',
+      code: "img = imread('face01.png');\ntex = Screen('MakeTexture', win, img);\n% 사용 후: Screen('Close', tex);",
+      partners: [
+        { id: 'fn-drawtexture', rel: '화면에 그리기' },
+        { id: 'fn-blendfunction', rel: '알파 투명도' },
+        { id: 'fn-close', rel: '메모리 해제' },
+        { id: 'fn-colorrange', rel: 'double 범위' }
+      ],
+      trap: '애니메이션 루프 안에서 매 프레임 `MakeTexture`를 부르고 `Screen(\'Close\', tex)`를 안 하면 GPU 메모리가 빠르게 고갈됩니다. 가능하면 실험 시작 전에 미리 만들고 재사용하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-MakeTexture',
+      docTitle: "Screen('MakeTexture') 공식 문서"
+    },
+    {
+      id: 'fn-drawtexture', tier: 3, domain: 'visual', parent: 'c-tex', wing: 'left',
+      label: "Screen('DrawTexture')",
+      role: '텍스처를 원하는 위치·크기·회전각·투명도로 창에 그리기',
+      summary: '`MakeTexture`나 `OpenOffscreenWindow`로 만든 텍스처를 대상 창에 그립니다. `sourceRect`로 일부만 잘라내거나 `destinationRect`로 크기·위치를 조절하고 `rotationAngle`과 `globalAlpha`를 하드웨어 가속으로 적용합니다.',
+      why: '사진·격자·마스크 자극을 CPU 재계산 없이 매 프레임 회전시키거나 페이드 인/아웃할 수 있게 해 줍니다.',
+      code: "dstRect = CenterRectOnPointd([0 0 300 300], xCenter, yCenter);\nScreen('DrawTexture', win, tex, [], dstRect, 45, [], 0.8);",
+      partners: [
+        { id: 'fn-maketexture', rel: '텍스처 원본' },
+        { id: 'fn-blendfunction', rel: '마스크·알파' },
+        { id: 'fn-flip', rel: '화면 반영' }
+      ],
+      trap: '4채널 RGBA 이미지나 `globalAlpha`를 넘겨도 `Screen(\'BlendFunction\')`이 기본값(꺼짐)이면 투명 마스크가 적용되지 않고 불투명 사각형으로 그려집니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-DrawTexture',
+      docTitle: "Screen('DrawTexture') 공식 문서"
+    },
+    {
+      id: 'fn-blendfunction', tier: 3, domain: 'visual', parent: 'c-tex', wing: 'left',
+      label: "Screen('BlendFunction')",
+      role: '알파 블렌딩(투명 합성·안티앨리어싱) 및 색상 쓰기 마스크 설정',
+      summary: '창에 이미 그려진 픽셀(destination)과 새 그리기 명령(source)을 조합하는 알파 블렌딩 규칙을 창 단위로 설정합니다. 기본값은 비활성(`GL_ONE`, `GL_ZERO`)입니다.',
+      why: '`DrawLines`·`DrawDots`의 매끄러운 안티앨리어싱과 `DrawTexture`의 가우시안/원형 알파 마스크 합성에 필수적인 설정입니다.',
+      code: "Screen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');",
+      partners: [
+        { id: 'fn-drawtexture', rel: '마스크 합성' },
+        { id: 'fn-drawlines', rel: '선 안티앨리어싱' },
+        { id: 'fn-drawdots', rel: '둥근 점 렌더링' }
+      ],
+      trap: '창을 연 직후 한 번 설정하는 것을 잊으면 `DrawDots`의 둥근 점 옵션이나 PNG 투명 배경이 전부 사각형·거친 픽셀로 출력됩니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-BlendFunction',
+      docTitle: "Screen('BlendFunction') 공식 문서"
+    },
+    {
+      id: 'fn-drawdots', tier: 3, domain: 'visual', parent: 'c-tex', wing: 'left',
+      label: "Screen('DrawDots')",
+      role: '수백~수천 개의 점(RDK 운동 자극 등)을 한 번에 고속 렌더링',
+      summary: '2×N 좌표 행렬 `xy`로 여러 점의 중심 위치를 한꺼번에 그립니다. `center` 기준 상대 좌표를 사용하며, `dot_type`으로 사각 점(0) 또는 안티앨리어싱된 둥근 점(1~3)을 고를 수 있습니다.',
+      why: '무작위 점 운동(Random Dot Kinematogram, RDK)이나 점 군집 추정(numerosity) 과제에서 60~120Hz 매 프레임 수백 개 점을 끊김 없이 갱신하는 전용 도구입니다.',
+      code: "xy = (rand(2, 200) - 0.5) * 400;\nScreen('DrawDots', win, xy, 6, 255, [xCenter yCenter], 2);",
+      partners: [
+        { id: 'fn-blendfunction', rel: '둥근 점 필수' },
+        { id: 'fn-filloval', rel: '큰 원 대안' },
+        { id: 'fn-flip', rel: '프레임 갱신' }
+      ],
+      trap: '하드웨어마다 지원하는 최대 점 크기가 다릅니다(`Screen(\'DrawDots\', win)` 단독 호출로 한계 조회 가능). 매우 큰 원은 `FillOval`을 쓰세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-DrawDots',
+      docTitle: "Screen('DrawDots') 공식 문서"
+    },
+
+    // --- Domain: audio (6) ---
+    {
+      id: 'fn-assertopengl', tier: 3, domain: 'audio', parent: 'c-setup', wing: 'left',
+      label: 'AssertOpenGL',
+      role: 'OpenGL 기반 PTB-3 정상 설치 여부 검증',
+      summary: '현재 설치된 Psychtoolbox가 OpenGL 기반 PTB-3인지, `Screen()`이 정상 동작하는지 시작 시점에 확인하고 문제가 있으면 즉시 오류로 중단합니다.',
+      why: '실험실 공용 PC에서 MATLAB 경로가 꼬였거나 PTB-3 설치가 깨진 상태에서 어설프게 실행되는 사고를 첫 줄에서 차단합니다.',
+      code: "AssertOpenGL;\nKbName('UnifyKeyNames');",
+      partners: [
+        { id: 'fn-screens', rel: '초기화 다음 단계' },
+        { id: 'fn-openwindow', rel: '창 열기 전 점검' },
+        { id: 'fn-preference', rel: '환경 설정' }
+      ],
+      trap: '오류가 난다고 `AssertOpenGL`을 주석 처리하고 넘어가면 뒤쪽 `Screen` 호출에서 더 알아보기 어려운 MEX 오류가 터집니다. 설치 경로(`SetupPsychtoolbox`)를 먼저 고치세요.',
+      docUrl: 'https://psychtoolbox.org/docs/AssertOpenGL',
+      docTitle: 'AssertOpenGL 공식 문서'
+    },
+    {
+      id: 'fn-listenchar', tier: 3, domain: 'audio', parent: 'c-setup', wing: 'left',
+      label: 'ListenChar',
+      role: '키보드 입력의 MATLAB 명령창 유출 차단 및 문자 수집 제어',
+      summary: '`ListenChar(2)`는 문자 수집과 함께 명령창 출력을 막고, `ListenChar(-1)`은 문자 수집 없이 명령창 유출만 차단합니다. 실험이 끝나면 반드시 `ListenChar(0)`으로 복구합니다.',
+      why: '참가자가 반응 키를 수백 번 누르는 동안 MATLAB 편집기나 명령창에 글자가 가득 찍혀 스크립트가 손상되는 문제를 막아 줍니다.',
+      code: "ListenChar(-1); % KbQueue/KbCheck와 병행 시 권장\n% ... 실험 종료 또는 catch 내부 ...\nListenChar(0);",
+      partners: [
+        { id: 'fn-kbqueuecheck', rel: '큐 병행(-1)' },
+        { id: 'fn-closeall', rel: '종료 시 복구' },
+        { id: 'fn-kbcheck', rel: '키 입력 보호' }
+      ],
+      trap: '스크립트가 중간에 멈춰 `ListenChar(0)`이 실행되지 않으면 MATLAB 명령창에 키가 안 쳐집니다. 당황하지 말고 `Ctrl+C`를 누른 뒤 `ListenChar(0)`을 실행하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/ListenChar',
+      docTitle: 'ListenChar 공식 문서'
+    },
+    {
+      id: 'fn-ppa-open', tier: 3, domain: 'audio', parent: 'c-sound', wing: 'left',
+      label: "PsychPortAudio('Open')",
+      role: '고정밀·저지연 오디오 장치 초기화 및 핸들 발급',
+      summary: '`InitializePsychSound(1)` 호출 후 물리 오디오 장치를 열어 `pahandle`을 반환합니다. `mode`(1=재생, 2=녹음), `reqlatencyclass`(1=균형 저지연, 2~3=공격적 저지연), 샘플레이트와 채널 수를 지정합니다.',
+      why: '청각 자극 시작 시점을 시각 `Flip`과 밀리초 단위로 맞추려면 MATLAB 기본 사운드가 아니라 PortAudio 저지연 드라이버를 열어야 합니다.',
+      code: "InitializePsychSound(1);\npahandle = PsychPortAudio('Open', [], 1, 1, 48000, 2);",
+      partners: [
+        { id: 'fn-ppa-fill', rel: '버퍼 채우기' },
+        { id: 'fn-ppa-start', rel: '재생 시작' },
+        { id: 'fn-closeall', rel: '종료 시 Close' }
+      ],
+      trap: '대부분의 OS에서 물리 오디오 장치 하나는 세션당 한 번만 열 수 있습니다. 실험 종료 시 `PsychPortAudio(\'Close\', pahandle)`를 빠뜨리면 다음 실행에서 장치 열기 오류가 납니다.',
+      docUrl: 'https://psychtoolbox.org/docs/PsychPortAudio-Open',
+      docTitle: "PsychPortAudio('Open') 공식 문서"
+    },
+    {
+      id: 'fn-ppa-fill', tier: 3, domain: 'audio', parent: 'c-sound', wing: 'left',
+      label: "PsychPortAudio('FillBuffer')",
+      role: '오디오 재생 버퍼에 `-1.0 ~ +1.0` 파형 데이터 적재',
+      summary: '열어 둔 `pahandle`의 재생 버퍼에 `double` 또는 `single` 부동소수점 파형 행렬을 채웁니다. 각 행이 오디오 채널(모노 1행, 스테레오 2행), 각 열이 시간 순서 샘플입니다.',
+      why: '자극 제시 직전에 버퍼를 미리 채워 두어야 `Start` 호출 시 파일 디코딩 지연 없이 즉각 소리가 나갑니다.',
+      code: "t = (0:48000*0.2-1) / 48000;\nwave = 0.5 * sin(2 * pi * 440 * t);\nPsychPortAudio('FillBuffer', pahandle, [wave; wave]);",
+      partners: [
+        { id: 'fn-ppa-open', rel: '장치 핸들' },
+        { id: 'fn-ppa-start', rel: '재생 트리거' }
+      ],
+      trap: 'MATLAB `audioread()`는 보통 `샘플 × 채널` 세로 행렬을 반환합니다! `FillBuffer`는 `채널 × 샘플` 가로 행렬을 요구하므로 `y\'`로 전치(transpose)하지 않으면 오류가 납니다.',
+      docUrl: 'https://psychtoolbox.org/docs/PsychPortAudio-FillBuffer',
+      docTitle: "PsychPortAudio('FillBuffer') 공식 문서"
+    },
+    {
+      id: 'fn-ppa-start', tier: 3, domain: 'audio', parent: 'c-sound', wing: 'left',
+      label: "PsychPortAudio('Start')",
+      role: '지정한 시각(`when`)에 오디오 재생 시작 및 실제 시작 시각 반환',
+      summary: '버퍼에 담긴 소리를 즉시(`when=0`) 또는 목표 `GetSecs` 시각에 맞춰 재생합니다. `waitForStart=1`로 주면 실제로 첫 샘플이 스피커에 닿은 추정 시각 `startTime`을 돌려줍니다.',
+      why: '시각 자극 `Flip`의 `VBLTimestamp`와 동일한 `GetSecs` 시간축에서 오디오 시작을 예약하거나, 청각 반응시간의 기준 시점(`startTime`)을 기록할 수 있습니다.',
+      code: "% 즉시 재생하고 실제 시작 시각 수신\nstartTime = PsychPortAudio('Start', pahandle, 1, 0, 1);",
+      partners: [
+        { id: 'fn-ppa-fill', rel: '사전 버퍼 적재' },
+        { id: 'fn-flip', rel: '시청각 동기화' },
+        { id: 'fn-getsecs', rel: '공통 시간축' }
+      ],
+      trap: '`waitForStart` 기본값은 `0`(비동기 예약 후 즉시 반환)입니다. `0`인 상태에서는 정확한 실제 재생 시각이 돌아오지 않으니 RT 기준 시각이 필요하면 `waitForStart=1`을 전달하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/PsychPortAudio-Start',
+      docTitle: "PsychPortAudio('Start') 공식 문서"
+    },
+    {
+      id: 'fn-beeper', tier: 3, domain: 'audio', parent: 'c-sound', wing: 'left',
+      label: 'Beeper',
+      role: '간단한 단일 주파수 비프음(정·오답 피드백 등) 1줄 재생',
+      summary: '주파수(Hz), 볼륨(0~1), 지속시간(초)을 받아 간단한 비프음을 재생합니다. 기본값은 400Hz, 볼륨 0.4, 0.15초이며 MATLAB 내장 `beep`과 이름 충돌을 피해 만들어졌습니다.',
+      why: '정밀한 밀리초 오디오 동기화까지는 필요 없는 연습 시행 오답 알림음이나 휴식 종료 신호를 가장 빠르게 붙일 때 편리합니다.',
+      code: "Beeper(880, 0.4, 0.12); % 높은 톤 정답 피드백\nBeeper(220, 0.4, 0.20); % 낮은 톤 오답 피드백",
+      partners: [
+        { id: 'fn-ppa-open', rel: '정밀 오디오 대안' },
+        { id: 'fn-kbcheck', rel: '응답 직후 피드백' }
+      ],
+      trap: '`Beeper`는 간편한 피드백용이며 밀리초 단위 정밀 청각 자극 시작 시점 측정에는 적합하지 않습니다. 정밀 청각 실험은 `PsychPortAudio`를 쓰세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Beeper',
+      docTitle: 'Beeper 공식 문서'
+    },
+
+    // --- Domain: timing (7) ---
+    {
+      id: 'fn-flip', tier: 3, domain: 'timing', parent: 'c-vbl', wing: 'right',
+      label: "Screen('Flip')",
+      role: '백버퍼를 VBL에 맞춰 화면에 제시하고 정밀 타임스탬프 반환',
+      summary: '앞·뒤 버퍼를 모니터 수직 귀선(VBL)에 동기화해 교체하고 `VBLTimestamp`, `StimulusOnsetTime`, `FlipTimestamp`, 마감 준수 여부(`Missed`)를 돌려줍니다. `when`을 주면 그 시각 이후 첫 프레임 경계에 교체합니다.',
+      why: 'PTB-3의 심장입니다. 그린 자극을 화면에 띄우는 유일한 통로이자, 모든 반응시간(RT)의 0초 기준점(`VBLTimestamp`)을 제공합니다.',
+      code: "[vbl, onset, flipTime, missed] = Screen('Flip', win, prevVbl + (nFrames - 0.5) * ifi);",
+      partners: [
+        { id: 'fn-getflipinterval', rel: '프레임 계산' },
+        { id: 'fn-drawingfinished', rel: '직전 최적화' },
+        { id: 'fn-kbcheck', rel: 'RT 기준시각' },
+        { id: 'fn-openwindow', rel: '대상 창' }
+      ],
+      trap: '`dontclear` 기본값은 `0`(Flip 후 백버퍼를 배경색으로 지움)입니다. 이전 프레임 도형이 그대로 남아 있을 거라 착각하거나, `when`을 프레임 경계 정각으로 넘겨 1프레임씩 밀리는 실수가 흔합니다.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-Flip',
+      docTitle: "Screen('Flip') 공식 문서"
+    },
+    {
+      id: 'fn-getflipinterval', tier: 3, domain: 'timing', parent: 'c-vbl', wing: 'right',
+      label: "Screen('GetFlipInterval')",
+      role: '모니터의 실제 1프레임 주사 간격(IFI, 초 단위) 조회',
+      summary: '온스크린 창의 실제 모니터 `Flip` 간격 추정치를 초 단위로 돌려줍니다(예: 60Hz ≈ 0.01667s, 120Hz ≈ 0.00833s). `OpenWindow` 시 PTB가 최소 50개 유효 표본으로 자동 측정한 값을 반환합니다.',
+      why: '자극 제시 시간을 "0.5초" 대신 `round(0.5 / ifi)` 프레임으로 환산해야 60Hz·120Hz·144Hz 어떤 모니터에서도 1프레임 오차 없이 제시됩니다.',
+      code: "ifi = Screen('GetFlipInterval', win);\nnFrames = round(0.500 / ifi);\nvbl = Screen('Flip', win, vbl + (nFrames - 0.5) * ifi);",
+      partners: [
+        { id: 'fn-flip', rel: 'when 예약 계산' },
+        { id: 'fn-openwindow', rel: '초기 자동 보정' },
+        { id: 'fn-preference', rel: '동기화 검사' }
+      ],
+      trap: '단위가 밀리초(ms)가 아니라 초(s)입니다! 60Hz에서 `ifi`는 `16.67`이 아니라 `0.01667`이므로 `when`에 더할 때 단위를 혼동하지 마세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-GetFlipInterval',
+      docTitle: "Screen('GetFlipInterval') 공식 문서"
+    },
+    {
+      id: 'fn-drawingfinished', tier: 3, domain: 'timing', parent: 'c-vbl', wing: 'right',
+      label: "Screen('DrawingFinished')",
+      role: '이번 프레임 그리기가 끝났음을 GPU에 미리 알리는 최적화 힌트',
+      summary: '다음 `Flip` 전까지 추가 그리기 명령이 없음을 PTB에 알려, `Flip`을 기다리는 동안 GPU가 미리 렌더링을 마치도록 돕습니다. 그 사이 CPU는 키보드 확인이나 다음 시행 계산을 수행할 수 있습니다.',
+      why: '복잡한 텍스처나 수백 개 점을 매 프레임 갱신하는 고주사율(120Hz+) 애니메이션에서 프레임 드롭(`Missed > 0`)을 줄이는 실전 기법입니다.',
+      code: "Screen('DrawTexture', win, tex);\nScreen('DrawingFinished', win);\n% 여기서 키보드 폴링 등 CPU 작업 수행 가능\nvbl = Screen('Flip', win, vbl + 0.5 * ifi);",
+      partners: [
+        { id: 'fn-flip', rel: '직후 호출' },
+        { id: 'fn-drawdots', rel: '고부하 자극' },
+        { id: 'fn-kbcheck', rel: '여유시간 폴링' }
+      ],
+      trap: '한 번의 `Flip` 사이에 `DrawingFinished`를 두 번 호출하거나, 호출한 뒤에 추가 그리기 명령을 넣으면 안 됩니다. 반드시 모든 그리기를 끝낸 뒤 딱 한 번만 호출하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-DrawingFinished',
+      docTitle: "Screen('DrawingFinished') 공식 문서"
+    },
+    {
+      id: 'fn-preference', tier: 3, domain: 'timing', parent: 'c-vbl', wing: 'right',
+      label: "Screen('Preference')",
+      role: '동기화 검사·디버그 로그·기본 폰트 등 PTB 전역 환경설정',
+      summary: 'PTB 전역 설정값을 조회하거나 변경합니다. 개발 중 동기화 검사 우회(`SkipSyncTests`), 로그 상세도(`Verbosity`), 기본 글꼴 크기(`DefaultFontSize`) 제어에 주로 쓰이며 변경 시 이후 모든 모듈 동작에 유지됩니다.',
+      why: '노트북 개발 환경에서 동기화 오류 원인을 진단하거나(`SyncTrouble`), 불필요한 콘솔 경고를 정리하고 기본 텍스트 속성을 통일할 때 사용합니다.',
+      code: "% 개발·디버깅 전용 (본 실험에서는 반드시 0으로 유지!)\nScreen('Preference', 'SkipSyncTests', 0);\nScreen('Preference', 'DefaultFontSize', 28);",
+      partners: [
+        { id: 'fn-openwindow', rel: '창 열기 전 적용' },
+        { id: 'fn-getflipinterval', rel: '동기화 검사 대상' },
+        { id: 'fn-textsize', rel: '기본 글꼴 크기' }
+      ],
+      trap: '개발할 때 넣어 둔 `Screen(\'Preference\', \'SkipSyncTests\', 1)`을 본 실험 코드에 그대로 두면 타이밍 검증이 꺼진 채 실험이 진행됩니다. 본 데이터 수집 전 반드시 `0`으로 되돌리세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-Preference',
+      docTitle: "Screen('Preference') 공식 문서"
+    },
+    {
+      id: 'fn-getsecs', tier: 3, domain: 'timing', parent: 'c-clock', wing: 'right',
+      label: 'GetSecs',
+      role: 'OS 최고 정밀도 실시간 시계에서 현재 시각(초) 반환',
+      summary: '운영체제가 제공하는 가장 정밀한 실시간 시계의 현재 시각을 초 단위로 반환합니다. 0 기준점은 OS마다 다르므로 절대 시각이 아니라 두 시점의 차이(`t2 - t1`) 계산에 사용합니다.',
+      why: '`Flip`, `KbCheck`, `KbQueueCheck`, `PsychPortAudio` 모두 `GetSecs` 시간축을 쓰므로 자극 제시→응답 간 반응시간(RT)을 일관되게 뺄셈 계산할 수 있습니다.',
+      code: "tStart = Screen('Flip', win);\nwhile GetSecs - tStart < 2.0\n  [down, secs, keyCode] = KbCheck;\n  if down, rt = secs - tStart; break; end\nend",
+      partners: [
+        { id: 'fn-flip', rel: '동일 시간축' },
+        { id: 'fn-kbcheck', rel: 'RT 계산' },
+        { id: 'fn-waitsecs', rel: '절대시각 대기' }
+      ],
+      trap: '`GetSecs` 첫 호출은 MEX 파일 로딩으로 수 ms 걸릴 수 있으므로, 본 실험 루프 시작 전에 `GetSecs;`를 한 번 미리 호출해 워밍업(pre-load)해 두는 것이 정석입니다.',
+      docUrl: 'https://psychtoolbox.org/docs/GetSecs',
+      docTitle: 'GetSecs 공식 문서'
+    },
+    {
+      id: 'fn-waitsecs', tier: 3, domain: 'timing', parent: 'c-clock', wing: 'right',
+      label: 'WaitSecs',
+      role: '지정 구간 또는 목표 절대 시각까지 고정밀 대기',
+      summary: '지정한 초(`WaitSecs(s)`) 동안 또는 특정 목표 시각(`WaitSecs(\'UntilTime\', when)`)까지 정밀 대기하고 실제 깨어난 시각을 반환합니다. MATLAB `pause()`보다 훨씬 정밀합니다.',
+      why: '시행 간 간격(ITI), 짧은 CPU 양보(`WaitSecs(0.001)`), 또는 드리프트 없는 일정 간격 트리거 대기에서 핵심 역할을 합니다.',
+      code: "% 오차 누적 없는 절대 시각 대기\nrealWake = WaitSecs('UntilTime', stimOnset + 1.000);",
+      partners: [
+        { id: 'fn-getsecs', rel: '시각 기준' },
+        { id: 'fn-kbcheck', rel: '폴링 루프 1ms 휴식' },
+        { id: 'fn-priority', rel: '대기 정밀도 보강' }
+      ],
+      trap: '`WaitSecs`가 실행되는 동안에는 키보드 입력을 검사할 수 없습니다! 자극 제시 중 응답을 받아야 한다면 `WaitSecs(2)` 대신 `while GetSecs < deadline` + `KbCheck` + `WaitSecs(0.001)` 패턴을 쓰세요.',
+      docUrl: 'https://psychtoolbox.org/docs/WaitSecs',
+      docTitle: 'WaitSecs 공식 문서'
+    },
+    {
+      id: 'fn-priority', tier: 3, domain: 'timing', parent: 'c-clock', wing: 'right',
+      label: 'Priority',
+      role: '스크립트 실행 우선순위를 실시간(realtime) 수준으로 격상',
+      summary: '현재 스크립트의 OS 스케줄링 우선순위를 조회하거나 변경합니다. `MaxPriority(win)` 등으로 `0`보다 크게 올리면 다른 백그라운드 앱이 실험 타이밍에 끼어들 가능성을 줄여 줍니다.',
+      why: '시행 도중 OS 업데이트·메신저·바이러스 백신 프로세스가 CPU를 빼앗아 프레임이 튀거나 RT에 지터(jitter)가 섞이는 현상을 완화합니다.',
+      code: "topPriority = MaxPriority(win);\nPriority(topPriority);\n% ... 실험 본문 ...\nPriority(0); % 종료 및 catch에서 반드시 0 복구",
+      partners: [
+        { id: 'fn-flip', rel: '프레임 안정화' },
+        { id: 'fn-closeall', rel: '종료 시 Priority(0)' },
+        { id: 'fn-waitsecs', rel: '타이밍 보호' }
+      ],
+      trap: '우선순위를 높인 채 무한 루프에 빠지면 OS가 마우스·키보드 인터럽트도 못 받아 컴퓨터가 완전히 멈출 수 있습니다. 개발 중에는 ESC/타임아웃 탈출을 먼저 검증하고, `catch`에 `Priority(0)`을 꼭 넣으세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Priority',
+      docTitle: 'Priority 공식 문서'
+    },
+
+    // --- Domain: response (8) ---
+    {
+      id: 'fn-kbname', tier: 3, domain: 'response', parent: 'c-kbd', wing: 'right',
+      label: 'KbName',
+      role: 'OS 독립 키 이름 ↔ 키코드 번호 상호 변환',
+      summary: '`KbCheck`·`KbWait`·`KbQueue`에서 쓰는 키코드와 사람이 읽는 키 이름(`\'LeftArrow\'`, `\'ESCAPE\'`, `\'space\'`)을 서로 바꿉니다. 시작 시 `KbName(\'UnifyKeyNames\')`로 OS 간 이름 차이를 통일합니다.',
+      why: '숫자 키코드(예: `41`, `37`)를 직접 외워 쓰면 macOS·Windows·Linux에서 전부 다른 키가 눌립니다. `KbName`은 이식성 있는 반응 수집의 출발점입니다.',
+      code: "KbName('UnifyKeyNames');\nescKey = KbName('ESCAPE');\nrespKeys = KbName({'f', 'j'});",
+      partners: [
+        { id: 'fn-kbcheck', rel: 'keyCode 판별' },
+        { id: 'fn-restrictkeys', rel: '허용 키 목록' },
+        { id: 'fn-kbqueuecheck', rel: 'firstPress 색인' }
+      ],
+      trap: 'OS와 키보드 배열에 따라 하나의 이름(예: `\'Return\'`이나 숫자 키)에 키코드가 2개 이상 벡터로 반환될 수 있습니다. `any(keyCode(targetKey))` 형태로 검사하면 안전합니다.',
+      docUrl: 'https://psychtoolbox.org/docs/KbName',
+      docTitle: 'KbName 공식 문서'
+    },
+    {
+      id: 'fn-kbcheck', tier: 3, domain: 'response', parent: 'c-kbd', wing: 'right',
+      label: 'KbCheck',
+      role: '현재 키보드 눌림 상태를 즉시(비차단) 폴링해 시각과 키코드 반환',
+      summary: '호출 순간 아무 키나 눌려 있는지(`keyIsDown`), 확인 시각(`secs`, GetSecs 기준), 256원소 논리 배열(`keyCode`)을 즉시 돌려줍니다. 화면 애니메이션이나 제한 시간 루프 안에서 실시간 반응 체크에 씁니다.',
+      why: '자극을 계속 움직이거나 일정 시간(예: 1.5초) 뒤 자동으로 다음 시행으로 넘어가야 하는 타임아웃 과제에서는 블로킹(`KbWait`) 대신 `KbCheck` 루프가 필수입니다.',
+      code: "[keyIsDown, secs, keyCode] = KbCheck;\nif keyIsDown && keyCode(KbName('ESCAPE'))\n  break;\nend",
+      partners: [
+        { id: 'fn-kbname', rel: '키 판별' },
+        { id: 'fn-restrictkeys', rel: '불필요 키 무시' },
+        { id: 'fn-kbreleasewait', rel: '키 뗌 대기' },
+        { id: 'fn-getsecs', rel: '타임아웃 계산' }
+      ],
+      trap: 'Shift·Caps Lock 같은 수정 키가 켜져 있으면 참가자가 아무것도 안 눌러도 `keyIsDown == 1`이 계속 나옵니다. `RestrictKeysForKbCheck`로 반응 키만 허용하거나 특정 `keyCode(myKey)`를 직접 확인하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/KbCheck',
+      docTitle: 'KbCheck 공식 문서'
+    },
+    {
+      id: 'fn-kbwait', tier: 3, domain: 'response', parent: 'c-kbd', wing: 'right',
+      label: 'KbWait',
+      role: '키 입력(또는 뗌·단일 타건)이 발생할 때까지 대기 후 시각 반환',
+      summary: '키보드 이벤트가 일어날 때까지 대기하고 `[secs, keyCode]`를 반환합니다. `forWhat`으로 눌림(0), 모든 키 뗌(1), 뗌→눌림(2), 뗌→눌림→뗌(3)을 선택하고 `untilTime`으로 최대 대기 마감 시각을 둘 수 있습니다.',
+      why: '실험 지시문 화면에서 "아무 키나 누르면 시작"을 구현하거나, 정적 자극에서 첫 반응이 나올 때까지 간결하게 기다릴 때 가장 직관적입니다.',
+      code: "% 직전 키가 모두 떼어진 뒤 새 키 눌림을 최대 2초 대기\n[secs, keyCode] = KbWait([], 2, stimOnset + 2.0);",
+      partners: [
+        { id: 'fn-kbreleasewait', rel: 'forWhat=1 래퍼' },
+        { id: 'fn-kbname', rel: '눌린 키 해석' },
+        { id: 'fn-drawformattedtext', rel: '지시문 넘김' }
+      ],
+      trap: '기본값 `forWhat=0`은 호출 시점에 이미 키가 눌려 있으면 즉시 반환해 지시문 여러 페이지가 순식간에 넘어갑니다. 안내 화면이나 연속 시행에는 `forWhat=2` 또는 `KbReleaseWait`를 쓰세요.',
+      docUrl: 'https://psychtoolbox.org/docs/KbWait',
+      docTitle: 'KbWait 공식 문서'
+    },
+    {
+      id: 'fn-kbreleasewait', tier: 3, domain: 'response', parent: 'c-kbd', wing: 'right',
+      label: 'KbReleaseWait',
+      role: '키보드의 모든 키가 완전히 떼어질 때까지 대기',
+      summary: '모든 키가 눌리지 않은 상태(idle)가 될 때까지 기다리며, `untilTime` 마감 시각을 지정할 수 있습니다. 내부적으로 `KbWait(deviceNumber, 1, ...)`를 호출하는 읽기 쉬운 편의 래퍼입니다.',
+      why: '직전 시행에서 반응 키를 꾹 누르고 있던 참가자 때문에 다음 시행이 0.001초 RT로 잘못 기록되는 "키 끌림" 오류를 한 줄로 차단합니다.',
+      code: "% 이전 시행 키가 완전히 떼어진 뒤 다음 시행 시작\nKbReleaseWait;",
+      partners: [
+        { id: 'fn-kbwait', rel: '내부 래퍼 원형' },
+        { id: 'fn-kbcheck', rel: '시행 간 정리' }
+      ],
+      trap: 'Caps Lock이나 노트북 특수 키가 눌린 상태로 고정되어 있으면 `KbReleaseWait`가 영원히 풀리지 않을 수 있습니다. `RestrictKeysForKbCheck`로 검사 대상 키를 좁혀 두면 안전합니다.',
+      docUrl: 'https://psychtoolbox.org/docs/KbReleaseWait',
+      docTitle: 'KbReleaseWait 공식 문서'
+    },
+    {
+      id: 'fn-restrictkeys', tier: 3, domain: 'response', parent: 'c-kbd', wing: 'right',
+      label: 'RestrictKeysForKbCheck',
+      role: 'KbCheck·KbWait가 감지할 키를 지정 키코드 목록으로 제한',
+      summary: '`KbCheck`, `KbWait` 계열이 반응할 키를 지정한 키코드 배열로 한정합니다. 검사 속도를 높이고 Caps Lock이나 fMRI 트리거 같은 의도치 않은 키 잡음을 완전히 무시할 수 있습니다.',
+      why: '참가자가 실수로 다른 키를 건드려 시행이 넘어가거나, 고장 난/고정된 보조 키 때문에 실험이 꼬이는 상황을 원천 봉쇄합니다.',
+      code: "allowed = KbName({'f', 'j', 'ESCAPE'});\nRestrictKeysForKbCheck(allowed);\n% 해제할 때: RestrictKeysForKbCheck([]);",
+      partners: [
+        { id: 'fn-kbname', rel: '키코드 생성' },
+        { id: 'fn-kbcheck', rel: '필터 적용 대상' },
+        { id: 'fn-kbwait', rel: '필터 적용 대상' }
+      ],
+      trap: '실험 종료 후 `RestrictKeysForKbCheck([])`로 해제하지 않으면 같은 MATLAB 세션에서 다음 스크립트를 돌릴 때 다른 키가 안 먹는 것처럼 보입니다(`clear all` 시 초기화됨).',
+      docUrl: 'https://psychtoolbox.org/docs/RestrictKeysForKbCheck',
+      docTitle: 'RestrictKeysForKbCheck 공식 문서'
+    },
+    {
+      id: 'fn-kbqueuecheck', tier: 3, domain: 'response', parent: 'c-kbd', wing: 'right',
+      label: 'KbQueueCheck',
+      role: '백그라운드 이벤트 큐에서 놓침 없는 키 누름·뗌 시각 일괄 조회',
+      summary: '`KbQueueCreate`·`KbQueueStart` 이후 발생한 모든 키 입력을 큐에서 꺼내 `[pressed, firstPress, firstRelease, lastPress, lastRelease]`를 반환합니다. 매우 짧은 키 누름도 놓치지 않고 누른 시각과 뗀 시각을 모두 정밀 기록합니다.',
+      why: '애니메이션을 돌리거나 복잡한 자극을 그리는 도중에 발생한 반응, 또는 키를 누르고 있는 지속시간(hold duration)이 필요한 실험에서 `KbCheck`보다 훨씬 정확합니다.',
+      code: "KbQueueCreate; KbQueueStart;\n% ... 자극 제시 ...\n[pressed, firstPress] = KbQueueCheck;\nif pressed && firstPress(fKey) > 0\n  rt = firstPress(fKey) - stimOnset;\nend",
+      partners: [
+        { id: 'fn-kbname', rel: '키 색인 지정' },
+        { id: 'fn-getsecs', rel: 'firstPress 시간축' },
+        { id: 'fn-listenchar', rel: 'ListenChar(-1) 병행' },
+        { id: 'fn-flip', rel: 'RT 기준시각' }
+      ],
+      trap: '`KbQueueCheck`를 호출하면 이미 채점된 이벤트는 즉시 큐에서 비워집니다! 반환값을 변수에 저장하지 않고 두 번 부르면 데이터가 사라지며, 실험 끝에는 반드시 `KbQueueStop`·`KbQueueRelease`를 호출하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/KbQueueCheck',
+      docTitle: 'KbQueueCheck 공식 문서'
+    },
+    {
+      id: 'fn-getmouse', tier: 3, domain: 'response', parent: 'c-mouse', wing: 'right',
+      label: 'GetMouse',
+      role: '현재 마우스 포인터 `(x, y)` 좌표와 버튼 클릭 상태 조회',
+      summary: '마우스 커서의 현재 `(x, y)` 위치와 각 버튼의 눌림 여부(`buttons`, 1=눌림/0=뗌)를 반환합니다. `windowPtr`을 전달하면 창 기준 좌표와 입력 포커스 상태(`focus`)도 함께 얻을 수 있습니다.',
+      why: '공간 기억 위치 클릭, 시각 탐색 항목 클릭, 슬라이더 평정(rating scale), 마우스 궤적(mouse-tracking) 과제에 필수입니다.',
+      code: "[mx, my, buttons] = GetMouse(win);\nif any(buttons) && IsInRect(mx, my, targetRect)\n  clicked = true;\nend",
+      partners: [
+        { id: 'fn-hidecursor', rel: '커서 표시 전환' },
+        { id: 'fn-rect', rel: 'IsInRect 판정' },
+        { id: 'fn-openwindow', rel: '창 기준 좌표' }
+      ],
+      trap: '다중 모니터 환경에서 `windowPtr`을 생략하고 `GetMouse()`만 호출하면 전체 데스크톱 좌표가 돌아와 창 좌표와 어긋납니다. 항상 `GetMouse(win)`으로 창 핸들을 넘기세요.',
+      docUrl: 'https://psychtoolbox.org/docs/GetMouse',
+      docTitle: 'GetMouse 공식 문서'
+    },
+    {
+      id: 'fn-hidecursor', tier: 3, domain: 'response', parent: 'c-mouse', wing: 'right',
+      label: 'HideCursor',
+      role: '실험 창 위 마우스 커서 숨김 (종료 시 ShowCursor 짝꿍)',
+      summary: '지정한 화면 또는 온스크린 창(`screenidOrWindow`)의 마우스 커서를 화면에서 숨깁니다. 반대로 다시 보이게 할 때는 `ShowCursor`를 호출합니다.',
+      why: '키보드 반응 실험 중 화면에 커서가 떠 있으면 시각적 방해 자극이 되므로 창을 연 직후 숨기고 종료 시 되돌리는 것이 표준 프로토콜입니다.',
+      code: "HideCursor(win);\n% ... 실험 종료 / catch 내부 ...\nShowCursor('Arrow', win);",
+      partners: [
+        { id: 'fn-getmouse', rel: '마우스 과제' },
+        { id: 'fn-closeall', rel: '종료 시 ShowCursor' },
+        { id: 'fn-openwindow', rel: '창 연 직후 호출' }
+      ],
+      trap: '예외가 발생했을 때 `ShowCursor`를 호출하지 않으면 MATLAB으로 돌아온 뒤에도 커서가 숨겨져 있을 수 있습니다. 항상 `try / catch` 정리 블록에 `ShowCursor`를 넣으세요.',
+      docUrl: 'https://psychtoolbox.org/docs/HideCursor',
+      docTitle: 'HideCursor 공식 문서'
+    },
+
+    // --- Domain: data (6) ---
+    {
+      id: 'fn-closeall', tier: 3, domain: 'data', parent: 'c-safe', wing: 'right',
+      label: "Screen('CloseAll')",
+      role: '열려 있는 모든 창·텍스처·동영상 리소스 일괄 닫기 (`sca` 동일)',
+      summary: '현재 열려 있는 모든 온스크린 창, 오프스크린 창, 텍스처, 동영상 및 비디오 소스를 한꺼번에 닫고 그래픽 메모리를 해제합니다. 단축 명령 `sca`와 동일한 역할을 합니다.',
+      why: '실험 정상 종료와 `catch` 예외 복구 블록 양쪽 끝에 반드시 들어가야 하는 1순위 안전장치입니다.',
+      code: "Screen('CloseAll'); % 또는 sca\nShowCursor;\nPriority(0);\nListenChar(0);",
+      partners: [
+        { id: 'fn-openwindow', rel: '시작-종료 짝꿍' },
+        { id: 'fn-psychrethrow', rel: 'catch 예외 복구' },
+        { id: 'fn-priority', rel: '우선순위 해제' },
+        { id: 'fn-listenchar', rel: '키 입력 복구' }
+      ],
+      trap: '`Screen(\'CloseAll\')`은 `Screen` 리소스만 닫습니다! `PsychPortAudio`, `KbQueue`, `HideCursor`, `Priority`, `ListenChar`는 자동으로 풀리지 않으므로 정리 블록에 함께 적어 두세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-CloseAll',
+      docTitle: "Screen('CloseAll') 공식 문서"
+    },
+    {
+      id: 'fn-close', tier: 3, domain: 'data', parent: 'c-safe', wing: 'right',
+      label: "Screen('Close')",
+      role: '특정 텍스처·오프스크린 창(또는 지정 온스크린 창) 선택 해제',
+      summary: '지정한 텍스처나 오프스크린 창 핸들을 닫아 GPU 메모리를 회수합니다. 인자 없이 `Screen(\'Close\')`를 호출하면 온스크린 창은 유지한 채 모든 텍스처와 오프스크린 창만 정리합니다.',
+      why: '수백 장의 사진 자극을 블록마다 새로 불러오는 장시간 실험에서 VRAM 부족 크래시를 막기 위해 시행/블록 단위로 텍스처를 정리할 때 필수입니다.',
+      code: "% 특정 텍스처만 해제 (온스크린 창 유지)\nScreen('Close', tex);\n% 모든 텍스처/오프스크린 일괄 해제 (온스크린 창 유지)\nScreen('Close');",
+      partners: [
+        { id: 'fn-maketexture', rel: '텍스처 정리' },
+        { id: 'fn-openoffscreen', rel: '오프스크린 정리' },
+        { id: 'fn-closeall', rel: '전체 종료' }
+      ],
+      trap: '인자 없이 `Screen(\'Close\')`를 호출해도 열린 온스크린 창은 닫히지 않습니다! 온스크린 창을 닫으려면 `Screen(\'Close\', win)` 또는 `Screen(\'CloseAll\')`을 사용하세요.',
+      docUrl: 'https://psychtoolbox.org/docs/Screen-Close',
+      docTitle: "Screen('Close') 공식 문서"
+    },
+    {
+      id: 'fn-psychrethrow', tier: 3, domain: 'data', parent: 'c-safe', wing: 'right',
+      label: 'psychrethrow',
+      role: 'try/catch 안전 종료 후 원본 오류 메시지와 스택 추적 재출력',
+      summary: '`catch` 블록에서 화면과 장치를 안전하게 닫은 뒤 `psychlasterror`로 잡은 원래 오류를 다시 던져 디버깅 정보를 보존합니다. MATLAB과 Octave 간 호환성을 위해 제공됩니다.',
+      why: '전체화면 창을 먼저 닫지 않고 에러가 나면 화면이 가려져 오류를 볼 수 없고, 닫기만 하고 다시 던지지 않으면 어디서 틀렸는지 알 수 없습니다. 두 문제를 동시에 해결합니다.',
+      code: "catch\n  sca; ShowCursor; Priority(0); ListenChar(0);\n  psychrethrow(psychlasterror);\nend",
+      partners: [
+        { id: 'fn-closeall', rel: '먼저 창 닫기' },
+        { id: 'fn-priority', rel: '우선순위 복구' },
+        { id: 'fn-listenchar', rel: '명령창 복구' }
+      ],
+      trap: '정리 코드(`sca`, `ListenChar(0)`)보다 먼저 `psychrethrow`를 호출하면 정리 코드가 실행되지 못한 채 중단됩니다. 반드시 모든 정리 줄 맨 마지막에 두세요.',
+      docUrl: 'https://psychtoolbox.org/docs/psychrethrow',
+      docTitle: 'psychrethrow 공식 문서'
+    },
+    {
+      id: 'fn-randperm', tier: 3, domain: 'data', parent: 'c-log', wing: 'right',
+      label: 'randperm',
+      role: '[MATLAB] 시행 조건 순서를 중복 없이 무작위 순열로 섞기',
+      summary: '1부터 N까지의 정수를 중복 없이 무작위로 배열해 반환합니다. 실험 조건 표(예: 일치 20시행 + 불일치 20시행)의 행 순서를 섞어 순서 효과(order effect)를 통제합니다.',
+      why: '단순 `randi`는 조건별 시행 수가 불균형해지지만, 미리 균형 잡힌 조건 목록을 만든 뒤 `randperm`으로 인덱스를 섞으면 모든 참가자가 정확히 같은 조건 비율을 경험합니다.',
+      code: "rng('shuffle'); % 매 실행마다 새로운 난수 시드\nconds = [ones(1, 20), 2*ones(1, 20)];\ntrialOrder = conds(randperm(numel(conds)));",
+      partners: [
+        { id: 'fn-writetable', rel: '시행 순서 기록' },
+        { id: 'fn-save', rel: '난수 시드 보존' }
+      ],
+      trap: 'MATLAB을 새로 켤 때마다 기본 난수 시드가 동일합니다! 실험 시작 시 `rng(\'shuffle\')`를 호출하지 않으면 모든 참가자에게 똑같은 시행 순서가 제시될 수 있습니다.',
+      docUrl: 'https://www.mathworks.com/help/matlab/ref/randperm.html',
+      docTitle: 'MATLAB randperm 공식 문서',
+      isMatlabHelper: true
+    },
+    {
+      id: 'fn-writetable', tier: 3, domain: 'data', parent: 'c-log', wing: 'right',
+      label: 'writetable',
+      role: '[MATLAB] 시행별 반응·RT 테이블을 분석 친화적 CSV 파일로 저장',
+      summary: '열 이름(변수명)이 붙은 MATLAB `table`을 `.csv` 파일로 내보냅니다. R, Python(pandas), JASP, Excel에서 별도 파싱 없이 즉시 통계 분석할 수 있는 표준 포맷을 만듭니다.',
+      why: '숫자 행렬만 저장하면 몇 달 뒤 4번째 열이 RT인지 정오답인지 잊어버립니다. `table` + `writetable`은 헤더가 포함된 자기설명적 데이터를 남깁니다.',
+      code: "T = table((1:nTrials)', cond', respKey', rt', acc', ...\n  'VariableNames', {'trial','cond','key','rt','acc'});\nwritetable(T, sprintf('data/sub-%02d_%s.csv', subId, datestr(now,'yyyymmdd_HHMM')));",
+      partners: [
+        { id: 'fn-save', rel: '원시 MAT 병행 백업' },
+        { id: 'fn-getsecs', rel: 'RT 계산 결과' },
+        { id: 'fn-randperm', rel: '조건 열 기록' }
+      ],
+      trap: '출력 폴더(`data/`)가 아직 존재하지 않으면 `writetable`이 실패합니다. 저장 전에 `if ~exist(\'data\',\'dir\'), mkdir(\'data\'); end`로 폴더를 보장하세요.',
+      docUrl: 'https://www.mathworks.com/help/matlab/ref/writetable.html',
+      docTitle: 'MATLAB writetable 공식 문서',
+      isMatlabHelper: true
+    },
+    {
+      id: 'fn-save', tier: 3, domain: 'data', parent: 'c-log', wing: 'right',
+      label: 'save',
+      role: '[MATLAB] 전체 변수·구조체·원시 타임스탬프를 `.mat` 파일로 백업',
+      summary: '작업공간의 결과 테이블, 실험 설정 구조체(`cfg`), 모니터 `ifi`, 난수 상태(`rng`), 원시 `VBLTimestamp`와 `Missed` 로그까지 MATLAB 바이너리 `.mat` 파일로 손실 없이 보존합니다.',
+      why: 'CSV로 요약하면서 빠뜨린 세부 타이밍 로그나 실험 설정값을 나중에 검증·재분석해야 할 때 생명줄이 되는 원시 백업입니다.',
+      code: "save(sprintf('data/sub-%02d_raw.mat', subId), 'T', 'cfg', 'ifi', 'rngState');",
+      partners: [
+        { id: 'fn-writetable', rel: '분석용 CSV 병행' },
+        { id: 'fn-getflipinterval', rel: '모니터 IFI 기록' },
+        { id: 'fn-flip', rel: 'Missed 로그 보존' }
+      ],
+      trap: '변수명을 지정하지 않고 `save(filename)`만 부르면 대용량 이미지 행렬이나 불필요한 임시 배열까지 저장되어 파일이 수백 MB로 커지고 저장 시간이 길어집니다. 필요한 변수만 명시하세요.',
+      docUrl: 'https://www.mathworks.com/help/matlab/ref/save.html',
+      docTitle: 'MATLAB save 공식 문서',
+      isMatlabHelper: true
+    }
+  ];
+
+  const NODE_MAP = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+  /* ── 3. Learning Roadmaps (Step-by-step guided paths) ── */
+  const ROADMAPS = [
+    {
+      id: 'day1',
+      label: '초보자 Day 1 경로',
+      desc: '창을 열고, 글자를 띄우고, 키를 기다린 뒤 안전하게 닫는 최소 7단계',
+      steps: [
+        { id: 'fn-assertopengl', why: '1단계: PTB-3 OpenGL 환경이 정상인지 첫 줄에서 확인합니다.' },
+        { id: 'fn-screens',      why: '2단계: 사용 가능한 모니터 번호를 가져와 자극 화면을 고릅니다.' },
+        { id: 'fn-openwindow',   why: '3단계: 온스크린 창을 열고 창 핸들(win)과 크기(rect)를 받습니다.' },
+        { id: 'fn-drawformattedtext', why: '4단계: 백버퍼 중앙에 첫 환영·지시문 텍스트를 그립니다.' },
+        { id: 'fn-flip',         why: '5단계: 백버퍼를 수직 귀선(VBL)에 맞춰 실제 화면에 띄웁니다.' },
+        { id: 'fn-kbwait',       why: '6단계: 참가자가 키를 누를 때까지 화면을 유지하며 기다립니다.' },
+        { id: 'fn-closeall',     why: '7단계: 모든 창과 리소스를 깔끔하게 닫고 MATLAB으로 복귀합니다.' }
+      ]
+    },
+    {
+      id: 'visual',
+      label: '시각자극 경로',
+      desc: '해상도 독립 좌표 → 알파 블렌딩 → 고정점·텍스처 자극을 매끄럽게 그리는 7단계',
+      steps: [
+        { id: 'fn-openwindow',    why: '1단계: 배경색(예: 중간 회색 128)으로 자극 창을 엽니다.' },
+        { id: 'fn-rect',          why: '2단계: 창 영역(rect)에서 화면 정중앙(xCenter, yCenter)을 계산합니다.' },
+        { id: 'fn-blendfunction', why: '3단계: 알파 블렌딩을 켜서 선 안티앨리어싱과 투명 마스크를 활성화합니다.' },
+        { id: 'fn-drawlines',     why: '4단계: 화면 중앙에 부드러운 십자 고정점(+)을 그립니다.' },
+        { id: 'fn-maketexture',   why: '5단계: 이미지/가보 행렬을 시행 전에 미리 GPU 텍스처로 변환합니다.' },
+        { id: 'fn-drawtexture',   why: '6단계: 텍스처를 원하는 위치·회전각·투명도로 백버퍼에 배치합니다.' },
+        { id: 'fn-flip',          why: '7단계: 완성된 시각 자극을 VBL 경계에 맞춰 찢어짐 없이 제시합니다.' }
+      ]
+    },
+    {
+      id: 'rt',
+      label: '반응시간 측정 경로',
+      desc: '프레임 간격·우선순위 확보부터 밀리초 RT 계산과 CSV 저장까지 8단계',
+      steps: [
+        { id: 'fn-getflipinterval', why: '1단계: 모니터 실제 1프레임 간격(IFI)을 확인해 제시 시간을 프레임 단위로 설계합니다.' },
+        { id: 'fn-priority',        why: '2단계: 실시간 우선순위로 백그라운드 OS 간섭을 줄입니다.' },
+        { id: 'fn-kbname',          why: '3단계: UnifyKeyNames로 OS 독립 반응 키코드를 미리 구해 둡니다.' },
+        { id: 'fn-restrictkeys',    why: '4단계: 허용할 반응 키와 ESC만 감지하도록 제한해 오입력을 막습니다.' },
+        { id: 'fn-flip',            why: '5단계: 자극을 띄우며 RT의 0초 기준점(VBLTimestamp)을 기록합니다.' },
+        { id: 'fn-kbcheck',         why: '6단계: 타임아웃 루프에서 키 눌림과 GetSecs 기준 시각(secs)을 수집합니다.' },
+        { id: 'fn-getsecs',         why: '7단계: secs - VBLTimestamp 뺄셈으로 밀리초 정밀 반응시간(RT)을 산출합니다.' },
+        { id: 'fn-writetable',      why: '8단계: 시행별 조건·응답·RT 테이블을 분석용 CSV 파일로 저장합니다.' }
+      ]
+    }
+  ];
+
+  const ROADMAP_MAP = Object.fromEntries(ROADMAPS.map(r => [r.id, r]));
+
+  /* ── 4. Build Structural & Partner Edge Lists ── */
+  const TREE_EDGES = [];
+  for (const n of NODES) {
+    if (n.parent) {
+      TREE_EDGES.push({ from: n.parent, to: n.id, domain: n.domain });
+    }
+  }
+
+  // Deduplicated undirected partner edges for visualization
+  const PARTNER_EDGES = [];
+  const seenPartnerPair = new Set();
+  for (const n of NODES) {
+    for (const p of (n.partners || [])) {
+      if (!NODE_MAP[p.id]) continue;
+      // Skip if already direct parent-child tree edge
+      if (n.parent === p.id || NODE_MAP[p.id].parent === n.id) continue;
+      const key = [n.id, p.id].sort().join('--');
+      if (!seenPartnerPair.has(key)) {
+        seenPartnerPair.add(key);
+        PARTNER_EDGES.push({ a: n.id, b: p.id, rel: p.rel });
+      }
+    }
+  }
+
+  /* ── 5. Layout Engines (Mathematically Guaranteed Zero Label Overlap) ── */
+  const DOMAIN_ORDER_LEFT = ['screen', 'visual', 'audio'];   // 6 + 9 + 6 = 21 functions
+  const DOMAIN_ORDER_RIGHT = ['timing', 'response', 'data']; // 7 + 8 + 6 = 21 functions
+
+  function computeLayeredPositions() {
+    const pos = {};
+    const FN_W = 204, FN_H = 23, FN_PITCH = 29, GROUP_GAP = 28;
+    const CON_W = 136, CON_H = 38;
+    const GOAL_W = 120, GOAL_H = 54;
+    const TOP_Y = 58;
+
+    function layoutWing(domainOrder, side) {
+      const fnX  = side === 'left' ? 12   : 1200 - 12 - FN_W;   // left: 12..216, right: 984..1188
+      const conX = side === 'left' ? 260  : 1200 - 260 - CON_W; // left: 260..396, right: 804..940
+      const gX   = side === 'left' ? 446  : 1200 - 446 - GOAL_W;// left: 446..566, right: 634..754
+
+      let curY = TOP_Y;
+      for (let dIdx = 0; dIdx < domainOrder.length; dIdx++) {
+        const dom = domainOrder[dIdx];
+        const goalNode = NODES.find(n => n.tier === 1 && n.domain === dom);
+        const concepts = NODES.filter(n => n.tier === 2 && n.parent === goalNode.id);
+
+        const conceptCenters = [];
+        for (const con of concepts) {
+          const fns = NODES.filter(n => n.tier === 3 && n.parent === con.id);
+          const fnYs = [];
+          for (const fn of fns) {
+            const cy = curY + FN_H / 2;
+            pos[fn.id] = { x: fnX, y: curY, w: FN_W, h: FN_H, cx: fnX + FN_W / 2, cy, side };
+            fnYs.push(cy);
+            curY += FN_PITCH;
+          }
+          const conCy = (fnYs[0] + fnYs[fnYs.length - 1]) / 2;
+          pos[con.id] = { x: conX, y: conCy - CON_H / 2, w: CON_W, h: CON_H, cx: conX + CON_W / 2, cy: conCy, side };
+          conceptCenters.push(conCy);
+          curY += 6; // slight concept sub-gap
+        }
+        // Prevent concept box collision if two concepts are close
+        if (conceptCenters.length === 2 && (conceptCenters[1] - conceptCenters[0]) < CON_H + 10) {
+          const mid = (conceptCenters[0] + conceptCenters[1]) / 2;
+          pos[concepts[0].id].cy = mid - (CON_H / 2 + 6);
+          pos[concepts[0].id].y  = pos[concepts[0].id].cy - CON_H / 2;
+          pos[concepts[1].id].cy = mid + (CON_H / 2 + 6);
+          pos[concepts[1].id].y  = pos[concepts[1].id].cy - CON_H / 2;
+        }
+
+        const goalCy = (conceptCenters[0] + conceptCenters[conceptCenters.length - 1]) / 2;
+        pos[goalNode.id] = { x: gX, y: goalCy - GOAL_H / 2, w: GOAL_W, h: GOAL_H, cx: gX + GOAL_W / 2, cy: goalCy, side };
+        curY += GROUP_GAP;
+      }
+    }
+
+    layoutWing(DOMAIN_ORDER_LEFT, 'left');
+    layoutWing(DOMAIN_ORDER_RIGHT, 'right');
+    return pos;
+  }
+
+  function computeRadialPositions() {
+    // 3 Concentric Rings (cx=600, cy=410) with uniform vertical distribution on left/right outer arcs
+    // guaranteeing mathematically zero overlapping labels across all 60 nodes!
+    const pos = {};
+    const CX = 600, CY = 410;
+    const FN_W = 200, FN_H = 22;
+    const CON_W = 130, CON_H = 30;
+    const GOAL_W = 108, GOAL_H = 44;
+
+    function layoutArcWing(domainOrder, side) {
+      const sign = side === 'left' ? -1 : 1;
+      const allFns = [];
+      for (const dom of domainOrder) {
+        const goal = NODES.find(n => n.tier === 1 && n.domain === dom);
+        const cons = NODES.filter(n => n.tier === 2 && n.parent === goal.id);
+        for (const c of cons) {
+          const fns = NODES.filter(n => n.tier === 3 && n.parent === c.id);
+          for (const f of fns) allFns.push(f);
+        }
+      }
+
+      // 21 outer functions distributed evenly in Y from 44 to 776 (pitch ~36.6px, H=22px -> 14.6px gap!)
+      const yMin = 44, yMax = 776;
+      const Rx = 384, Ry = 376;
+      allFns.forEach((fn, i) => {
+        const t = i / (allFns.length - 1);
+        const cy = yMin + t * (yMax - yMin);
+        const normY = Math.max(-0.975, Math.min(0.975, (cy - CY) / Ry));
+        const arcX = CX + sign * Rx * Math.sqrt(1 - normY * normY);
+        const x = side === 'left' ? (arcX - FN_W) : arcX;
+        pos[fn.id] = { x, y: cy - FN_H / 2, w: FN_W, h: FN_H, cx: x + FN_W / 2, cy, side, anchorX: arcX };
+      });
+
+      // 6 Concepts per wing on middle ring (evenly spaced angles in [-74deg, +74deg])
+      const allCons = [];
+      for (const dom of domainOrder) {
+        const goal = NODES.find(n => n.tier === 1 && n.domain === dom);
+        const cons = NODES.filter(n => n.tier === 2 && n.parent === goal.id);
+        allCons.push(...cons);
+      }
+      const conAngles = [-68, -41, -14, 14, 41, 68];
+      const RcX = 242, RcY = 256;
+      allCons.forEach((con, i) => {
+        const rad = (conAngles[i] * Math.PI) / 180;
+        const cx = CX + sign * RcX * Math.cos(rad);
+        const cy = CY + RcY * Math.sin(rad);
+        pos[con.id] = { x: cx - CON_W / 2, y: cy - CON_H / 2, w: CON_W, h: CON_H, cx, cy, side };
+      });
+
+      // 3 Goals per wing on inner ring (angles -54, 0, +54)
+      const goalAngles = [-54, 0, 54];
+      const RgX = 114, RgY = 128;
+      domainOrder.forEach((dom, i) => {
+        const goal = NODES.find(n => n.tier === 1 && n.domain === dom);
+        const rad = (goalAngles[i] * Math.PI) / 180;
+        const cx = CX + sign * RgX * Math.cos(rad);
+        const cy = CY + RgY * Math.sin(rad);
+        pos[goal.id] = { x: cx - GOAL_W / 2, y: cy - GOAL_H / 2, w: GOAL_W, h: GOAL_H, cx, cy, side };
+      });
+    }
+
+    layoutArcWing(DOMAIN_ORDER_LEFT, 'left');
+    layoutArcWing(DOMAIN_ORDER_RIGHT, 'right');
+    return pos;
+  }
+
+  const POS_LAYERED = computeLayeredPositions();
+  const POS_RADIAL  = computeRadialPositions();
+
+  /* ── 6. App State ── */
+  const state = {
+    layout: 'layered',       // 'layered' | 'radial'
+    domain: 'all',           // 'all' | domain id
+    search: '',
+    selectedId: 'fn-flip',   // rich default selection
+    hoveredId: null,
+    roadmapId: null,         // null | 'day1' | 'visual' | 'rt'
+    roadmapStep: 0,
+    scale: 1,
+    tx: 0,
+    ty: 0
+  };
+
+  /* ── 7. DOM Refs ── */
+  const rootEl        = document.getElementById('atlas-root');
+  const domainBarEl   = document.getElementById('domain-filters');
+  const roadmapBarEl  = document.getElementById('roadmap-toggles');
+  const searchInput   = document.getElementById('atlas-search');
+  const searchClear   = document.getElementById('atlas-search-clear');
+  const searchEmpty   = document.getElementById('search-empty');
+  const liveEl        = document.getElementById('atlas-live');
+  const statusCountEl = document.getElementById('status-count');
+  const viewportEl    = document.getElementById('atlas-viewport');
+  const svgEl         = document.getElementById('atlas-svg');
+  const panZoomEl     = document.getElementById('svg-pan-zoom');
+  const layerGuides   = document.getElementById('layer-guides');
+  const layerEdges    = document.getElementById('layer-edges');
+  const layerPartners = document.getElementById('layer-partners');
+  const layerRoadmap  = document.getElementById('layer-roadmap');
+  const layerNodes    = document.getElementById('layer-nodes');
+  const tooltipEl     = document.getElementById('atlas-tooltip');
+  const inspectorEl   = document.getElementById('atlas-inspector');
+  const zoomReadout   = document.getElementById('zoom-readout');
+  const roadmapStrip  = document.getElementById('roadmap-strip');
+  const roadmapTitle  = document.getElementById('roadmap-strip-title');
+  const roadmapDesc   = document.getElementById('roadmap-strip-desc');
+  const roadmapSteps  = document.getElementById('roadmap-steps');
+  const btnLayered    = document.getElementById('layout-layered');
+  const btnRadial     = document.getElementById('layout-radial');
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgCreate(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function resolveDomainColor(domainId) {
+    const d = DOMAIN_MAP[domainId] || DOMAIN_MAP.all;
+    const cs = getComputedStyle(rootEl);
+    const val = cs.getPropertyValue(d.colorVar).trim();
+    return val || d.fallback;
+  }
+
+  function getPositions() {
+    return state.layout === 'radial' ? POS_RADIAL : POS_LAYERED;
+  }
+
+  function announce(msg) {
+    liveEl.textContent = '';
+    requestAnimationFrame(() => { liveEl.textContent = msg; });
+  }
+
+  /* ── 8. Build Filter & Roadmap Controls ── */
+  function buildControls() {
+    const label1 = document.createElement('span');
+    label1.className = 'atlas-group-label';
+    label1.textContent = '목적별 출발점';
+    domainBarEl.appendChild(label1);
+
+    for (const d of DOMAINS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'atlas-chip';
+      btn.dataset.domain = d.id;
+      btn.setAttribute('aria-pressed', d.id === state.domain ? 'true' : 'false');
+      if (d.id !== 'all') {
+        const dot = document.createElement('span');
+        dot.className = 'chip-dot';
+        dot.style.background = `var(${d.colorVar}, ${d.fallback})`;
+        btn.appendChild(dot);
+      }
+      btn.appendChild(document.createTextNode(d.label));
+      btn.addEventListener('click', () => {
+        state.domain = d.id;
+        if (d.id !== 'all') {
+          const g = NODES.find(n => n.tier === 1 && n.domain === d.id);
+          if (g) state.selectedId = g.id;
+        }
+        updateControlsUI();
+        updateHighlightStates();
+        renderInspector();
+        announce(`필터 변경: ${d.label}`);
+      });
+      domainBarEl.appendChild(btn);
+    }
+
+    const label2 = document.createElement('span');
+    label2.className = 'atlas-group-label';
+    label2.textContent = '학습 로드맵';
+    roadmapBarEl.appendChild(label2);
+
+    for (const rm of ROADMAPS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'atlas-chip atlas-roadmap-chip';
+      btn.dataset.roadmap = rm.id;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = rm.label;
+      btn.addEventListener('click', () => {
+        if (state.roadmapId === rm.id) {
+          state.roadmapId = null;
+          state.roadmapStep = 0;
+        } else {
+          state.roadmapId = rm.id;
+          state.roadmapStep = 0;
+          state.domain = 'all';
+          state.search = '';
+          searchInput.value = '';
+          searchClear.classList.remove('visible');
+          state.selectedId = rm.steps[0].id;
+        }
+        updateControlsUI();
+        renderRoadmapOverlay();
+        updateHighlightStates();
+        renderInspector();
+        announce(state.roadmapId ? `${rm.label} 활성화` : '학습 로드맵 해제');
+      });
+      roadmapBarEl.appendChild(btn);
+    }
+  }
+
+  function updateControlsUI() {
+    domainBarEl.querySelectorAll('.atlas-chip').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.domain === state.domain ? 'true' : 'false');
+    });
+    roadmapBarEl.querySelectorAll('.atlas-roadmap-chip').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.roadmap === state.roadmapId ? 'true' : 'false');
+    });
+    btnLayered.setAttribute('aria-pressed', state.layout === 'layered' ? 'true' : 'false');
+    btnRadial.setAttribute('aria-pressed', state.layout === 'radial' ? 'true' : 'false');
+    renderRoadmapStrip();
+  }
+
+  function renderRoadmapStrip() {
+    if (!state.roadmapId) {
+      roadmapStrip.classList.remove('active');
+      return;
+    }
+    const rm = ROADMAP_MAP[state.roadmapId];
+    roadmapStrip.classList.add('active');
+    roadmapTitle.textContent = rm.label;
+    roadmapDesc.textContent = `— ${rm.desc}`;
+    roadmapSteps.innerHTML = '';
+
+    rm.steps.forEach((st, idx) => {
+      const node = NODE_MAP[st.id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'roadmap-step-btn' + (idx === state.roadmapStep ? ' current' : '');
+      const num = document.createElement('span');
+      num.className = 'roadmap-step-num';
+      num.textContent = String(idx + 1);
+      btn.appendChild(num);
+      btn.appendChild(document.createTextNode(node ? node.label : st.id));
+      btn.addEventListener('click', () => {
+        state.roadmapStep = idx;
+        state.selectedId = st.id;
+        renderRoadmapStrip();
+        renderRoadmapOverlay();
+        updateHighlightStates();
+        renderInspector();
+      });
+      roadmapSteps.appendChild(btn);
+
+      if (idx < rm.steps.length - 1) {
+        const arr = document.createElement('span');
+        arr.className = 'roadmap-arrow';
+        arr.setAttribute('aria-hidden', 'true');
+        arr.textContent = '→';
+        roadmapSteps.appendChild(arr);
+      }
+    });
+  }
+
+  /* ── 9. SVG Graph Rendering ── */
+  function curvePath(p1, p2, mode) {
+    if (mode === 'radial') {
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      // Gentle bend toward center for radial elegance
+      const cx = mx * 0.88 + 600 * 0.12;
+      const cy = my * 0.88 + 410 * 0.12;
+      return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    const dx = Math.abs(p2.x - p1.x) * 0.52;
+    const c1x = p1.x + (p2.x > p1.x ? dx : -dx);
+    const c2x = p2.x + (p2.x > p1.x ? -dx : dx);
+    return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${c1x.toFixed(1)} ${p1.y.toFixed(1)}, ${c2x.toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+
+  function edgeEndpoints(fromId, toId, pos) {
+    const a = pos[fromId], b = pos[toId];
+    if (state.layout === 'radial') {
+      const aPt = { x: a.cx, y: a.cy };
+      const bPt = NODE_MAP[toId].tier === 3
+        ? { x: b.anchorX, y: b.cy }
+        : { x: b.cx, y: b.cy };
+      return [aPt, bPt];
+    }
+    // Layered wing endpoints
+    if (a.side === 'left') {
+      return [{ x: a.x, y: a.cy }, { x: b.x + b.w, y: b.cy }];
+    }
+    return [{ x: a.x + a.w, y: a.cy }, { x: b.x, y: b.cy }];
+  }
+
+  function partnerCurve(aId, bId, pos) {
+    const a = pos[aId], b = pos[bId];
+    const x1 = a.cx, y1 = a.cy;
+    const x2 = b.cx, y2 = b.cy;
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    const dx = x2 - x1, dy = y2 - y1;
+    const dist = Math.hypot(dx, dy) || 1;
+    const lift = Math.min(80, Math.max(26, dist * 0.18));
+    const nx = -dy / dist, ny = dx / dist;
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${(mx + nx * lift).toFixed(1)} ${(my + ny * lift).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+
+  function renderGraph() {
+    const pos = getPositions();
+    const isRadial = state.layout === 'radial';
+    svgEl.setAttribute('viewBox', isRadial ? '0 0 1200 820' : '0 0 1200 770');
+    viewportEl.classList.toggle('radial-mode', isRadial);
+
+    layerGuides.innerHTML = '';
+    layerEdges.innerHTML = '';
+    layerPartners.innerHTML = '';
+    layerNodes.innerHTML = '';
+
+    // 1) Tier Background Guides
+    if (isRadial) {
+      const rings = [
+        { rx: 114, ry: 128, label: 'Tier 1 · 실험 목적' },
+        { rx: 242, ry: 256, label: 'Tier 2 · 핵심 개념' },
+        { rx: 384, ry: 376, label: 'Tier 3 · PTB-3 함수' }
+      ];
+      rings.forEach(r => {
+        layerGuides.appendChild(svgCreate('ellipse', {
+          cx: 600, cy: 410, rx: r.rx, ry: r.ry,
+          fill: 'none',
+          stroke: 'var(--border, #e2e8f0)',
+          'stroke-width': 1,
+          'stroke-dasharray': '4 5',
+          opacity: 0.75
+        }));
+      });
+      const centerCircle = svgCreate('circle', {
+        cx: 600, cy: 410, r: 42,
+        fill: 'var(--card, #f8fafc)',
+        stroke: 'var(--border, #cbd5e1)',
+        'stroke-width': 1.2
+      });
+      layerGuides.appendChild(centerCircle);
+      const t1 = svgCreate('text', {
+        x: 600, y: 405, 'text-anchor': 'middle',
+        class: 'tier-band-label', style: 'font-size:11px;fill:var(--foreground,#171717);'
+      });
+      t1.textContent = 'PTB-3';
+      const t2 = svgCreate('text', {
+        x: 600, y: 420, 'text-anchor': 'middle',
+        class: 'tier-band-label', style: 'font-size:9.5px;'
+      });
+      t2.textContent = '인지실험';
+      layerGuides.appendChild(t1);
+      layerGuides.appendChild(t2);
+    } else {
+      const headers = [
+        { x: 110, text: 'TIER 3 · PTB-3 함수' },
+        { x: 324, text: 'TIER 2 · 핵심 개념' },
+        { x: 507, text: 'TIER 1 · 실험 목적' },
+        { x: 693, text: 'TIER 1 · 실험 목적' },
+        { x: 876, text: 'TIER 2 · 핵심 개념' },
+        { x: 1090, text: 'TIER 3 · PTB-3 함수' }
+      ];
+      headers.forEach(h => {
+        const txt = svgCreate('text', { x: h.x, y: 26, 'text-anchor': 'middle', class: 'tier-band-label' });
+        txt.textContent = h.text;
+        layerGuides.appendChild(txt);
+      });
+      // Center vertical spine separating Preparation/Stimulus wing vs Timing/Response/Data wing
+      layerGuides.appendChild(svgCreate('line', {
+        x1: 600, y1: 42, x2: 600, y2: 742,
+        stroke: 'var(--border, #e2e8f0)',
+        'stroke-width': 1,
+        'stroke-dasharray': '4 5'
+      }));
+      // Subtle center core pill
+      layerGuides.appendChild(svgCreate('rect', {
+        x: 576, y: 344, width: 48, height: 86, rx: 12,
+        fill: 'var(--card, #f8fafc)',
+        stroke: 'var(--border, #cbd5e1)',
+        'stroke-width': 1.2
+      }));
+      const coreLabel = svgCreate('text', {
+        x: 600, y: 387, 'text-anchor': 'middle',
+        class: 'tier-band-label',
+        transform: 'rotate(-90 600 387)',
+        style: 'font-size:10px;letter-spacing:0.08em;fill:var(--muted-foreground,#64748b);'
+      });
+      coreLabel.textContent = 'PTB-3 ATLAS';
+      layerGuides.appendChild(coreLabel);
+    }
+
+    // 2) Structural Tree Edges (Goal -> Concept -> Function)
+    for (const e of TREE_EDGES) {
+      const [p1, p2] = edgeEndpoints(e.from, e.to, pos);
+      const path = svgCreate('path', {
+        d: curvePath(p1, p2, state.layout),
+        class: 'edge-tree',
+        'data-from': e.from,
+        'data-to': e.to,
+        'data-domain': e.domain
+      });
+      layerEdges.appendChild(path);
+    }
+
+    // 3) Partner Cross-Edges (shown dynamically when either endpoint is selected/hovered)
+    for (const pe of PARTNER_EDGES) {
+      const path = svgCreate('path', {
+        d: partnerCurve(pe.a, pe.b, pos),
+        class: 'edge-partner',
+        'data-a': pe.a,
+        'data-b': pe.b
+      });
+      layerPartners.appendChild(path);
+    }
+
+    // 4) Nodes
+    for (const n of NODES) {
+      const p = pos[n.id];
+      const domColor = resolveDomainColor(n.domain);
+      const g = svgCreate('g', {
+        class: `graph-node tier-${n.tier}`,
+        'data-id': n.id,
+        'data-domain': n.domain,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `${n.label} (${n.tier === 1 ? '실험 목적' : n.tier === 2 ? '핵심 개념' : '함수'}) — ${n.role}`
+      });
+
+      if (n.tier === 1) {
+        g.appendChild(svgCreate('rect', {
+          x: p.x, y: p.y, width: p.w, height: p.h, rx: 11,
+          class: 'node-shape',
+          fill: domColor,
+          stroke: domColor,
+          'stroke-width': 1.5
+        }));
+        const lbl = svgCreate('text', {
+          x: p.cx, y: p.cy - (isRadial ? 2 : 5),
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          class: 'node-label node-label-goal node-label-on-solid'
+        });
+        lbl.textContent = n.label;
+        g.appendChild(lbl);
+
+        if (!isRadial && n.shortSub) {
+          const sub = svgCreate('text', {
+            x: p.cx, y: p.cy + 12,
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            class: 'node-label-sub',
+            style: 'fill:rgba(255,255,255,0.85);'
+          });
+          sub.textContent = n.shortSub;
+          g.appendChild(sub);
+        }
+      } else if (n.tier === 2) {
+        g.appendChild(svgCreate('rect', {
+          x: p.x, y: p.y, width: p.w, height: p.h, rx: p.h / 2,
+          class: 'node-shape',
+          fill: 'var(--card, #f8fafc)',
+          stroke: domColor,
+          'stroke-width': 1.8
+        }));
+        const lbl = svgCreate('text', {
+          x: p.cx, y: p.cy,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          class: 'node-label node-label-concept'
+        });
+        lbl.textContent = n.label;
+        g.appendChild(lbl);
+      } else {
+        // Tier 3 Function Pill
+        g.appendChild(svgCreate('rect', {
+          x: p.x, y: p.y, width: p.w, height: p.h, rx: 6,
+          class: 'node-shape',
+          fill: 'var(--background, #ffffff)',
+          stroke: 'var(--border, #cbd5e1)',
+          'stroke-width': 1.25
+        }));
+        // Color accent indicator bar inside pill
+        const barX = p.side === 'left' ? (p.x + p.w - 4.5) : (p.x + 1.5);
+        g.appendChild(svgCreate('rect', {
+          x: barX, y: p.y + 3, width: 3, height: p.h - 6, rx: 1.5,
+          fill: domColor,
+          'pointer-events': 'none'
+        }));
+        const textX = p.side === 'left' ? (p.x + p.w - 10) : (p.x + 10);
+        const anchor = p.side === 'left' ? 'end' : 'start';
+        const lbl = svgCreate('text', {
+          x: textX, y: p.cy,
+          'text-anchor': anchor,
+          'dominant-baseline': 'central',
+          class: 'node-label node-label-fn'
+        });
+        lbl.textContent = n.label;
+        g.appendChild(lbl);
+      }
+
+      // Pointer & keyboard listeners
+      g.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectNode(n.id);
+      });
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          selectNode(n.id);
+        } else if (ev.key === ' ') {
+          ev.preventDefault();
+        }
+      });
+      g.addEventListener('keyup', (ev) => {
+        if (ev.key === ' ') {
+          selectNode(n.id);
+        }
+      });
+      g.addEventListener('pointerenter', (ev) => {
+        state.hoveredId = n.id;
+        showTooltip(n, ev);
+        updateHighlightStates();
+      });
+      g.addEventListener('pointermove', (ev) => {
+        positionTooltip(ev);
+      });
+      g.addEventListener('pointerleave', () => {
+        state.hoveredId = null;
+        hideTooltip();
+        updateHighlightStates();
+      });
+
+      layerNodes.appendChild(g);
+    }
+
+    renderRoadmapOverlay();
+    updateHighlightStates();
+  }
+
+  function renderRoadmapOverlay() {
+    layerRoadmap.innerHTML = '';
+    if (!state.roadmapId) return;
+    const rm = ROADMAP_MAP[state.roadmapId];
+    const pos = getPositions();
+
+    // Draw step-to-step connecting curves
+    for (let i = 0; i < rm.steps.length - 1; i++) {
+      const a = pos[rm.steps[i].id];
+      const b = pos[rm.steps[i + 1].id];
+      if (!a || !b) continue;
+      layerRoadmap.appendChild(svgCreate('path', {
+        d: partnerCurve(rm.steps[i].id, rm.steps[i + 1].id, pos),
+        class: 'edge-roadmap'
+      }));
+    }
+
+    // Draw numbered step badges on each step node
+    rm.steps.forEach((st, idx) => {
+      const p = pos[st.id];
+      if (!p) return;
+      const bx = p.side === 'left' ? p.x + 10 : p.x + p.w - 10;
+      const by = p.y - 1;
+      const isCur = idx === state.roadmapStep;
+      const badgeG = svgCreate('g', { 'pointer-events': 'none' });
+      badgeG.appendChild(svgCreate('circle', {
+        cx: bx, cy: by, r: isCur ? 10 : 8.5,
+        class: 'step-badge-bg',
+        style: isCur ? 'fill:var(--destructive,#dc2626);' : ''
+      }));
+      const txt = svgCreate('text', { x: bx, y: by, class: 'step-badge-text' });
+      txt.textContent = String(idx + 1);
+      badgeG.appendChild(txt);
+      layerRoadmap.appendChild(badgeG);
+    });
+  }
+
+  /* ── 10. Highlight, Filter, Search & Dimming Logic ── */
+  function getConnectedSet(focusId) {
+    const set = new Set([focusId]);
+    const node = NODE_MAP[focusId];
+    if (!node) return set;
+
+    // Ancestors up to Tier 1
+    let cur = node;
+    while (cur && cur.parent) {
+      set.add(cur.parent);
+      cur = NODE_MAP[cur.parent];
+    }
+    // Descendants down to Tier 3
+    if (node.tier === 1) {
+      const cons = NODES.filter(n => n.parent === node.id);
+      cons.forEach(c => {
+        set.add(c.id);
+        NODES.filter(f => f.parent === c.id).forEach(f => set.add(f.id));
+      });
+    } else if (node.tier === 2) {
+      NODES.filter(f => f.parent === node.id).forEach(f => set.add(f.id));
+    }
+    // Explicit partners (bidirectional)
+    for (const p of (node.partners || [])) {
+      if (NODE_MAP[p.id]) set.add(p.id);
+    }
+    for (const other of NODES) {
+      if ((other.partners || []).some(p => p.id === focusId)) {
+        set.add(other.id);
+      }
+    }
+    return set;
+  }
+
+  function matchesSearch(n, q) {
+    if (!q) return true;
+    const hay = [
+      n.label, n.role, n.summary, n.why, n.trap, n.code,
+      DOMAIN_MAP[n.domain]?.label || ''
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  function updateHighlightStates() {
+    const q = state.search.trim().toLowerCase();
+    const activeRoadmapSet = state.roadmapId
+      ? new Set(ROADMAP_MAP[state.roadmapId].steps.map(s => s.id))
+      : null;
+
+    // Determine visible/matched nodes from domain + search
+    const filterMatches = new Set();
+    for (const n of NODES) {
+      const domOk = state.domain === 'all' || n.domain === state.domain;
+      const qOk = matchesSearch(n, q);
+      if (domOk && qOk) {
+        filterMatches.add(n.id);
+        // Include parent chain when searching so hierarchy makes sense
+        if (q) {
+          let cur = n;
+          while (cur && cur.parent) {
+            filterMatches.add(cur.parent);
+            cur = NODE_MAP[cur.parent];
+          }
+        }
+      }
+    }
+
+    const rawSearchHits = q ? NODES.filter(n => (state.domain === 'all' || n.domain === state.domain) && matchesSearch(n, q)).length : filterMatches.size;
+    searchEmpty.classList.toggle('show', Boolean(q) && rawSearchHits === 0);
+
+    const focusId = state.hoveredId || state.selectedId;
+    const focusSet = focusId ? getConnectedSet(focusId) : null;
+
+    // Update node visuals
+    layerNodes.querySelectorAll('.graph-node').forEach(g => {
+      const id = g.dataset.id;
+      const n = NODE_MAP[id];
+      const isSelected = id === state.selectedId;
+      let active = true;
+
+      if (q || state.domain !== 'all') {
+        active = filterMatches.has(id);
+      }
+      if (activeRoadmapSet) {
+        active = activeRoadmapSet.has(id) || Boolean(state.hoveredId && focusSet && focusSet.has(id));
+      } else if (focusSet && !q) {
+        active = active && focusSet.has(id);
+      }
+
+      g.classList.toggle('dimmed', !active);
+      g.classList.toggle('selected', isSelected);
+
+      const shape = g.querySelector('.node-shape');
+      if (shape && n.tier === 3) {
+        const domColor = resolveDomainColor(n.domain);
+        if (isSelected) {
+          shape.setAttribute('stroke', domColor);
+          shape.setAttribute('fill', `color-mix(in srgb, ${domColor} 14%, var(--background, #ffffff))`);
+        } else if (activeRoadmapSet && activeRoadmapSet.has(id)) {
+          shape.setAttribute('stroke', 'var(--primary, #2563eb)');
+          shape.setAttribute('fill', 'color-mix(in srgb, var(--primary, #2563eb) 9%, var(--background, #ffffff))');
+        } else if (focusSet && focusSet.has(id) && !q) {
+          shape.setAttribute('stroke', domColor);
+          shape.setAttribute('fill', 'var(--background, #ffffff)');
+        } else {
+          shape.setAttribute('stroke', 'var(--border, #cbd5e1)');
+          shape.setAttribute('fill', 'var(--background, #ffffff)');
+        }
+      }
+    });
+
+    // Update tree edges
+    layerEdges.querySelectorAll('.edge-tree').forEach(eEl => {
+      const from = eEl.dataset.from;
+      const to = eEl.dataset.to;
+      const domColor = resolveDomainColor(eEl.dataset.domain);
+      const inFocus = focusSet && focusSet.has(from) && focusSet.has(to);
+      const inFilter = filterMatches.has(from) && filterMatches.has(to);
+
+      let hi = false;
+      let dim = false;
+      if (activeRoadmapSet) {
+        dim = true;
+      } else if (q) {
+        hi = inFilter;
+        dim = !inFilter;
+      } else if (focusSet) {
+        hi = inFocus && inFilter;
+        dim = !hi;
+      } else if (state.domain !== 'all') {
+        hi = inFilter;
+        dim = !inFilter;
+      }
+
+      eEl.classList.toggle('highlighted', hi);
+      eEl.classList.toggle('dimmed', dim);
+      eEl.style.stroke = hi ? domColor : '';
+    });
+
+    // Update partner dashed edges (show only edges connected to hovered/selected node!)
+    layerPartners.querySelectorAll('.edge-partner').forEach(pEl => {
+      const a = pEl.dataset.a;
+      const b = pEl.dataset.b;
+      const show = !activeRoadmapSet && Boolean(focusId) && (a === focusId || b === focusId);
+      pEl.classList.toggle('visible', show);
+      if (show) {
+        pEl.style.stroke = resolveDomainColor(NODE_MAP[focusId].domain);
+      }
+    });
+
+    // Status bar count
+    if (q) {
+      statusCountEl.textContent = `검색 결과 ${rawSearchHits}개 노드 일치 ("${state.search.trim()}")`;
+    } else if (state.roadmapId) {
+      const rm = ROADMAP_MAP[state.roadmapId];
+      statusCountEl.textContent = `${rm.label}: ${state.roadmapStep + 1} / ${rm.steps.length}단계 탐색 중`;
+    } else if (state.domain !== 'all') {
+      const d = DOMAIN_MAP[state.domain];
+      const fnCnt = NODES.filter(n => n.tier === 3 && n.domain === state.domain).length;
+      statusCountEl.textContent = `[${d.label}] 핵심 개념 2개 · 함수 ${fnCnt}개 집중 보기`;
+    } else {
+      statusCountEl.textContent = '총 60개 노드 (목적 6 · 개념 12 · 함수 42) — 노드를 클릭하면 연결 계층과 짝꿍 함수가 강조됩니다.';
+    }
+  }
+
+  /* ── 11. Tooltip Helpers ── */
+  function showTooltip(node, ev) {
+    const tierName = node.tier === 1 ? '실험 목적' : node.tier === 2 ? '핵심 개념' : (node.isMatlabHelper ? 'MATLAB 헬퍼' : 'PTB-3 함수');
+    tooltipEl.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'tt-head';
+    const badge = document.createElement('span');
+    badge.className = 'tt-tier';
+    badge.textContent = tierName;
+    const title = document.createElement('span');
+    title.textContent = node.label;
+    head.appendChild(badge);
+    head.appendChild(title);
+
+    const body = document.createElement('div');
+    body.className = 'tt-body';
+    body.textContent = node.role;
+
+    tooltipEl.appendChild(head);
+    tooltipEl.appendChild(body);
+    positionTooltip(ev);
+    tooltipEl.classList.add('show');
+  }
+
+  function positionTooltip(ev) {
+    const rect = viewportEl.getBoundingClientRect();
+    let x = ev.clientX - rect.left + 14;
+    let y = ev.clientY - rect.top + 14;
+    const ttW = tooltipEl.offsetWidth || 220;
+    const ttH = tooltipEl.offsetHeight || 68;
+    if (x + ttW > rect.width - 10) x = Math.max(8, ev.clientX - rect.left - ttW - 12);
+    if (y + ttH > rect.height - 10) y = Math.max(8, ev.clientY - rect.top - ttH - 12);
+    tooltipEl.style.left = `${x}px`;
+    tooltipEl.style.top = `${y}px`;
+  }
+
+  function hideTooltip() {
+    tooltipEl.classList.remove('show');
+  }
+
+  /* ── 12. Node Selection & Rich Inspector ── */
+  function selectNode(id) {
+    if (!NODE_MAP[id]) return;
+    state.selectedId = id;
+    if (state.domain !== 'all' && NODE_MAP[id].domain !== state.domain) {
+      state.domain = 'all';
+      updateControlsUI();
+    }
+    if (state.roadmapId) {
+      const idx = ROADMAP_MAP[state.roadmapId].steps.findIndex(s => s.id === id);
+      if (idx >= 0) {
+        state.roadmapStep = idx;
+        renderRoadmapStrip();
+        renderRoadmapOverlay();
+      }
+    }
+    updateHighlightStates();
+    renderInspector();
+    announce(`선택됨: ${NODE_MAP[id].label}`);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderInspector() {
+    const n = NODE_MAP[state.selectedId] || NODE_MAP['fn-flip'];
+    const dom = DOMAIN_MAP[n.domain];
+    const domColor = resolveDomainColor(n.domain);
+    const tierText = n.tier === 1 ? 'Tier 1 · 실험 목적' : n.tier === 2 ? 'Tier 2 · 핵심 개념' : (n.isMatlabHelper ? 'Tier 3 · MATLAB 헬퍼' : 'Tier 3 · PTB-3 함수');
+
+    // Breadcrumb hierarchy
+    const crumbs = [];
+    let pCur = n;
+    while (pCur) {
+      crumbs.unshift(pCur);
+      pCur = pCur.parent ? NODE_MAP[pCur.parent] : null;
+    }
+
+    // Direct children (for Goals & Concepts)
+    const children = NODES.filter(c => c.parent === n.id);
+
+    // Roadmap context note if current node is in active roadmap
+    let pathNoteHtml = '';
+    if (state.roadmapId) {
+      const rm = ROADMAP_MAP[state.roadmapId];
+      const idx = rm.steps.findIndex(s => s.id === n.id);
+      if (idx >= 0) {
+        pathNoteHtml = `<div class="ins-path-note"><strong>${escapeHtml(rm.label)} (${idx + 1}/${rm.steps.length})</strong><br>${escapeHtml(rm.steps[idx].why)}</div>`;
+      }
+    }
+
+    inspectorEl.innerHTML = `
+      <div class="ins-head">
+        <div class="ins-badges">
+          <span class="ins-badge">${escapeHtml(tierText)}</span>
+          <span class="ins-badge" style="background:color-mix(in srgb, ${domColor} 15%, transparent);color:${domColor};">
+            <span class="chip-dot" style="background:${domColor};"></span>${escapeHtml(dom.label)}
+          </span>
+        </div>
+        <div class="ins-title-row">
+          <h2 class="ins-title ${n.tier === 3 ? 'mono' : ''}">${escapeHtml(n.label)}</h2>
+        </div>
+        <p class="ins-role">${escapeHtml(n.role)}</p>
+        ${crumbs.length > 1 ? `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px;color:var(--muted-foreground,#64748b);" id="ins-crumbs"></div>` : ''}
+      </div>
+
+      ${pathNoteHtml}
+
+      <div class="ins-section">
+        <h3>공식 문서 기반 핵심 요약</h3>
+        <p class="ins-text">${escapeHtml(n.summary)}</p>
+      </div>
+
+      <div class="ins-section">
+        <h3>초보자가 왜 알아야 하는가</h3>
+        <p class="ins-text">${escapeHtml(n.why)}</p>
+      </div>
+
+      <div class="ins-section">
+        <h3>최소 MATLAB / PTB-3 사용 패턴</h3>
+        <div class="ins-code-wrap">
+          <pre class="ins-code">${escapeHtml(n.code)}</pre>
+          <button type="button" class="atlas-btn ins-copy-btn" id="btn-copy-code">복사</button>
+        </div>
+      </div>
+
+      ${children.length ? `
+        <div class="ins-section">
+          <h3>하위 ${n.tier === 1 ? '핵심 개념' : '소속 함수'} (${children.length})</h3>
+          <div class="ins-partners" id="ins-children"></div>
+        </div>
+      ` : ''}
+
+      <div class="ins-section">
+        <h3>함께 쓰는 짝꿍 함수 · 연결 노드</h3>
+        <div class="ins-partners" id="ins-partners"></div>
+      </div>
+
+      <div class="ins-trap">
+        <h3>초보자 단골 함정 (Common Trap)</h3>
+        <p>${escapeHtml(n.trap)}</p>
+      </div>
+
+      <a class="ins-doc-link" href="${escapeHtml(n.docUrl)}" target="_blank" rel="noopener noreferrer">
+        <span style="min-inline-size:0;flex:1 1 auto;">
+          <span>${escapeHtml(n.docTitle)}</span>
+          <span class="ins-doc-url">${escapeHtml(n.docUrl)}</span>
+        </span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    `;
+
+    // Populate interactive breadcrumbs
+    const crumbsEl = inspectorEl.querySelector('#ins-crumbs');
+    if (crumbsEl) {
+      crumbs.forEach((c, idx) => {
+        if (idx > 0) crumbsEl.appendChild(document.createTextNode(' › '));
+        if (c.id === n.id) {
+          const sp = document.createElement('strong');
+          sp.textContent = c.label;
+          crumbsEl.appendChild(sp);
+        } else {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'atlas-btn';
+          b.style.minBlockSize = '22px';
+          b.style.padding = '1px 6px';
+          b.style.fontSize = '11px';
+          b.textContent = c.label;
+          b.addEventListener('click', () => selectNode(c.id));
+          crumbsEl.appendChild(b);
+        }
+      });
+    }
+
+    // Populate direct children chips
+    const childrenEl = inspectorEl.querySelector('#ins-children');
+    if (childrenEl) {
+      children.forEach(ch => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'partner-chip';
+        chip.textContent = ch.label;
+        chip.addEventListener('click', () => selectNode(ch.id));
+        childrenEl.appendChild(chip);
+      });
+    }
+
+    // Populate clickable partner chips
+    const partnersEl = inspectorEl.querySelector('#ins-partners');
+    if (partnersEl) {
+      (n.partners || []).forEach(p => {
+        const target = NODE_MAP[p.id];
+        if (!target) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'partner-chip';
+        chip.appendChild(document.createTextNode(target.label));
+        const rel = document.createElement('span');
+        rel.className = 'partner-rel';
+        rel.textContent = p.rel;
+        chip.appendChild(rel);
+        chip.addEventListener('click', () => selectNode(target.id));
+        partnersEl.appendChild(chip);
+      });
+    }
+
+    // Copy button
+    const copyBtn = inspectorEl.querySelector('#btn-copy-code');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(n.code).then(() => {
+            copyBtn.textContent = '복사됨';
+            setTimeout(() => { copyBtn.textContent = '복사'; }, 1400);
+          }).catch(() => {
+            copyBtn.textContent = '선택 복사';
+          });
+        } else {
+          copyBtn.textContent = '코드 선택';
+        }
+      });
+    }
+  }
+
+  /* ── 13. Pan & Zoom Interaction (Cross-browser Pointer + Wheel + Buttons) ── */
+  function applyTransform() {
+    panZoomEl.setAttribute('transform', `translate(${state.tx.toFixed(1)}, ${state.ty.toFixed(1)}) scale(${state.scale.toFixed(3)})`);
+    zoomReadout.textContent = `${Math.round(state.scale * 100)}%`;
+  }
+
+  function zoomBy(factor, centerX, centerY) {
+    const nextScale = Math.max(0.65, Math.min(2.4, state.scale * factor));
+    const ratio = nextScale / state.scale;
+    const cx = centerX !== undefined ? centerX : 600;
+    const cy = centerY !== undefined ? centerY : (state.layout === 'radial' ? 410 : 385);
+    state.tx = cx - (cx - state.tx) * ratio;
+    state.ty = cy - (cy - state.ty) * ratio;
+    state.scale = nextScale;
+    applyTransform();
+  }
+
+  function resetPanZoom() {
+    state.scale = 1;
+    state.tx = 0;
+    state.ty = 0;
+    applyTransform();
+  }
+
+  let isDragging = false;
+  let dragStartX = 0, dragStartY = 0, startTx = 0, startTy = 0;
+
+  viewportEl.addEventListener('pointerdown', (ev) => {
+    if (ev.target.closest('.graph-node')) return;
+    isDragging = true;
+    viewportEl.classList.add('dragging');
+    dragStartX = ev.clientX;
+    dragStartY = ev.clientY;
+    startTx = state.tx;
+    startTy = state.ty;
+    viewportEl.setPointerCapture(ev.pointerId);
+  });
+
+  viewportEl.addEventListener('pointermove', (ev) => {
+    if (!isDragging) return;
+    const vb = svgEl.viewBox.baseVal;
+    const rect = viewportEl.getBoundingClientRect();
+    const scaleX = vb.width / (rect.width || 1);
+    const scaleY = vb.height / (rect.height || 1);
+    state.tx = startTx + (ev.clientX - dragStartX) * scaleX;
+    state.ty = startTy + (ev.clientY - dragStartY) * scaleY;
+    applyTransform();
+  });
+
+  function stopDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    viewportEl.classList.remove('dragging');
+  }
+  viewportEl.addEventListener('pointerup', stopDrag);
+  viewportEl.addEventListener('pointercancel', stopDrag);
+
+  viewportEl.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey && !ev.metaKey) return;
+    ev.preventDefault();
+    const vb = svgEl.viewBox.baseVal;
+    const rect = viewportEl.getBoundingClientRect();
+    const ptX = ((ev.clientX - rect.left) / (rect.width || 1)) * vb.width;
+    const ptY = ((ev.clientY - rect.top) / (rect.height || 1)) * vb.height;
+    zoomBy(ev.deltaY < 0 ? 1.12 : 0.89, ptX, ptY);
+  }, { passive: false });
+
+  // Clicking empty background clears selection highlight (keeps inspector on last node or resets filter focus)
+  svgEl.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.graph-node')) {
+      state.selectedId = null;
+      updateHighlightStates();
+    }
+  });
+
+  /* ── 14. Global Control Event Bindings ── */
+  document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(1.2));
+  document.getElementById('btn-zoom-out').addEventListener('click', () => zoomBy(0.83));
+  document.getElementById('btn-zoom-reset').addEventListener('click', resetPanZoom);
+
+  btnLayered.addEventListener('click', () => {
+    if (state.layout === 'layered') return;
+    state.layout = 'layered';
+    resetPanZoom();
+    updateControlsUI();
+    renderGraph();
+    announce('계층형 온톨로지 맵으로 전환했습니다.');
+  });
+
+  btnRadial.addEventListener('click', () => {
+    if (state.layout === 'radial') return;
+    state.layout = 'radial';
+    resetPanZoom();
+    updateControlsUI();
+    renderGraph();
+    announce('동심원 온톨로지 맵으로 전환했습니다.');
+  });
+
+  document.getElementById('btn-step-prev').addEventListener('click', () => {
+    if (!state.roadmapId) return;
+    const rm = ROADMAP_MAP[state.roadmapId];
+    state.roadmapStep = (state.roadmapStep - 1 + rm.steps.length) % rm.steps.length;
+    state.selectedId = rm.steps[state.roadmapStep].id;
+    renderRoadmapStrip();
+    renderRoadmapOverlay();
+    updateHighlightStates();
+    renderInspector();
+  });
+
+  document.getElementById('btn-step-next').addEventListener('click', () => {
+    if (!state.roadmapId) return;
+    const rm = ROADMAP_MAP[state.roadmapId];
+    state.roadmapStep = (state.roadmapStep + 1) % rm.steps.length;
+    state.selectedId = rm.steps[state.roadmapStep].id;
+    renderRoadmapStrip();
+    renderRoadmapOverlay();
+    updateHighlightStates();
+    renderInspector();
+  });
+
+  document.getElementById('btn-roadmap-close').addEventListener('click', () => {
+    state.roadmapId = null;
+    state.roadmapStep = 0;
+    updateControlsUI();
+    renderRoadmapOverlay();
+    updateHighlightStates();
+    renderInspector();
+  });
+
+  searchInput.addEventListener('input', () => {
+    state.search = searchInput.value;
+    searchClear.classList.toggle('visible', state.search.length > 0);
+    if (state.search.trim()) {
+      const q = state.search.trim().toLowerCase();
+      const first = NODES.find(n => (state.domain === 'all' || n.domain === state.domain) && matchesSearch(n, q));
+      if (first) {
+        state.selectedId = first.id;
+        renderInspector();
+      }
+    }
+    updateHighlightStates();
+  });
+
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    state.search = '';
+    searchClear.classList.remove('visible');
+    updateHighlightStates();
+    searchInput.focus();
+  });
+
+  document.getElementById('btn-reset-all').addEventListener('click', () => {
+    state.domain = 'all';
+    state.search = '';
+    state.roadmapId = null;
+    state.roadmapStep = 0;
+    state.selectedId = 'fn-flip';
+    searchInput.value = '';
+    searchClear.classList.remove('visible');
+    resetPanZoom();
+    updateControlsUI();
+    renderRoadmapOverlay();
+    updateHighlightStates();
+    renderInspector();
+    announce('뷰와 필터를 초기화했습니다.');
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      if (state.search) {
+        searchInput.value = '';
+        state.search = '';
+        searchClear.classList.remove('visible');
+      } else {
+        state.selectedId = null;
+      }
+      updateHighlightStates();
+    }
+  });
+
+  /* ── 15. Initial Render ── */
+  buildControls();
+  updateControlsUI();
+  renderGraph();
+  renderInspector();
+  applyTransform();
+})();
+</script>
+</body>
+</html>
