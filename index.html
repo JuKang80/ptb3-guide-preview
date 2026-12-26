@@ -3,160 +3,980 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PTB-3 초보자용 인지실험 웹 가이드북 — 시안 5종 갤러리</title>
+<title>PTB-3 인지실험 입문 가이드북</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff;
-    --border: #e2e8f0; --primary: #2563eb; --primary-fg: #ffffff; --chip: #eff6ff;
+    --paper: #faf9f6;
+    --surface: #ffffff;
+    --subtle: #f2f0ea;
+    --ink: #18181b;
+    --ink-2: #52525b;
+    --ink-3: #71717a;
+    --line: #e4e2dc;
+    --accent: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --accent-ink: #ffffff;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --code-bg: #f4f3ef;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b1120; --fg: #f1f5f9; --muted: #94a3b8; --card: #111827;
-      --border: #1e293b; --primary: #3b82f6; --primary-fg: #ffffff; --chip: #1e293b;
+      --paper: #0f1115;
+      --surface: #161920;
+      --subtle: #1d212b;
+      --ink: #f4f4f5;
+      --ink-2: #a1a1aa;
+      --ink-3: #71717a;
+      --line: #272b36;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --accent-ink: #0b1120;
+      --danger: #f87171;
+      --danger-soft: #2a1416;
+      --ok: #4ade80;
+      --ok-soft: #0f2419;
+      --code-bg: #12151c;
     }
   }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    line-height: 1.55;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
-  header { margin-bottom: 28px; }
-  .eyebrow {
-    display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary);
-    background: var(--chip); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  ::selection { background: var(--accent-soft); color: var(--accent); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  button { font-family: inherit; }
+
+  /* Sticky minimal navigation */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
   }
-  h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
-  .lead { margin: 0; color: var(--muted); font-size: 15px; max-width: 720px; }
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px; margin-bottom: 30px;
+  .nav-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
   }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
-    transition: transform 0.15s, border-color 0.15s;
+  .brand {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.02em;
   }
-  .card:hover { transform: translateY(-2px); border-color: var(--primary); }
-  .tag { font-size: 11.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
-  .card h2 { margin: 0 0 8px; font-size: 18px; }
-  .card p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-  .chip {
-    font-size: 11.5px; padding: 3px 8px; border-radius: 6px;
-    background: var(--chip); color: var(--fg); font-weight: 600;
+  .nav-links {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
   }
-  .btn {
-    display: inline-block; text-align: center; text-decoration: none;
-    background: var(--primary); color: var(--primary-fg); font-weight: 700;
-    font-size: 13.5px; padding: 10px 14px; border-radius: 9px;
+  .nav-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-weight: 500;
   }
-  .btn:hover { opacity: 0.92; }
-  .table-wrap {
-    overflow-x: auto; border: 1px solid var(--border); border-radius: 12px;
-    background: var(--card);
+  .nav-links a:hover { color: var(--ink); }
+
+  /* Main editorial column */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-  th { background: var(--chip); font-weight: 700; white-space: nowrap; }
-  tr:last-child td { border-bottom: none; }
-  footer { margin-top: 24px; font-size: 12.5px; color: var(--muted); }
+  header.hero {
+    margin-bottom: 56px;
+  }
+  header.hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  header.hero p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+
+  section.chapter {
+    padding-top: 48px;
+    margin-top: 48px;
+    border-top: 1px solid var(--line);
+  }
+  section.chapter:first-of-type {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+  section.chapter h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .lead {
+    margin: 0 0 24px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+
+  /* Step track (Lego 5 steps) */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 640px) {
+    .steps { grid-template-columns: repeat(2, 1fr); }
+  }
+  .step-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius);
+    padding: 12px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .step-btn:hover { border-color: var(--ink-3); }
+  .step-btn[aria-selected="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .step-num {
+    display: block;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+  .step-btn[aria-selected="true"] .step-num { color: var(--accent); font-weight: 700; }
+  .step-name {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* Calm surface panel (flat, never nested) */
+  .stage-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .stage-top {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .stage-top { grid-template-columns: 1fr; }
+  }
+  .monitor {
+    height: 132px;
+    border-radius: 8px;
+    background: #7f7f7f;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .monitor-caption {
+    position: absolute;
+    bottom: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.85);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .code-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .copy-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+  pre.code {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--code-bg);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .explain-row {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    font-size: 13.5px;
+  }
+  @media (max-width: 640px) {
+    .explain-row { grid-template-columns: 1fr; }
+  }
+  .explain-row dt {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+  .explain-row dd {
+    margin: 0;
+    color: var(--ink);
+  }
+  .explain-row .warn-dt { color: var(--danger); }
+
+  /* Goal segmented control (Ontology) */
+  .goals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .pill:hover { color: var(--ink); border-color: var(--ink-3); }
+  .pill[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  /* Clean 2-tier ontology strip */
+  .onto-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .fn-node {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--subtle);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .fn-node:hover { border-color: var(--accent); }
+  .fn-node[aria-selected="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .onto-title {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .onto-desc {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+  .onto-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  .pair-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .pair-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Paradigm mini simulator */
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .sim-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-primary {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-ghost {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sim-screen {
+    height: 176px;
+    border-radius: 10px;
+    background: #808080;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .sim-phase-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .phase-item {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--subtle);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-align: center;
+    cursor: pointer;
+  }
+  .phase-item.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .slider-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+  }
+  .slider-line input { flex: 1; accent-color: var(--accent); }
+  .slider-val { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); min-width: 58px; text-align: right; }
+
+  /* Pitfalls accordion (progressive disclosure) */
+  .pitfalls {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+  }
+  details.pitfall {
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  details.pitfall summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  details.pitfall summary::-webkit-details-marker { display: none; }
+  details.pitfall summary::after {
+    content: "+";
+    font-size: 18px;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  details.pitfall[open] summary::after { content: "−"; }
+  .pitfall-body {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .pitfall-body { grid-template-columns: 1fr; }
+  }
+  .tag-bad { font-size: 12px; font-weight: 700; color: var(--danger); margin-bottom: 4px; }
+  .tag-good { font-size: 12px; font-weight: 700; color: var(--ok); margin-bottom: 4px; }
+  .pitfall-why {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  /* Quiet footer */
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .archive-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .archive-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .archive-links a:hover { color: var(--accent); border-color: var(--accent); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <span class="eyebrow">ptb3-demos-ko · 순수 PTB-3 초보자 웹 가이드북 프로토타입</span>
-    <h1>MATLAB / PTB-3 인지실험 학습 웹 시안 5종</h1>
-    <p class="lead">공식 알파벳 사전 대신, 인지심리학 실험 초보자가 실제로 부딪히는 순서대로 설계한 5가지 독립 인터랙티브 웹 앱입니다. 각 카드를 눌러 전체 화면으로 직접 조작해 보세요.</p>
+
+<nav class="nav" aria-label="섹션 이동">
+  <div class="nav-inner">
+    <a class="brand" href="#">PTB-3 인지실험 입문</a>
+    <div class="nav-links">
+      <a href="#lego">1시행 레고</a>
+      <a href="#ontology">온톨로지</a>
+      <a href="#sim">과제 체험</a>
+      <a href="#pitfalls">실수 5가지</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <h1>함수 외우기 전에,<br />실험 1시행의 흐름부터 잡습니다.</h1>
+    <p>Psychtoolbox-3(PTB-3)를 처음 여는 인지심리학 입문자를 위한 가이드입니다. 복잡한 옵션은 덜어내고, 실제로 실험 하나를 완성하는 데 꼭 필요한 흐름과 함수 관계만 순서대로 정리했습니다.</p>
   </header>
 
-  <section class="grid">
-    <article class="card">
-      <div>
-        <div class="tag">시안 A · 탑다운 파이프라인</div>
-        <h2>PTB Lab Builder (실험 레고 조립실)</h2>
-        <p>1시행(Trial)의 블록을 순서대로 조립하고 60/120/144Hz 프레임 예산과 실시간 PTB-3 코드를 생성합니다.</p>
-        <div class="chips">
-          <span class="chip">4개 프리셋</span><span class="chip">19개 레고 블록</span><span class="chip">실시간 코드 생성</span>
-        </div>
-      </div>
-      <a class="btn" href="./a-pipeline.html">시안 A 열어보기 →</a>
-    </article>
+  <!-- Chapter 1: 5-step Lego -->
+  <section class="chapter" id="lego">
+    <h2>1시행 레고 블록 5단계</h2>
+    <p class="lead">거의 모든 시각 인지실험은 아래 5개 블록을 순서대로 반복합니다. 단계를 하나씩 눌러 코드와 역할을 확인하세요.</p>
 
-    <article class="card">
-      <div>
-        <div class="tag">시안 B · 온톨로지 맵</div>
-        <h2>PTB Atlas (목적 → 개념 → 함수)</h2>
-        <p>실험 목적에서 출발해 60개 노드(6목적·12개념·42함수)의 관계와 3가지 학습 로드맵을 그래프로 탐색합니다.</p>
-        <div class="chips">
-          <span class="chip">60개 노드</span><span class="chip">레이어·동심원 전환</span><span class="chip">짝꿍 함수 점프</span>
-        </div>
-      </div>
-      <a class="btn" href="./b-ontology.html">시안 B 열어보기 →</a>
-    </article>
+    <div class="steps" role="tablist" aria-label="1시행 5단계">
+      <button class="step-btn" role="tab" aria-selected="true" data-step="0">
+        <span class="step-num">STEP 1</span><span class="step-name">창 열기</span>
+      </button>
+      <button class="step-btn" role="tab" aria-selected="false" data-step="1">
+        <span class="step-num">STEP 2</span><span class="step-name">고정점 (+)</span>
+      </button>
+      <button class="step-btn" role="tab" aria-selected="false" data-step="2">
+        <span class="step-num">STEP 3</span><span class="step-name">자극 그리기</span>
+      </button>
+      <button class="step-btn" role="tab" aria-selected="false" data-step="3">
+        <span class="step-num">STEP 4</span><span class="step-name">화면 송출</span>
+      </button>
+      <button class="step-btn" role="tab" aria-selected="false" data-step="4">
+        <span class="step-num">STEP 5</span><span class="step-name">응답 · 저장</span>
+      </button>
+    </div>
 
-    <article class="card">
-      <div>
-        <div class="tag">시안 C · 대표 과제 역설계</div>
-        <h2>CogExp Studio (인지과제 시뮬레이터)</h2>
-        <p>Stroop · Posner · Visual Search(L/T) · Stepping Feet 4개 과제를 라이브 재생하며 단계별 PTB-3 코드를 해부합니다.</p>
-        <div class="chips">
-          <span class="chip">4개 라이브 시뮬</span><span class="chip">16단계 타임라인</span><span class="chip">파라미터 슬라이더</span>
+    <div class="stage-box">
+      <div class="stage-top">
+        <div class="monitor" id="lego-monitor">
+          <span id="lego-visual"></span>
+          <span class="monitor-caption" id="lego-caption"></span>
+        </div>
+        <div>
+          <div class="code-head">
+            <span class="code-label" id="lego-title"></span>
+            <button class="copy-btn" id="lego-copy" type="button">코드 복사</button>
+          </div>
+          <pre class="code" id="lego-code"></pre>
         </div>
       </div>
-      <a class="btn" href="./c-paradigms.html">시안 C 열어보기 →</a>
-    </article>
-
-    <article class="card">
-      <div>
-        <div class="tag">시안 D · 핵심 실전 사전</div>
-        <h2>PTB-3 Docs Studio (핵심 48함수)</h2>
-        <p>1,420개 중 초보자 필수 48개 함수만 엄선해 한글/증상 검색, 인자 해부 칩, 실수 Before/After를 제공합니다.</p>
-        <div class="chips">
-          <span class="chip">핵심 48함수</span><span class="chip">인자 해부 칩</span><span class="chip">북마크 저장</span>
+      <dl class="explain-row">
+        <div>
+          <dt>왜 필요한가</dt>
+          <dd id="lego-why"></dd>
         </div>
-      </div>
-      <a class="btn" href="./d-reference.html">시안 D 열어보기 →</a>
-    </article>
-
-    <article class="card">
-      <div>
-        <div class="tag">시안 E · 트러블슈팅 클리닉</div>
-        <h2>PTB Debug Clinic (버그 시뮬레이터)</h2>
-        <p>Flip 누락, 전체화면 갇힘, WaitSecs 누적 오차 등 순수 PTB-3 대표 버그 10종을 라이브 Canvas 비교와 퀴즈로 학습합니다.</p>
-        <div class="chips">
-          <span class="chip">대표 버그 10종</span><span class="chip">Before/After Canvas</span><span class="chip">진단 퀴즈</span>
+        <div>
+          <dt class="warn-dt">초보자가 자주 틀리는 곳</dt>
+          <dd id="lego-trap"></dd>
         </div>
-      </div>
-      <a class="btn" href="./e-clinic.html">시안 E 열어보기 →</a>
-    </article>
+      </dl>
+    </div>
   </section>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>시안</th>
-          <th>학습 전략</th>
-          <th>초보자 적합도</th>
-          <th>PM 추천 포지션</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>A. Lab Builder</strong></td><td>1시행 파이프라인 탑다운 조립</td><td>★★★★★</td><td>메인 진입 화면</td></tr>
-        <tr><td><strong>B. PTB Atlas</strong></td><td>목적 → 개념 → 함수 온톨로지</td><td>★★★★☆</td><td>구조 이해·학회 핵심 차별점</td></tr>
-        <tr><td><strong>C. CogExp Studio</strong></td><td>대표 인지과제 4종 역설계</td><td>★★★★★</td><td>인지심리 수업·실습 연계</td></tr>
-        <tr><td><strong>D. Docs Studio</strong></td><td>입문 48함수 검색형 사전</td><td>★★★★☆</td><td>실전 레퍼런스 탭</td></tr>
-        <tr><td><strong>E. Debug Clinic</strong></td><td>초보자 대표 함정 진단·퀴즈</td><td>★★★★★</td><td>디버깅 보조 클리닉</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <!-- Chapter 2: Simplified Ontology -->
+  <section class="chapter" id="ontology">
+    <h2>목적에서 거꾸로 찾는 온톨로지 지도</h2>
+    <p class="lead">함수 이름을 모를 때는 "지금 뭘 하고 싶은지" 목적부터 고르세요. 연결된 핵심 함수와 짝꿍 함수를 바로 볼 수 있습니다.</p>
+
+    <div class="goals" role="tablist" aria-label="실험 목적 선택">
+      <button class="pill" role="tab" aria-selected="true" data-goal="window">화면에 띄우기</button>
+      <button class="pill" role="tab" aria-selected="false" data-goal="stim">자극 그리기</button>
+      <button class="pill" role="tab" aria-selected="false" data-goal="timing">시간 맞추기</button>
+      <button class="pill" role="tab" aria-selected="false" data-goal="input">응답 · 저장</button>
+    </div>
+
+    <div class="stage-box">
+      <div class="onto-strip" id="onto-nodes" role="list"></div>
+      <h3 class="onto-title" id="onto-fn"></h3>
+      <p class="onto-desc" id="onto-desc"></p>
+      <pre class="code" id="onto-snippet"></pre>
+      <div class="onto-meta">
+        <span style="color:var(--ink-3);font-weight:600;">함께 쓰는 함수:</span>
+        <span id="onto-pairs" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
+        <span style="margin-left:auto;"><a id="onto-url" href="#" target="_blank" rel="noopener">공식 문서 보기 ↗</a></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 3: Minimal Interactive Paradigm -->
+  <section class="chapter" id="sim">
+    <h2>대표 과제 1시행 바로 체험하기</h2>
+    <p class="lead">재생을 누르면 화면이 바뀌는 순간마다 실제로 실행되는 PTB-3 코드 2줄이 함께 바뀝니다.</p>
+
+    <div class="stage-box">
+      <div class="sim-controls">
+        <div class="goals" style="margin:0;">
+          <button class="pill" aria-selected="true" data-sim="stroop">Stroop 과제</button>
+          <button class="pill" aria-selected="false" data-sim="search">Visual Search (L/T)</button>
+        </div>
+        <div class="sim-actions">
+          <button class="btn-primary" id="sim-play" type="button">1시행 재생</button>
+          <button class="btn-ghost" id="sim-next" type="button">다음 단계</button>
+        </div>
+      </div>
+
+      <div class="sim-screen" id="sim-screen"></div>
+
+      <div class="sim-phase-bar" id="sim-phases"></div>
+
+      <div class="slider-line">
+        <label for="sim-dur">자극 제시 시간</label>
+        <input id="sim-dur" type="range" min="300" max="2000" step="100" value="800" />
+        <span class="slider-val" id="sim-dur-val">800 ms</span>
+      </div>
+
+      <pre class="code" id="sim-code"></pre>
+    </div>
+  </section>
+
+  <!-- Chapter 4: Top 5 Pitfalls -->
+  <section class="chapter" id="pitfalls">
+    <h2>초보자가 가장 먼저 겪는 실수 5가지</h2>
+    <p class="lead">평소에는 접어 두었습니다. 과제하다 막혔을 때 해당 증상만 펼쳐 보세요.</p>
+
+    <div class="pitfalls" id="pitfall-list"></div>
+  </section>
 
   <footer>
-    모든 시안은 외부 CDN 의존 없는 순수 HTML/CSS/JS 정적 파일이며, Headless Chrome 렌더링 에러 0건 검증을 통과했습니다.
+    <div>순수 MATLAB / Psychtoolbox-3 기준 · 외부 라이브러리 없이 동작합니다.</div>
+    <div class="archive-links">
+      <span>이전 개별 탐색 시안:</span>
+      <a href="./a-pipeline.html">A. 조립실</a>
+      <a href="./b-ontology.html">B. 온톨로지</a>
+      <a href="./c-paradigms.html">C. 인지과제</a>
+      <a href="./d-reference.html">D. 48함수 사전</a>
+      <a href="./e-clinic.html">E. 버그 클리닉</a>
+    </div>
   </footer>
-</div>
+</main>
+
+<script>
+(function() {
+  // 1. 5-step Lego data
+  const legoSteps = [
+    {
+      title: "Screen('OpenWindow') + try-catch",
+      visual: "회색 실험 창",
+      visualStyle: "font-size:15px;opacity:0.9;",
+      caption: "배경 RGB [128 128 128]",
+      code: "PsychDefaultSetup(1);\ntry\n    [win, rect] = Screen('OpenWindow', 0, [128 128 128]);\n    [cx, cy] = RectCenter(rect);\ncatch err\n    sca; rethrow(err);\nend",
+      why: "실험 창을 열고 중심 좌표(cx, cy)를 받아 둡니다. try-catch로 감싸야 에러가 나도 화면이 안전하게 닫힙니다.",
+      trap: "try-catch 없이 코드를 돌리다 오타가 나면 전체화면이 닫히지 않아 MATLAB 조작이 막힙니다."
+    },
+    {
+      title: "고정점 (+) 그리기 — DrawLines",
+      visual: "+",
+      visualStyle: "font-size:40px;font-weight:400;",
+      caption: "화면 정중앙 (cx, cy)",
+      code: "fixCoords = [-15 15 0 0; 0 0 -15 15];\nScreen('DrawLines', win, fixCoords, 3, [255 255 255], [cx cy]);",
+      why: "참가자의 시선을 화면 중앙에 모아 다음 자극 위치를 공정하게 비교할 수 있게 합니다.",
+      trap: "마지막 인자 [cx cy]를 빼먹으면 화면 중앙이 아니라 왼쪽 위 모서리 (0, 0)에 그려집니다."
+    },
+    {
+      title: "자극 만들기 — FillRect / MakeTexture",
+      visual: "■  ■",
+      visualStyle: "font-size:30px;letter-spacing:10px;",
+      caption: "백버퍼에 미리 준비",
+      code: "tex = Screen('MakeTexture', win, imgMatrix); % 루프 밖 1회\nScreen('DrawTexture', win, tex, [], dstRect);",
+      why: "도형은 FillRect/FillOval로, 사진이나 격자(Grating)는 MakeTexture로 GPU에 올려 빠르게 그립니다.",
+      trap: "매 시행 루프 안에서 imread와 MakeTexture를 반복 호출하면 메모리가 새고 화면이 버벅거립니다."
+    },
+    {
+      title: "실제 화면에 송출 — Flip",
+      visual: "FLIP →",
+      visualStyle: "font-size:20px;letter-spacing:0.06em;",
+      caption: "수직 귀선(VBL) 시점 기록",
+      code: "ifi = Screen('GetFlipInterval', win);\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);",
+      why: "그리기 함수는 보이지 않는 백버퍼에만 그립니다. Flip을 호출하는 순간 화면에 나타나며 정확한 시작 시점(tStim)을 돌려줍니다.",
+      trap: "DrawTexture만 부르고 Flip을 빼먹으면 화면이 회색 그대로 멈춰 있는 것처럼 보입니다."
+    },
+    {
+      title: "키보드 응답 & CSV 저장 — KbCheck",
+      visual: "RT = 482 ms",
+      visualStyle: "font-size:18px;font-family:monospace;",
+      caption: "secs - tStim",
+      code: "while GetSecs - tStim < 2.0\n    [down, secs, kc] = KbCheck;\n    if down && kc(escKey), error('Exit'); end\n    if down && (kc(leftKey) || kc(rightKey))\n        rt = secs - tStim; break;\n    end\nend\nwritetable(resultTable, sprintf('sub_%s.csv', subId));",
+      why: "키가 눌린 시각(secs)에서 자극 시작 시점(tStim)을 빼서 반응시간(RT)을 계산하고 표로 저장합니다.",
+      trap: "응답 후 KbReleaseWait를 넣지 않으면 손가락을 떼기 전에 다음 시행 응답으로 연속 입력됩니다."
+    }
+  ];
+
+  let curLego = 0;
+  function renderLego() {
+    const s = legoSteps[curLego];
+    document.querySelectorAll('.step-btn').forEach((b, i) => {
+      b.setAttribute('aria-selected', i === curLego ? 'true' : 'false');
+    });
+    const vis = document.getElementById('lego-visual');
+    vis.textContent = s.visual;
+    vis.style.cssText = s.visualStyle;
+    document.getElementById('lego-caption').textContent = s.caption;
+    document.getElementById('lego-title').textContent = s.title;
+    document.getElementById('lego-code').textContent = s.code;
+    document.getElementById('lego-why').textContent = s.why;
+    document.getElementById('lego-trap').textContent = s.trap;
+  }
+  document.querySelectorAll('.step-btn').forEach(b => {
+    b.addEventListener('click', () => { curLego = Number(b.dataset.step); renderLego(); });
+  });
+  document.getElementById('lego-copy').addEventListener('click', () => {
+    const btn = document.getElementById('lego-copy');
+    const code = legoSteps[curLego].code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '복사됨';
+        setTimeout(() => { btn.textContent = '코드 복사'; }, 1200);
+      }).catch(() => {});
+    }
+  });
+  renderLego();
+
+  // 2. Simplified Ontology data (4 goals -> 16 core functions)
+  const ontoData = {
+    window: {
+      fns: [
+        { id: "OpenWindow", title: "Screen('OpenWindow')", desc: "실험용 온스크린 창을 열고 창 번호(win)와 해상도 사각형(rect)을 반환합니다.",
+          snippet: "[win, rect] = Screen('OpenWindow', screenNum, gray);", pairs: ["RectCenter", "Flip", "Close"],
+          url: "https://psychtoolbox.org/docs/Screen-OpenWindow" },
+        { id: "RectCenter", title: "RectCenter / CenterRectOnPointd", desc: "창의 정중앙 좌표(cx, cy)를 구하거나, 사각형 자극을 원하는 점에 정확히 맞춥니다.",
+          snippet: "[cx, cy] = RectCenter(rect);\ndstRect = CenterRectOnPointd([0 0 60 60], cx, cy);", pairs: ["OpenWindow", "FillRect"],
+          url: "https://psychtoolbox.org/docs/RectCenter" },
+        { id: "BlendFunction", title: "Screen('BlendFunction')", desc: "투명도(알파 채널)와 선·원 안티앨리어싱을 켭니다. 창을 연 직후 한 번 설정합니다.",
+          snippet: "Screen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');", pairs: ["OpenWindow", "DrawLines"],
+          url: "https://psychtoolbox.org/docs/Screen-BlendFunction" },
+        { id: "Close", title: "sca / Screen('CloseAll')", desc: "열려 있는 모든 PTB 창과 텍스처를 닫고 숨긴 커서를 복구합니다.",
+          snippet: "ShowCursor; sca;", pairs: ["OpenWindow"],
+          url: "https://psychtoolbox.org/docs/Screen-CloseAll" }
+      ]
+    },
+    stim: {
+      fns: [
+        { id: "FillRect", title: "Screen('FillRect')", desc: "지정한 [left top right bottom] 사각형 영역을 단색으로 채웁니다. 여러 사각형을 한 번에 그릴 수도 있습니다.",
+          snippet: "Screen('FillRect', win, [0 0 180], [100 100 180 140]);", pairs: ["RectCenter", "Flip"],
+          url: "https://psychtoolbox.org/docs/Screen-FillRect" },
+        { id: "DrawLines", title: "Screen('DrawLines')", desc: "고정점(+)이나 선분 패턴을 그립니다. 좌표 행렬은 2행(x; y)이며 2열이 선분 1개입니다.",
+          snippet: "Screen('DrawLines', win, [-15 15 0 0; 0 0 -15 15], 3, 255, [cx cy]);", pairs: ["BlendFunction", "Flip"],
+          url: "https://psychtoolbox.org/docs/Screen-DrawLines" },
+        { id: "MakeTexture", title: "Screen('MakeTexture') + DrawTexture", desc: "사진(imread)이나 수식으로 만든 격자 행렬을 GPU 텍스처로 변환해 회전·크기 조절하며 그립니다.",
+          snippet: "tex = Screen('MakeTexture', win, img);\nScreen('DrawTexture', win, tex, [], dstRect, angle);", pairs: ["Flip", "Close"],
+          url: "https://psychtoolbox.org/docs/Screen-MakeTexture" },
+        { id: "DrawFormattedText", title: "DrawFormattedText", desc: "안내문, 단어 자극(Stroop), 피드백 문구를 화면 중앙 정렬과 줄바꿈(\\n)으로 깔끔하게 표시합니다.",
+          snippet: "Screen('TextSize', win, 32);\nDrawFormattedText(win, '준비가 되면 스페이스바를 누르세요', 'center', 'center', 255);", pairs: ["Flip", "KbCheck"],
+          url: "https://psychtoolbox.org/docs/DrawFormattedText" }
+      ]
+    },
+    timing: {
+      fns: [
+        { id: "Flip", title: "Screen('Flip')", desc: "백버퍼에 그린 자극을 다음 수직 귀선(VBL)에 맞춰 실제 화면으로 내보내고 제시 시각을 돌려줍니다.",
+          snippet: "tStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);", pairs: ["GetFlipInterval", "GetSecs"],
+          url: "https://psychtoolbox.org/docs/Screen-Flip" },
+        { id: "GetFlipInterval", title: "Screen('GetFlipInterval')", desc: "모니터 1프레임 간격(예: 60Hz ≈ 0.0167초)을 측정해 예약 Flip의 0.5프레임 여유값에 씁니다.",
+          snippet: "ifi = Screen('GetFlipInterval', win);", pairs: ["Flip", "OpenWindow"],
+          url: "https://psychtoolbox.org/docs/Screen-GetFlipInterval" },
+        { id: "GetSecs", title: "GetSecs", desc: "고해상도 현재 시각(초)을 반환합니다. 응답 제한시간(2초) 체크와 반응시간 계산의 기준 시계입니다.",
+          snippet: "if GetSecs - tStim >= 2.0, break; end", pairs: ["Flip", "KbCheck"],
+          url: "https://psychtoolbox.org/docs/GetSecs" },
+        { id: "WaitSecs", title: "WaitSecs", desc: "지정한 초 동안 실행을 멈춥니다. 단순 안내 대기에는 편하지만 정밀 자극 제시에는 예약 Flip을 씁니다.",
+          snippet: "WaitSecs(0.5); % 단순 대기용", pairs: ["Flip", "GetSecs"],
+          url: "https://psychtoolbox.org/docs/WaitSecs" }
+      ]
+    },
+    input: {
+      fns: [
+        { id: "KbCheck", title: "KbCheck", desc: "지금 어떤 키가 눌려 있는지 즉시 확인하고 눌린 시각(secs)과 키 배열(keyCode)을 반환합니다.",
+          snippet: "[keyIsDown, secs, keyCode] = KbCheck;\nif keyCode(escKey), break; end", pairs: ["KbName", "KbReleaseWait", "GetSecs"],
+          url: "https://psychtoolbox.org/docs/KbCheck" },
+        { id: "KbName", title: "KbName", desc: "'ESCAPE', 'space', 'LeftArrow' 같은 키 이름을 현재 OS에 맞는 키 코드 숫자로 바꿔 줍니다.",
+          snippet: "KbName('UnifyKeyNames');\nescKey = KbName('ESCAPE');", pairs: ["KbCheck"],
+          url: "https://psychtoolbox.org/docs/KbName" },
+        { id: "KbReleaseWait", title: "KbReleaseWait", desc: "참가자가 누른 키에서 손을 뗄 때까지 기다려 다음 시행으로 입력이 번지는 것을 막습니다.",
+          snippet: "KbReleaseWait;", pairs: ["KbCheck"],
+          url: "https://psychtoolbox.org/docs/KbReleaseWait" },
+        { id: "writetable", title: "table + writetable (MATLAB)", desc: "시행 번호, 조건, 반응 키, RT, 정답 여부를 표로 묶어 CSV 파일로 저장합니다.",
+          snippet: "T = table(trial, cond, resp, rt, acc);\nwritetable(T, ['sub_' subId '.csv']);", pairs: ["KbCheck", "GetSecs"],
+          url: "https://www.mathworks.com/help/matlab/ref/writetable.html" }
+      ]
+    }
+  };
+
+  let curGoal = 'window', curFnId = 'OpenWindow';
+  function jumpToFn(fnId) {
+    for (const [g, obj] of Object.entries(ontoData)) {
+      if (obj.fns.some(f => f.id === fnId)) {
+        curGoal = g;
+        curFnId = fnId;
+        renderOnto();
+        return;
+      }
+    }
+  }
+  function renderOnto() {
+    document.querySelectorAll('#ontology .pill').forEach(b => {
+      b.setAttribute('aria-selected', b.dataset.goal === curGoal ? 'true' : 'false');
+    });
+    const list = ontoData[curGoal].fns;
+    if (!list.some(f => f.id === curFnId)) curFnId = list[0].id;
+    const strip = document.getElementById('onto-nodes');
+    strip.innerHTML = '';
+    list.forEach(f => {
+      const b = document.createElement('button');
+      b.className = 'fn-node';
+      b.type = 'button';
+      b.setAttribute('aria-selected', f.id === curFnId ? 'true' : 'false');
+      b.textContent = f.id;
+      b.addEventListener('click', () => { curFnId = f.id; renderOnto(); });
+      strip.appendChild(b);
+    });
+    const f = list.find(x => x.id === curFnId);
+    document.getElementById('onto-fn').textContent = f.title;
+    document.getElementById('onto-desc').textContent = f.desc;
+    document.getElementById('onto-snippet').textContent = f.snippet;
+    document.getElementById('onto-url').href = f.url;
+    const pairs = document.getElementById('onto-pairs');
+    pairs.innerHTML = '';
+    f.pairs.forEach(pid => {
+      const pb = document.createElement('button');
+      pb.className = 'pair-btn';
+      pb.type = 'button';
+      pb.textContent = pid;
+      pb.addEventListener('click', () => jumpToFn(pid));
+      pairs.appendChild(pb);
+    });
+  }
+  document.querySelectorAll('#ontology .pill').forEach(b => {
+    b.addEventListener('click', () => { curGoal = b.dataset.goal; curFnId = ontoData[curGoal].fns[0].id; renderOnto(); });
+  });
+  renderOnto();
+
+  // 3. Minimal Paradigm Simulator (Stroop / Visual Search)
+  const simData = {
+    stroop: [
+      { name: "1. 고정점 (500ms)", html: '<span style="font-size:40px;font-weight:400;">+</span>',
+        code: "Screen('DrawLines', win, fixCoords, 3, 255, [cx cy]);\ntFix = Screen('Flip', win);" },
+      { name: "2. 단어 자극 + 응답", html: '<span style="font-size:38px;font-weight:800;color:#60a5fa;">빨강</span>',
+        code: "DrawFormattedText(win, '빨강', 'center', 'center', [60 130 246]);\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);" },
+      { name: "3. 피드백 (300ms)", html: '<span style="font-size:24px;font-weight:700;color:#86efac;">Correct! (495 ms)</span>',
+        code: "DrawFormattedText(win, 'Correct!', 'center', 'center', [134 239 172]);\nScreen('Flip', win);" }
+    ],
+    search: [
+      { name: "1. 고정점 (500ms)", html: '<span style="font-size:40px;font-weight:400;">+</span>',
+        code: "Screen('DrawLines', win, fixCoords, 3, 255, [cx cy]);\ntFix = Screen('Flip', win);" },
+      { name: "2. L/T 탐색 화면", html: '<svg width="240" height="140" viewBox="0 0 240 140" aria-label="Visual Search 자극"><g stroke="#111" stroke-width="3" fill="none" stroke-linecap="square"><path d="M25 22v16h14"/><path d="M84 35h-14v-16"/><path d="M160 22v16h-14"/><path d="M208 38v-16h14"/><path d="M36 96v16h14"/><path d="M98 110v-16h-14"/><path d="M150 94h14v16"/><path d="M206 102h16M214 94v16" stroke="#111"/></g><circle cx="214" cy="102" r="15" stroke="#fde047" stroke-width="2" fill="none" stroke-dasharray="4 3"/></svg>',
+        code: "% L 15개 + T 1개를 사분면별 4개씩(jitter 적용) 그리기\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);" },
+      { name: "3. 피드백 (250ms)", html: '<span style="font-size:24px;font-weight:700;color:#86efac;">Correct!</span>',
+        code: "DrawFormattedText(win, feedbackText, 'center', 'center', 255);\nScreen('Flip', win);" }
+    ]
+  };
+  let curSim = 'stroop', curPhase = 0, simTimer = null;
+  function renderSim() {
+    document.querySelectorAll('#sim .pill').forEach(b => {
+      b.setAttribute('aria-selected', b.dataset.sim === curSim ? 'true' : 'false');
+    });
+    const phases = simData[curSim];
+    const p = phases[curPhase];
+    document.getElementById('sim-screen').innerHTML = p.html;
+    document.getElementById('sim-code').textContent = p.code;
+    const bar = document.getElementById('sim-phases');
+    bar.innerHTML = '';
+    phases.forEach((ph, idx) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'phase-item' + (idx === curPhase ? ' active' : '');
+      d.textContent = ph.name;
+      d.addEventListener('click', () => { stopSim(); curPhase = idx; renderSim(); });
+      bar.appendChild(d);
+    });
+  }
+  function stopSim() {
+    if (simTimer) { clearTimeout(simTimer); simTimer = null; }
+    document.getElementById('sim-play').textContent = '1시행 재생';
+  }
+  document.getElementById('sim-play').addEventListener('click', () => {
+    if (simTimer) { stopSim(); return; }
+    document.getElementById('sim-play').textContent = '재생 중…';
+    curPhase = 0; renderSim();
+    const stimMs = Number(document.getElementById('sim-dur').value);
+    simTimer = setTimeout(() => {
+      curPhase = 1; renderSim();
+      simTimer = setTimeout(() => {
+        curPhase = 2; renderSim();
+        simTimer = setTimeout(() => { stopSim(); }, 600);
+      }, stimMs);
+    }, 500);
+  });
+  document.getElementById('sim-next').addEventListener('click', () => {
+    stopSim();
+    curPhase = (curPhase + 1) % 3;
+    renderSim();
+  });
+  document.querySelectorAll('#sim .pill').forEach(b => {
+    b.addEventListener('click', () => { stopSim(); curSim = b.dataset.sim; curPhase = 0; renderSim(); });
+  });
+  document.getElementById('sim-dur').addEventListener('input', e => {
+    document.getElementById('sim-dur-val').textContent = e.target.value + ' ms';
+  });
+  renderSim();
+
+  // 4. Top 5 Pitfalls (collapsed by default)
+  const pitfalls = [
+    {
+      q: "자극을 그렸는데 회색 화면만 나오고 아무것도 안 보입니다.",
+      bad: "Screen('FillRect', win, 255, rect);\nWaitSecs(2);",
+      good: "Screen('FillRect', win, 255, rect);\nScreen('Flip', win);\nWaitSecs(2);",
+      why: "FillRect·DrawTexture는 보이지 않는 백버퍼에만 그립니다. 반드시 Flip을 불러야 모니터에 나타납니다."
+    },
+    {
+      q: "코드에 오타가 나면 전체화면이 안 닫히고 멈춥니다.",
+      bad: "[win, rect] = Screen('OpenWindow', 0, 128);\n% 중간에 에러 나면 창이 남음",
+      good: "try\n  [win, rect] = Screen('OpenWindow', 0, 128);\ncatch err\n  ShowCursor; sca; rethrow(err);\nend",
+      why: "try-catch 안에 sca와 ShowCursor를 넣어 두면 어떤 에러가 나도 즉시 바탕화면으로 빠져나옵니다."
+    },
+    {
+      q: "키를 한 번 눌렀는데 다음 3~4개 시행이 한꺼번에 넘어갑니다.",
+      bad: "while true\n  [down,~,kc] = KbCheck;\n  if down, break; end\nend",
+      good: "while true\n  [down,~,kc] = KbCheck;\n  if down, break; end\nend\nKbReleaseWait;",
+      why: "while 루프는 1초에 수천 번 돕니다. 손가락을 뗄 때까지 기다리는 KbReleaseWait를 꼭 뒤에 붙이세요."
+    },
+    {
+      q: "사각형이 자꾸 이상한 위치에 그려지거나 에러가 납니다.",
+      bad: "% [x, y, width, height]로 착각\nrect = [100, 100, 60, 40];",
+      good: "% PTB는 항상 [left, top, right, bottom]\nrect = [100, 100, 160, 140];",
+      why: "PTB 사각형 좌표는 너비·높이가 아니라 왼쪽·위·오른쪽·아래 끝 좌표입니다. CenterRectOnPointd를 쓰면 덜 헷갈립니다."
+    },
+    {
+      q: "참가자 2번을 돌렸더니 참가자 1번 결과 파일이 사라졌습니다.",
+      bad: "writetable(T, 'result.csv');",
+      good: "fname = sprintf('result_sub%s_%s.csv', subId, datestr(now,'yymmdd_HHMM'));\nwritetable(T, fname);",
+      why: "파일 이름을 고정해 두면 다음 실행 때 기존 데이터를 경고 없이 덮어씁니다. 참가자 번호와 시각을 함께 넣으세요."
+    }
+  ];
+  const pWrap = document.getElementById('pitfall-list');
+  pitfalls.forEach(item => {
+    const d = document.createElement('details');
+    d.className = 'pitfall';
+    d.innerHTML =
+      '<summary>' + item.q + '</summary>' +
+      '<div class="pitfall-body">' +
+        '<div><div class="tag-bad">자주 하는 실수</div><pre class="code"></pre></div>' +
+        '<div><div class="tag-good">안전한 수정</div><pre class="code"></pre></div>' +
+        '<p class="pitfall-why"></p>' +
+      '</div>';
+    const pres = d.querySelectorAll('pre.code');
+    pres[0].textContent = item.bad;
+    pres[1].textContent = item.good;
+    d.querySelector('.pitfall-why').textContent = item.why;
+    pWrap.appendChild(d);
+  });
+})();
+</script>
 </body>
 </html>
