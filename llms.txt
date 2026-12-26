@@ -4,13 +4,12 @@
 
 ## 3-Track 진입 가이드
 
-- **Track 1 — 간단하게 보기 (입문)**: [입문 홈](https://jukang80.github.io/ptb3-guide-preview/index.html)에서 22줄 Quickstart 뼈대(`#quickstart`), 1시행 레고 5단계(`#lego`), 핵심 온톨로지(`#ontology`), 대표 과제 미니 체험(`#sim`), 자주 겪는 실수 5가지(`#pitfalls`)를 한 페이지로 확인합니다.
 - **Track 2 — 깊게 만져보기 (심화 워크벤치)**: 노드 플로우 조립실(`a-pipeline.html`), 90노드 온톨로지 맵(`b-ontology.html`), 3종 대표 인지과제 역설계실(`c-paradigms.html`), 핵심 48함수 사전(`d-reference.html`)을 직접 조작합니다.
 - **Track 3 — 진짜 원본만 보기 (원문 아카이브)**: `JuKang80/ptb3-demos-ko`의 10초 요약 문서(`docs/`), 원문 무생략 전문 번역(`docs-full-ko/`), 그리고 공식 영문 문서(`https://psychtoolbox.org/docs/`)를 직접 대조합니다.
 
 ## 인터랙티브 웹 페이지 (GitHub Pages)
 
-- [입문 홈 — PTB-3 인지실험 입문 가이드북](https://jukang80.github.io/ptb3-guide-preview/index.html): 3-Track 진입 안내, 1분 Quickstart(22줄), 1시행 5단계 레고, 16개 핵심 함수 온톨로지, Stroop/Visual Search 미니 체험, 자주 겪는 실수 5가지
+- [입문 홈 — PTB-3 인지실험 입문 가이드북](https://jukang80.github.io/ptb3-guide-preview/index.html): 3-Track 진입 안내, 1분 Quickstart(22줄), 1시행 5단계 레고, 16개 핵심 함수 온톨로지, Stroop/Visual Search 미니 체험, 자주 겪는 
 - [시안 A — PTB-3 노드 플로우 캔버스](https://jukang80.github.io/ptb3-guide-preview/a-pipeline.html): n8n 스타일 도트 그리드 캔버스에서 SRT · Stroop 분기 · Weather Prediction · Visual Search L/T 시행 흐름을 편집하고 순수 PTB-3 `.m` 스크립트를 생성
 - [시안 B — PTB Atlas 온톨로지 맵](https://jukang80.github.io/ptb3-guide-preview/b-ontology.html): `ontology-core.json` 기반 90개 노드·753개 관계 그래프 탐색 및 목적별 함수 경로 확인
 - [시안 C — CogExp Studio 대표 인지과제 역설계실](https://jukang80.github.io/ptb3-guide-preview/c-paradigms.html): Stroop, Posner 단서 과제, Visual Search (L/T) 3종 인지실험의 실시간 자극 시뮬레이션 및 단계별 PTB-3 코드 해부

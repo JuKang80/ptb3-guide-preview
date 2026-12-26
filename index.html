@@ -736,7 +736,6 @@
       <a href="#lego">1시행 레고</a>
       <a href="#ontology">온톨로지</a>
       <a href="#sim">과제 체험</a>
-      <a href="#pitfalls">실수 5가지</a>
       <a href="./d-reference.html">함수 사전 ↗</a>
     </div>
   </div>
@@ -952,14 +951,6 @@ end</pre>
       <pre class="code" id="sim-code"></pre>
     </div>
     <a class="deep-link" href="./c-paradigms.html">Stroop · Posner · Visual Search 3과제 파라미터 직접 돌려 보기 (CogExp Studio) →</a>
-  </section>
-
-  <!-- Chapter 4: Top 5 Pitfalls -->
-  <section class="chapter" id="pitfalls">
-    <h2>초보자가 가장 먼저 겪는 실수 5가지</h2>
-    <p class="lead">평소에는 접어 두었습니다. 과제하다 막혔을 때 해당 증상만 펼쳐 보세요.</p>
-
-    <div class="pitfalls" id="pitfall-list"></div>
   </section>
 
   <footer>
@@ -1302,57 +1293,6 @@ end</pre>
     document.getElementById('sim-dur-val').textContent = e.target.value + ' ms';
   });
   renderSim();
-
-  // 4. Top 5 Pitfalls (collapsed by default)
-  const pitfalls = [
-    {
-      q: "자극을 그렸는데 회색 화면만 나오고 아무것도 안 보입니다.",
-      bad: "Screen('FillRect', window, 255, stimRect);\nWaitSecs(2);",
-      good: "Screen('FillRect', window, 255, stimRect);\nScreen('Flip', window);\nWaitSecs(2);",
-      why: "FillRect·DrawTexture는 보이지 않는 백버퍼에만 그립니다. 반드시 Flip을 불러야 모니터에 나타납니다."
-    },
-    {
-      q: "코드에 오타가 나면 전체화면이 안 닫히고 멈춥니다.",
-      bad: "[window, windowRect] = Screen('OpenWindow', 0, 128);\n% 중간에 에러 나면 창이 남음",
-      good: "try\n  [window, windowRect] = Screen('OpenWindow', 0, 128);\ncatch err\n  ShowCursor; sca; rethrow(err);\nend",
-      why: "try-catch 안에 sca와 ShowCursor를 넣어 두면 어떤 에러가 나도 즉시 바탕화면으로 빠져나옵니다."
-    },
-    {
-      q: "키를 한 번 눌렀는데 다음 3~4개 시행이 한꺼번에 넘어갑니다.",
-      bad: "while true\n  [keyIsDown, ~, keyCode] = KbCheck;\n  if keyIsDown, break; end\nend",
-      good: "while true\n  [keyIsDown, ~, keyCode] = KbCheck;\n  if keyIsDown, break; end\nend\nKbReleaseWait;",
-      why: "while 루프는 1초에 수천 번 돕니다. 손가락을 뗄 때까지 기다리는 KbReleaseWait를 꼭 뒤에 붙이세요."
-    },
-    {
-      q: "사각형이 자꾸 이상한 위치에 그려지거나 에러가 납니다.",
-      bad: "% [x, y, width, height]로 착각\nstimRect = [100, 100, 60, 40];",
-      good: "% PTB는 항상 [left, top, right, bottom]\nstimRect = [100, 100, 160, 140];",
-      why: "PTB 사각형 좌표는 너비·높이가 아니라 왼쪽·위·오른쪽·아래 끝 좌표입니다. CenterRectOnPointd를 쓰면 덜 헷갈립니다."
-    },
-    {
-      q: "참가자 2번을 돌렸더니 참가자 1번 결과 파일이 사라졌습니다.",
-      bad: "writetable(T, 'result.csv');",
-      good: "fname = sprintf('result_sub%s_%s.csv', subId, datestr(now,'yymmdd_HHMM'));\nwritetable(T, fname);",
-      why: "파일 이름을 고정해 두면 다음 실행 때 기존 데이터를 경고 없이 덮어씁니다. 참가자 번호와 시각을 함께 넣으세요."
-    }
-  ];
-  const pWrap = document.getElementById('pitfall-list');
-  pitfalls.forEach(item => {
-    const d = document.createElement('details');
-    d.className = 'pitfall';
-    d.innerHTML =
-      '<summary>' + item.q + '</summary>' +
-      '<div class="pitfall-body">' +
-        '<div><div class="tag-bad">자주 하는 실수</div><pre class="code"></pre></div>' +
-        '<div><div class="tag-good">안전한 수정</div><pre class="code"></pre></div>' +
-        '<p class="pitfall-why"></p>' +
-      '</div>';
-    const pres = d.querySelectorAll('pre.code');
-    pres[0].textContent = item.bad;
-    pres[1].textContent = item.good;
-    d.querySelector('.pitfall-why').textContent = item.why;
-    pWrap.appendChild(d);
-  });
 })();
 </script>
 </body>
