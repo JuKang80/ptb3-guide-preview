@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>PTB-3 인지실험 입문 가이드북</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E" />
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -97,6 +98,140 @@
     font-weight: 500;
   }
   .nav-links a:hover { color: var(--ink); }
+
+  /* Global trust banner */
+  .trust-banner {
+    background: var(--subtle);
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .trust-banner-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .trust-dot {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: #b45309;
+    flex: 0 0 auto;
+  }
+  @media (prefers-color-scheme: dark) {
+    .trust-dot { background: #fbbf24; }
+  }
+
+  /* Concise verification status badge */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    border: 1px solid color-mix(in srgb, #b45309 35%, var(--line));
+    background: color-mix(in srgb, #f59e0b 12%, var(--surface));
+    color: #92400e;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    .status-badge {
+      border-color: color-mix(in srgb, #fbbf24 35%, var(--line));
+      background: color-mix(in srgb, #fbbf24 14%, var(--surface));
+      color: #fde68a;
+    }
+  }
+
+  /* Chapter heading row with inline badge */
+  .chapter-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 8px;
+  }
+  .chapter-head h2 { margin: 0; }
+
+  /* Quickstart metadata & CSV preview */
+  .qs-prereq {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--subtle);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .qs-prereq strong { color: var(--ink); font-weight: 700; }
+  .qs-output {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .qs-output-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+
+  /* Copy control + accessible live feedback bubble */
+  .copy-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .copy-tip {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ok);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .copy-wrap:has([data-copied]) .copy-tip { opacity: 1; }
+  .copy-wrap:has([data-failed]) .copy-tip { opacity: 1; color: var(--danger); }
+  .copy-btn {
+    min-block-size: 28px;
+    min-inline-size: 28px;
+  }
+  .onto-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .onto-head .onto-title { margin: 0; }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .footer-legal {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-legal a {
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .footer-legal a:hover { color: var(--accent); border-color: var(--accent); }
 
   /* Main editorial column */
   main {
@@ -532,6 +667,7 @@
   <div class="nav-inner">
     <a class="brand" href="#">PTB-3 인지실험 입문</a>
     <div class="nav-links">
+      <a href="#quickstart">1분 Quickstart</a>
       <a href="#lego">1시행 레고</a>
       <a href="#ontology">온톨로지</a>
       <a href="#sim">과제 체험</a>
@@ -541,11 +677,69 @@
   </div>
 </nav>
 
+<aside class="trust-banner" aria-label="검증 상태 안내">
+  <div class="trust-banner-inner">
+    <span class="trust-dot" aria-hidden="true"></span>
+    <span>이 가이드북의 코드와 요약은 실기 검증 전인 항목을 포함하며, 실행 전 공식 원문과 대조하세요. (상태 배지: <strong>실기 검증됨</strong> / <strong>요약본(미검증)</strong> / <strong>원문 링크 확인 필요</strong>)</span>
+  </div>
+</aside>
+
 <main>
   <header class="hero">
     <h1>함수 외우기 전에,<br />실험 1시행의 흐름부터 잡습니다.</h1>
     <p>Psychtoolbox-3(PTB-3)를 처음 여는 인지심리학 입문자를 위한 가이드입니다. 복잡한 옵션은 덜어내고, 실제로 실험 하나를 완성하는 데 꼭 필요한 흐름과 함수 관계만 순서대로 정리했습니다.</p>
   </header>
+
+  <!-- Quickstart: 1-minute runnable 22-line skeleton -->
+  <section class="chapter" id="quickstart">
+    <div class="chapter-head">
+      <h2>1분 Quickstart — 복사해서 바로 도는 20줄 실험 뼈대</h2>
+      <span class="status-badge">요약본(미검증)</span>
+    </div>
+    <p class="lead">MATLAB 새 스크립트에 그대로 붙여 넣어 실행하면 <strong>창 열기 → 고정점(+) 500ms → 자극 제시 → 스페이스바 RT 측정 → CSV 저장 → 안전 종료</strong>까지 1시행 전체가 동작합니다.</p>
+
+    <div class="stage-box">
+      <div class="qs-prereq">
+        <span><strong>실행 전제:</strong> MATLAB + Psychtoolbox-3(PTB-3) 설치</span>
+        <span><strong>초기화:</strong> <code>PsychDefaultSetup(1)</code></span>
+        <span><strong>조작:</strong> 자극 시 <code>Space</code> 응답 · <code>ESC</code> 즉시 중단</span>
+      </div>
+      <div class="code-head">
+        <span class="code-label">quickstart_trial.m (순수 PTB-3 · 22줄)</span>
+        <span class="copy-wrap">
+          <button class="copy-btn" id="qs-copy" type="button" command="--copy" commandfor="qs-code" aria-label="1분 Quickstart 코드 복사">코드 복사</button>
+          <span class="copy-tip" role="status"></span>
+        </span>
+      </div>
+      <pre class="code" id="qs-code">PsychDefaultSetup(1);                                          % PTB-3 기본 설정 + UnifyKeyNames
+escKey = KbName('ESCAPE'); spaceKey = KbName('space');
+try
+    [win, rect] = Screen('OpenWindow', max(Screen('Screens')), 128);
+    [cx, cy] = RectCenter(rect); ifi = Screen('GetFlipInterval', win);
+    HideCursor(win);
+    Screen('DrawLines', win, [-15 15 0 0; 0 0 -15 15], 3, 255, [cx cy]);
+    tFix = Screen('Flip', win);                                % 1) 고정점(+) 500ms
+    Screen('FillRect', win, [240 200 60], CenterRectOnPointd([0 0 120 120], cx, cy));
+    tStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);       % 2) 자극 제시 (VBL 동기화)
+    rt = NaN;
+    while GetSecs - tStim &lt; 2.0                                % 3) KbCheck 반응시간 측정
+        [down, secs, kc] = KbCheck;
+        if down &amp;&amp; kc(escKey), error('UserExit'); end
+        if down &amp;&amp; kc(spaceKey), rt = secs - tStim; break; end
+    end
+    KbReleaseWait;
+    writetable(table(1, round(rt * 1000, 1), 'VariableNames', {'trial', 'rt_ms'}), 'quickstart_rt.csv');
+    ShowCursor; sca;                                           % 4) CSV 저장 후 안전 종료
+catch err
+    ShowCursor; sca; rethrow(err);                             % 오류 시 창·커서 안전 복구
+end</pre>
+      <div class="qs-output">
+        <div class="qs-output-label">예상 출력 CSV 미리보기 (<code>quickstart_rt.csv</code>)</div>
+        <pre class="code">trial,rt_ms
+1,482.4</pre>
+      </div>
+    </div>
+  </section>
 
   <!-- Chapter 1: 5-step Lego -->
   <section class="chapter" id="lego">
@@ -579,7 +773,10 @@
         <div>
           <div class="code-head">
             <span class="code-label" id="lego-title"></span>
-            <button class="copy-btn" id="lego-copy" type="button">코드 복사</button>
+            <span class="copy-wrap">
+              <button class="copy-btn" id="lego-copy" type="button" command="--copy" commandfor="lego-code" aria-label="1시행 레고 코드 복사">코드 복사</button>
+              <span class="copy-tip" role="status"></span>
+            </span>
           </div>
           <pre class="code" id="lego-code"></pre>
         </div>
@@ -612,7 +809,10 @@
 
     <div class="stage-box">
       <div class="onto-strip" id="onto-nodes" role="list"></div>
-      <h3 class="onto-title" id="onto-fn"></h3>
+      <div class="onto-head">
+        <h3 class="onto-title" id="onto-fn"></h3>
+        <span class="status-badge">요약본(미검증)</span>
+      </div>
       <p class="onto-desc" id="onto-desc"></p>
       <pre class="code" id="onto-snippet"></pre>
       <div class="onto-meta">
@@ -621,7 +821,7 @@
         <span style="margin-left:auto;"><a id="onto-url" href="#" target="_blank" rel="noopener">공식 문서 보기 ↗</a></span>
       </div>
     </div>
-    <a class="deep-link" href="./b-ontology.html">60개 노드 전체 온톨로지 지도와 학습 로드맵 펼쳐 보기 (PTB Atlas) →</a>
+    <a class="deep-link" href="./b-ontology.html">90개 노드 · 753개 연결 전체 온톨로지 지도와 학습 로드맵 펼쳐 보기 (PTB Atlas) →</a>
   </section>
 
   <!-- Chapter 3: Minimal Interactive Paradigm -->
@@ -666,7 +866,13 @@
   </section>
 
   <footer>
-    <div>순수 MATLAB / Psychtoolbox-3 기준 · 외부 라이브러리 없이 동작합니다.</div>
+    <div class="footer-meta">
+      <span>순수 MATLAB / Psychtoolbox-3 기준 · 외부 라이브러리 없이 동작합니다.</span>
+      <span class="footer-legal">
+        <a href="https://github.com/JuKang80/ptb3-demos-ko/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">ATTRIBUTION · 출처·검증 한계 ↗</a>
+        <a href="https://github.com/JuKang80/ptb3-demos-ko/blob/main/License.txt" target="_blank" rel="noopener noreferrer">출처·라이선스 (License.txt) ↗</a>
+      </span>
+    </div>
     <div class="archive-links">
       <span>심화 도구 바로가기:</span>
       <a href="./a-pipeline.html">A. 조립실</a>
@@ -747,16 +953,72 @@
   document.querySelectorAll('.step-btn').forEach(b => {
     b.addEventListener('click', () => { curLego = Number(b.dataset.step); renderLego(); });
   });
-  document.getElementById('lego-copy').addEventListener('click', () => {
-    const btn = document.getElementById('lego-copy');
-    const code = legoSteps[curLego].code;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(() => {
-        btn.textContent = '복사됨';
-        setTimeout(() => { btn.textContent = '코드 복사'; }, 1200);
-      }).catch(() => {});
+  // Accessible copy handler (Invoker Commands + click fallback + live region)
+  const copyTimers = new WeakMap();
+  let lastCopyMsg = '';
+  function legacyCopy(text) {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+      }
     }
-  });
+  }
+  function reportCopy(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    let msg = ok ? '복사됨' : '복사 실패';
+    if (msg === lastCopyMsg) msg += '\u00A0';
+    lastCopyMsg = msg;
+    if (tip) tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    if (tip) requestAnimationFrame(() => { tip.textContent = msg; });
+    copyTimers.set(button, setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      if (tip) tip.textContent = '';
+    }, 1800));
+  }
+  async function copyFromTarget(button, target) {
+    const text = target ? target.textContent.trim() : '';
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else if (!legacyCopy(text)) {
+        throw new Error('Copy failed');
+      }
+      reportCopy(button, true);
+    } catch {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+  if ('CommandEvent' in window) {
+    document.addEventListener('command', (event) => {
+      if (event.command === '--copy') copyFromTarget(event.source, event.target);
+    }, true);
+  } else {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const button = event.target.closest('button[command="--copy"]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute('commandfor'));
+      if (target) copyFromTarget(button, target);
+    });
+  }
   renderLego();
 
   // 2. Simplified Ontology data (4 goals -> 16 core functions)
