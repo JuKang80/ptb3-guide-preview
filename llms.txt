@@ -1,0 +1,32 @@
+# PTB-3 인지실험 입문 가이드북 (ptb3-guide-preview)
+
+> 순수 MATLAB / Psychtoolbox-3(PTB-3) 인지심리학 실험 설계를 위한 정적 인터랙티브 가이드북입니다. 입문 요약(Track 1), 인터랙티브 워크벤치(Track 2), 공식 원문·한국어 문서 아카이브(Track 3)의 3단계 진입 구조를 제공하며, 모든 코드·문서·온톨로지의 단일 진실 공급원(SSoT)은 `JuKang80/ptb3-demos-ko` 저장소입니다.
+
+## 3-Track 진입 가이드
+
+- **Track 1 — 간단하게 보기 (입문)**: [입문 홈](https://jukang80.github.io/ptb3-guide-preview/index.html)에서 22줄 Quickstart 뼈대(`#quickstart`), 1시행 레고 5단계(`#lego`), 핵심 온톨로지(`#ontology`), 대표 과제 미니 체험(`#sim`), 자주 겪는 실수 5가지(`#pitfalls`)를 한 페이지로 확인합니다.
+- **Track 2 — 깊게 만져보기 (심화 워크벤치)**: 노드 플로우 조립실(`a-pipeline.html`), 90노드 온톨로지 맵(`b-ontology.html`), 3종 대표 인지과제 역설계실(`c-paradigms.html`), 핵심 48함수 사전(`d-reference.html`)을 직접 조작합니다.
+- **Track 3 — 진짜 원본만 보기 (원문 아카이브)**: `JuKang80/ptb3-demos-ko`의 10초 요약 문서(`docs/`), 원문 무생략 전문 번역(`docs-full-ko/`), 그리고 공식 영문 문서(`https://psychtoolbox.org/docs/`)를 직접 대조합니다.
+
+## 인터랙티브 웹 페이지 (GitHub Pages)
+
+- [입문 홈 — PTB-3 인지실험 입문 가이드북](https://jukang80.github.io/ptb3-guide-preview/index.html): 3-Track 진입 안내, 1분 Quickstart(22줄), 1시행 5단계 레고, 16개 핵심 함수 온톨로지, Stroop/Visual Search 미니 체험, 자주 겪는 실수 5가지
+- [시안 A — PTB-3 노드 플로우 캔버스](https://jukang80.github.io/ptb3-guide-preview/a-pipeline.html): n8n 스타일 도트 그리드 캔버스에서 SRT · Stroop 분기 · Weather Prediction · Visual Search L/T 시행 흐름을 편집하고 순수 PTB-3 `.m` 스크립트를 생성
+- [시안 B — PTB Atlas 온톨로지 맵](https://jukang80.github.io/ptb3-guide-preview/b-ontology.html): `ontology-core.json` 기반 90개 노드·753개 관계 그래프 탐색 및 목적별 함수 경로 확인
+- [시안 C — CogExp Studio 대표 인지과제 역설계실](https://jukang80.github.io/ptb3-guide-preview/c-paradigms.html): Stroop, Posner 단서 과제, Visual Search (L/T) 3종 인지실험의 실시간 자극 시뮬레이션 및 단계별 PTB-3 코드 해부
+- [시안 D — PTB-3 Docs Studio 핵심 함수 사전](https://jukang80.github.io/ptb3-guide-preview/d-reference.html): 핵심 48개 PTB-3 함수의 인자 해부, 자주 쓰는 값, Before/After 비교 및 공식 문서 링크
+
+## SSoT 저장소 구조 (`JuKang80/ptb3-demos-ko`)
+
+- [저장소 홈](https://github.com/JuKang80/ptb3-demos-ko): 공식 `PsychDemos/`(160개) · `PsychDocumentation/`(24개) 실행 코드 100% 무변경 한국어 주석 번역 및 문서 허브
+- [docs/ — 10초 요약 가이드 (1,578개)](https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs): 공식 웹 문서 16개 섹션의 핵심 용도·예시·인자·주의사항 요약
+- [docs-full-ko/ — 원문 무생략 전문 번역](https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs-full-ko): 공식 웹 문서 원문의 문단·옵션·매개변수·반환값·주의사항을 생략 없이 번역한 전문 트랙
+- [ontology/ — 온톨로지 데이터](https://github.com/JuKang80/ptb3-demos-ko/tree/main/ontology): `ontology-core.json`, `ontology.json`, `curated_layers.json` 지식 그래프 및 스키마 문서
+- [ATTRIBUTION.md — 출처·라이선스·검증 한계](https://github.com/JuKang80/ptb3-demos-ko/blob/main/ATTRIBUTION.md): 참고 자료별 라이선스 및 비복제(Non-Copy) 경계, 정적/실기 검증 한계 명시
+- [공식 영문 문서 (psychtoolbox.org/docs/)](https://psychtoolbox.org/docs/): Psychtoolbox-3 공식 원문 레퍼런스
+
+## 검증 및 라이선스 경계 (Honest Boundaries)
+
+- **순수 PTB-3 기준**: 모든 예제와 생성 코드는 순수 MATLAB + Psychtoolbox-3 API 기준이며, 외부 CDN·프레임워크 없이 동작합니다.
+- **실기 검증 한계**: `PsychDemos/` 및 `PsychDocumentation/` 184개 `.m` 파일의 실행 코드는 정적 검증(`scripts/verify_translation.py`, 0 diff)을 거쳤으나, 웹 가이드북 요약·코드 스니펫 및 OS/하드웨어별 밀리초 타이밍은 실기 전수 검증 대상이 아닙니다. 본 실험 전 `VBLSyncTest`와 공식 원문(`help <함수명>`, `https://psychtoolbox.org/docs/`)을 반드시 교차 확인하세요.
+- **라이선스 및 비복제 원칙**: Psychtoolbox-3 원본 라이선스(`License.txt`, MIT 주축 및 컴포넌트별 개별 라이선스)를 준수하며, 비상업·재배포 제한이 있는 `PsychContributed/` `.m` 소스 코드는 포함하지 않습니다. GPL-3.0 등 외부 커뮤니티 자료는 일체 복제하지 않습니다.

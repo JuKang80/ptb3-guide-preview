@@ -240,7 +240,7 @@
     padding: 48px 20px 80px;
   }
   header.hero {
-    margin-bottom: 56px;
+    margin-bottom: 32px;
   }
   header.hero h1 {
     margin: 0 0 14px;
@@ -254,6 +254,71 @@
     font-size: 16px;
     color: var(--ink-2);
     max-width: 60ch;
+  }
+
+  /* 3-door entry categorization (flat, editorial, zero nested cards) */
+  .entry-doors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 52px;
+  }
+  .door {
+    padding: 20px 18px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .door + .door {
+    padding-left: 18px;
+    border-left: 1px solid var(--line);
+  }
+  .door:last-child { padding-right: 0; }
+  .door-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .door-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .door-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .door-links {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .door-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .door-links a:hover { text-decoration: underline; }
+  @media (max-width: 680px) {
+    .entry-doors { grid-template-columns: 1fr; }
+    .door { padding: 18px 0; }
+    .door + .door {
+      padding-left: 0;
+      border-left: none;
+      border-top: 1px solid var(--line);
+    }
   }
 
   section.chapter {
@@ -690,6 +755,39 @@
     <p>Psychtoolbox-3(PTB-3)를 처음 여는 인지심리학 입문자를 위한 가이드입니다. 복잡한 옵션은 덜어내고, 실제로 실험 하나를 완성하는 데 꼭 필요한 흐름과 함수 관계만 순서대로 정리했습니다.</p>
   </header>
 
+  <nav class="entry-doors" aria-label="이용 목적별 3가지 진입 경로">
+    <div class="door">
+      <span class="door-num">01 · 간단하게 보기</span>
+      <h2 class="door-title">입문 요약</h2>
+      <p class="door-desc">이 페이지에서 22줄 실행 뼈대와 1시행 5단계 흐름만 빠르게 훑습니다.</p>
+      <ul class="door-links">
+        <li><a href="#quickstart">1분 Quickstart 뼈대 ↓</a></li>
+        <li><a href="#lego">1시행 레고 5단계 ↓</a></li>
+      </ul>
+    </div>
+    <div class="door">
+      <span class="door-num">02 · 깊게 만져보기</span>
+      <h2 class="door-title">심화 도구</h2>
+      <p class="door-desc">흐름 편집, 온톨로지 탐색, 과제 시뮬레이션, 함수 사전을 직접 조작합니다.</p>
+      <ul class="door-links">
+        <li><a href="./a-pipeline.html">노드 캔버스 (A) →</a></li>
+        <li><a href="./b-ontology.html">온톨로지 맵 (B) →</a></li>
+        <li><a href="./c-paradigms.html">대표 과제 (C) →</a></li>
+        <li><a href="./d-reference.html">핵심 함수 사전 (D) →</a></li>
+      </ul>
+    </div>
+    <div class="door">
+      <span class="door-num">03 · 진짜 원본만 보기</span>
+      <h2 class="door-title">원문 아카이브</h2>
+      <p class="door-desc">요약 없이 공식 영문 원문과 GitHub 한국어 문서 저장소를 바로 엽니다.</p>
+      <ul class="door-links">
+        <li><a href="https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs" target="_blank" rel="noopener noreferrer">10초 요약 1,578개 (docs/) ↗</a></li>
+        <li><a href="https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs-full-ko" target="_blank" rel="noopener noreferrer">원문 무생략 전문 번역 ↗</a></li>
+        <li><a href="https://psychtoolbox.org/docs/" target="_blank" rel="noopener noreferrer">공식 영문 원문 ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
   <!-- Quickstart: 1-minute runnable 22-line skeleton -->
   <section class="chapter" id="quickstart">
     <div class="chapter-head">
@@ -714,21 +812,21 @@
       <pre class="code" id="qs-code">PsychDefaultSetup(1);                                          % PTB-3 기본 설정 + UnifyKeyNames
 escKey = KbName('ESCAPE'); spaceKey = KbName('space');
 try
-    [win, rect] = Screen('OpenWindow', max(Screen('Screens')), 128);
-    [cx, cy] = RectCenter(rect); ifi = Screen('GetFlipInterval', win);
-    HideCursor(win);
-    Screen('DrawLines', win, [-15 15 0 0; 0 0 -15 15], 3, 255, [cx cy]);
-    tFix = Screen('Flip', win);                                % 1) 고정점(+) 500ms
-    Screen('FillRect', win, [240 200 60], CenterRectOnPointd([0 0 120 120], cx, cy));
-    tStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);       % 2) 자극 제시 (VBL 동기화)
-    rt = NaN;
+    [window, windowRect] = Screen('OpenWindow', max(Screen('Screens')), 128);
+    [centerX, centerY] = RectCenter(windowRect); ifi = Screen('GetFlipInterval', window);
+    HideCursor(window);
+    Screen('DrawLines', window, [-15 15 0 0; 0 0 -15 15], 3, 255, [centerX centerY]);
+    tFix = Screen('Flip', window);                             % 1) 고정점(+) 500ms
+    Screen('FillRect', window, [240 200 60], CenterRectOnPointd([0 0 120 120], centerX, centerY));
+    tStim = Screen('Flip', window, tFix + 0.5 - 0.5 * ifi);    % 2) 자극 제시 (VBL 동기화)
+    reactionTime = NaN;
     while GetSecs - tStim &lt; 2.0                                % 3) KbCheck 반응시간 측정
-        [down, secs, kc] = KbCheck;
-        if down &amp;&amp; kc(escKey), error('UserExit'); end
-        if down &amp;&amp; kc(spaceKey), rt = secs - tStim; break; end
+        [keyIsDown, secs, keyCode] = KbCheck;
+        if keyIsDown &amp;&amp; keyCode(escKey), error('UserExit'); end
+        if keyIsDown &amp;&amp; keyCode(spaceKey), reactionTime = secs - tStim; break; end
     end
     KbReleaseWait;
-    writetable(table(1, round(rt * 1000, 1), 'VariableNames', {'trial', 'rt_ms'}), 'quickstart_rt.csv');
+    writetable(table(1, round(reactionTime * 1000, 1), 'VariableNames', {'trial', 'rt_ms'}), 'quickstart_rt.csv');
     ShowCursor; sca;                                           % 4) CSV 저장 후 안전 종료
 catch err
     ShowCursor; sca; rethrow(err);                             % 오류 시 창·커서 안전 복구
@@ -853,7 +951,7 @@ end</pre>
 
       <pre class="code" id="sim-code"></pre>
     </div>
-    <a class="deep-link" href="./c-paradigms.html">Stroop · Posner · Visual Search · Stepping Feet 4과제 파라미터 직접 돌려 보기 (CogExp Studio) →</a>
+    <a class="deep-link" href="./c-paradigms.html">Stroop · Posner · Visual Search 3과제 파라미터 직접 돌려 보기 (CogExp Studio) →</a>
   </section>
 
   <!-- Chapter 4: Top 5 Pitfalls -->
@@ -862,7 +960,6 @@ end</pre>
     <p class="lead">평소에는 접어 두었습니다. 과제하다 막혔을 때 해당 증상만 펼쳐 보세요.</p>
 
     <div class="pitfalls" id="pitfall-list"></div>
-    <a class="deep-link" href="./e-clinic.html">초보자 대표 버그 10종 라이브 비교 및 진단 퀴즈 풀기 (PTB Debug Clinic) →</a>
   </section>
 
   <footer>
@@ -875,11 +972,10 @@ end</pre>
     </div>
     <div class="archive-links">
       <span>심화 도구 바로가기:</span>
-      <a href="./a-pipeline.html">A. 조립실</a>
+      <a href="./a-pipeline.html">A. 노드 캔버스</a>
       <a href="./b-ontology.html">B. 온톨로지</a>
       <a href="./c-paradigms.html">C. 인지과제</a>
       <a href="./d-reference.html">D. 48함수 사전</a>
-      <a href="./e-clinic.html">E. 버그 클리닉</a>
     </div>
   </footer>
 </main>
@@ -893,25 +989,25 @@ end</pre>
       visual: "회색 실험 창",
       visualStyle: "font-size:15px;opacity:0.9;",
       caption: "배경 RGB [128 128 128]",
-      code: "PsychDefaultSetup(1);\ntry\n    [win, rect] = Screen('OpenWindow', 0, [128 128 128]);\n    [cx, cy] = RectCenter(rect);\ncatch err\n    sca; rethrow(err);\nend",
-      why: "실험 창을 열고 중심 좌표(cx, cy)를 받아 둡니다. try-catch로 감싸야 에러가 나도 화면이 안전하게 닫힙니다.",
+      code: "PsychDefaultSetup(1);\ntry\n    [window, windowRect] = Screen('OpenWindow', 0, [128 128 128]);\n    [centerX, centerY] = RectCenter(windowRect);\ncatch err\n    sca; rethrow(err);\nend",
+      why: "실험 창을 열고 중심 좌표(centerX, centerY)를 받아 둡니다. try-catch로 감싸야 에러가 나도 화면이 안전하게 닫힙니다.",
       trap: "try-catch 없이 코드를 돌리다 오타가 나면 전체화면이 닫히지 않아 MATLAB 조작이 막힙니다."
     },
     {
       title: "고정점 (+) 그리기 — DrawLines",
       visual: "+",
       visualStyle: "font-size:40px;font-weight:400;",
-      caption: "화면 정중앙 (cx, cy)",
-      code: "fixCoords = [-15 15 0 0; 0 0 -15 15];\nScreen('DrawLines', win, fixCoords, 3, [255 255 255], [cx cy]);",
+      caption: "화면 정중앙 (centerX, centerY)",
+      code: "fixCoords = [-15 15 0 0; 0 0 -15 15];\nScreen('DrawLines', window, fixCoords, 3, [255 255 255], [centerX centerY]);",
       why: "참가자의 시선을 화면 중앙에 모아 다음 자극 위치를 공정하게 비교할 수 있게 합니다.",
-      trap: "마지막 인자 [cx cy]를 빼먹으면 화면 중앙이 아니라 왼쪽 위 모서리 (0, 0)에 그려집니다."
+      trap: "마지막 인자 [centerX centerY]를 빼먹으면 화면 중앙이 아니라 왼쪽 위 모서리 (0, 0)에 그려집니다."
     },
     {
       title: "자극 만들기 — FillRect / MakeTexture",
       visual: "■  ■",
       visualStyle: "font-size:30px;letter-spacing:10px;",
       caption: "백버퍼에 미리 준비",
-      code: "tex = Screen('MakeTexture', win, imgMatrix); % 루프 밖 1회\nScreen('DrawTexture', win, tex, [], dstRect);",
+      code: "tex = Screen('MakeTexture', window, imgMatrix); % 루프 밖 1회\nScreen('DrawTexture', window, tex, [], dstRect);",
       why: "도형은 FillRect/FillOval로, 사진이나 격자(Grating)는 MakeTexture로 GPU에 올려 빠르게 그립니다.",
       trap: "매 시행 루프 안에서 imread와 MakeTexture를 반복 호출하면 메모리가 새고 화면이 버벅거립니다."
     },
@@ -920,7 +1016,7 @@ end</pre>
       visual: "FLIP →",
       visualStyle: "font-size:20px;letter-spacing:0.06em;",
       caption: "수직 귀선(VBL) 시점 기록",
-      code: "ifi = Screen('GetFlipInterval', win);\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);",
+      code: "ifi = Screen('GetFlipInterval', window);\ntStim = Screen('Flip', window, tFix + 0.5 - 0.5 * ifi);",
       why: "그리기 함수는 보이지 않는 백버퍼에만 그립니다. Flip을 호출하는 순간 화면에 나타나며 정확한 시작 시점(tStim)을 돌려줍니다.",
       trap: "DrawTexture만 부르고 Flip을 빼먹으면 화면이 회색 그대로 멈춰 있는 것처럼 보입니다."
     },
@@ -929,8 +1025,8 @@ end</pre>
       visual: "RT = 482 ms",
       visualStyle: "font-size:18px;font-family:monospace;",
       caption: "secs - tStim",
-      code: "while GetSecs - tStim < 2.0\n    [down, secs, kc] = KbCheck;\n    if down && kc(escKey), error('Exit'); end\n    if down && (kc(leftKey) || kc(rightKey))\n        rt = secs - tStim; break;\n    end\nend\nwritetable(resultTable, sprintf('sub_%s.csv', subId));",
-      why: "키가 눌린 시각(secs)에서 자극 시작 시점(tStim)을 빼서 반응시간(RT)을 계산하고 표로 저장합니다.",
+      code: "while GetSecs - tStim < 2.0\n    [keyIsDown, secs, keyCode] = KbCheck;\n    if keyIsDown && keyCode(escKey), error('Exit'); end\n    if keyIsDown && (keyCode(leftKey) || keyCode(rightKey))\n        reactionTime = secs - tStim; break;\n    end\nend\nwritetable(resultTable, sprintf('sub_%s.csv', subId));",
+      why: "키가 눌린 시각(secs)에서 자극 시작 시점(tStim)을 빼서 반응시간(reactionTime)을 계산하고 표로 저장합니다.",
       trap: "응답 후 KbReleaseWait를 넣지 않으면 손가락을 떼기 전에 다음 시행 응답으로 연속 입력됩니다."
     }
   ];
@@ -1025,14 +1121,14 @@ end</pre>
   const ontoData = {
     window: {
       fns: [
-        { id: "OpenWindow", title: "Screen('OpenWindow')", desc: "실험용 온스크린 창을 열고 창 번호(win)와 해상도 사각형(rect)을 반환합니다.",
-          snippet: "[win, rect] = Screen('OpenWindow', screenNum, gray);", pairs: ["RectCenter", "Flip", "Close"],
+        { id: "OpenWindow", title: "Screen('OpenWindow')", desc: "실험용 온스크린 창을 열고 창 번호(window)와 해상도 사각형(windowRect)을 반환합니다.",
+          snippet: "[window, windowRect] = Screen('OpenWindow', screenNum, gray);", pairs: ["RectCenter", "Flip", "Close"],
           url: "https://psychtoolbox.org/docs/Screen-OpenWindow" },
-        { id: "RectCenter", title: "RectCenter / CenterRectOnPointd", desc: "창의 정중앙 좌표(cx, cy)를 구하거나, 사각형 자극을 원하는 점에 정확히 맞춥니다.",
-          snippet: "[cx, cy] = RectCenter(rect);\ndstRect = CenterRectOnPointd([0 0 60 60], cx, cy);", pairs: ["OpenWindow", "FillRect"],
+        { id: "RectCenter", title: "RectCenter / CenterRectOnPointd", desc: "창의 정중앙 좌표(centerX, centerY)를 구하거나, 사각형 자극을 원하는 점에 정확히 맞춥니다.",
+          snippet: "[centerX, centerY] = RectCenter(windowRect);\ndstRect = CenterRectOnPointd([0 0 60 60], centerX, centerY);", pairs: ["OpenWindow", "FillRect"],
           url: "https://psychtoolbox.org/docs/RectCenter" },
         { id: "BlendFunction", title: "Screen('BlendFunction')", desc: "투명도(알파 채널)와 선·원 안티앨리어싱을 켭니다. 창을 연 직후 한 번 설정합니다.",
-          snippet: "Screen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');", pairs: ["OpenWindow", "DrawLines"],
+          snippet: "Screen('BlendFunction', window, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');", pairs: ["OpenWindow", "DrawLines"],
           url: "https://psychtoolbox.org/docs/Screen-BlendFunction" },
         { id: "Close", title: "sca / Screen('CloseAll')", desc: "열려 있는 모든 PTB 창과 텍스처를 닫고 숨긴 커서를 복구합니다.",
           snippet: "ShowCursor; sca;", pairs: ["OpenWindow"],
@@ -1042,26 +1138,26 @@ end</pre>
     stim: {
       fns: [
         { id: "FillRect", title: "Screen('FillRect')", desc: "지정한 [left top right bottom] 사각형 영역을 단색으로 채웁니다. 여러 사각형을 한 번에 그릴 수도 있습니다.",
-          snippet: "Screen('FillRect', win, [0 0 180], [100 100 180 140]);", pairs: ["RectCenter", "Flip"],
+          snippet: "Screen('FillRect', window, [0 0 180], [100 100 180 140]);", pairs: ["RectCenter", "Flip"],
           url: "https://psychtoolbox.org/docs/Screen-FillRect" },
         { id: "DrawLines", title: "Screen('DrawLines')", desc: "고정점(+)이나 선분 패턴을 그립니다. 좌표 행렬은 2행(x; y)이며 2열이 선분 1개입니다.",
-          snippet: "Screen('DrawLines', win, [-15 15 0 0; 0 0 -15 15], 3, 255, [cx cy]);", pairs: ["BlendFunction", "Flip"],
+          snippet: "Screen('DrawLines', window, [-15 15 0 0; 0 0 -15 15], 3, 255, [centerX centerY]);", pairs: ["BlendFunction", "Flip"],
           url: "https://psychtoolbox.org/docs/Screen-DrawLines" },
         { id: "MakeTexture", title: "Screen('MakeTexture') + DrawTexture", desc: "사진(imread)이나 수식으로 만든 격자 행렬을 GPU 텍스처로 변환해 회전·크기 조절하며 그립니다.",
-          snippet: "tex = Screen('MakeTexture', win, img);\nScreen('DrawTexture', win, tex, [], dstRect, angle);", pairs: ["Flip", "Close"],
+          snippet: "tex = Screen('MakeTexture', window, img);\nScreen('DrawTexture', window, tex, [], dstRect, angle);", pairs: ["Flip", "Close"],
           url: "https://psychtoolbox.org/docs/Screen-MakeTexture" },
         { id: "DrawFormattedText", title: "DrawFormattedText", desc: "안내문, 단어 자극(Stroop), 피드백 문구를 화면 중앙 정렬과 줄바꿈(\\n)으로 깔끔하게 표시합니다.",
-          snippet: "Screen('TextSize', win, 32);\nDrawFormattedText(win, '준비가 되면 스페이스바를 누르세요', 'center', 'center', 255);", pairs: ["Flip", "KbCheck"],
+          snippet: "Screen('TextSize', window, 32);\nDrawFormattedText(window, '준비가 되면 스페이스바를 누르세요', 'center', 'center', 255);", pairs: ["Flip", "KbCheck"],
           url: "https://psychtoolbox.org/docs/DrawFormattedText" }
       ]
     },
     timing: {
       fns: [
         { id: "Flip", title: "Screen('Flip')", desc: "백버퍼에 그린 자극을 다음 수직 귀선(VBL)에 맞춰 실제 화면으로 내보내고 제시 시각을 돌려줍니다.",
-          snippet: "tStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);", pairs: ["GetFlipInterval", "GetSecs"],
+          snippet: "tStim = Screen('Flip', window, tFix + 0.5 - 0.5 * ifi);", pairs: ["GetFlipInterval", "GetSecs"],
           url: "https://psychtoolbox.org/docs/Screen-Flip" },
         { id: "GetFlipInterval", title: "Screen('GetFlipInterval')", desc: "모니터 1프레임 간격(예: 60Hz ≈ 0.0167초)을 측정해 예약 Flip의 0.5프레임 여유값에 씁니다.",
-          snippet: "ifi = Screen('GetFlipInterval', win);", pairs: ["Flip", "OpenWindow"],
+          snippet: "ifi = Screen('GetFlipInterval', window);", pairs: ["Flip", "OpenWindow"],
           url: "https://psychtoolbox.org/docs/Screen-GetFlipInterval" },
         { id: "GetSecs", title: "GetSecs", desc: "고해상도 현재 시각(초)을 반환합니다. 응답 제한시간(2초) 체크와 반응시간 계산의 기준 시계입니다.",
           snippet: "if GetSecs - tStim >= 2.0, break; end", pairs: ["Flip", "KbCheck"],
@@ -1082,8 +1178,8 @@ end</pre>
         { id: "KbReleaseWait", title: "KbReleaseWait", desc: "참가자가 누른 키에서 손을 뗄 때까지 기다려 다음 시행으로 입력이 번지는 것을 막습니다.",
           snippet: "KbReleaseWait;", pairs: ["KbCheck"],
           url: "https://psychtoolbox.org/docs/KbReleaseWait" },
-        { id: "writetable", title: "table + writetable (MATLAB)", desc: "시행 번호, 조건, 반응 키, RT, 정답 여부를 표로 묶어 CSV 파일로 저장합니다.",
-          snippet: "T = table(trial, cond, resp, rt, acc);\nwritetable(T, ['sub_' subId '.csv']);", pairs: ["KbCheck", "GetSecs"],
+        { id: "writetable", title: "table + writetable (MATLAB)", desc: "시행 번호, 조건, 반응 키, reactionTime, 정답 여부를 표로 묶어 CSV 파일로 저장합니다.",
+          snippet: "T = table(trial, cond, resp, reactionTime, acc);\nwritetable(T, ['sub_' subId '.csv']);", pairs: ["KbCheck", "GetSecs"],
           url: "https://www.mathworks.com/help/matlab/ref/writetable.html" }
       ]
     }
@@ -1142,19 +1238,19 @@ end</pre>
   const simData = {
     stroop: [
       { name: "1. 고정점 (500ms)", html: '<span style="font-size:40px;font-weight:400;">+</span>',
-        code: "Screen('DrawLines', win, fixCoords, 3, 255, [cx cy]);\ntFix = Screen('Flip', win);" },
+        code: "Screen('DrawLines', window, fixCoords, 3, 255, [centerX centerY]);\ntFix = Screen('Flip', window);" },
       { name: "2. 단어 자극 + 응답", html: '<span style="font-size:38px;font-weight:800;color:#60a5fa;">빨강</span>',
-        code: "DrawFormattedText(win, '빨강', 'center', 'center', [60 130 246]);\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);" },
+        code: "DrawFormattedText(window, '빨강', 'center', 'center', [60 130 246]);\ntStim = Screen('Flip', window, tFix + 0.5 - 0.5*ifi);" },
       { name: "3. 피드백 (300ms)", html: '<span style="font-size:24px;font-weight:700;color:#86efac;">Correct! (495 ms)</span>',
-        code: "DrawFormattedText(win, 'Correct!', 'center', 'center', [134 239 172]);\nScreen('Flip', win);" }
+        code: "DrawFormattedText(window, 'Correct!', 'center', 'center', [134 239 172]);\nScreen('Flip', window);" }
     ],
     search: [
       { name: "1. 고정점 (500ms)", html: '<span style="font-size:40px;font-weight:400;">+</span>',
-        code: "Screen('DrawLines', win, fixCoords, 3, 255, [cx cy]);\ntFix = Screen('Flip', win);" },
+        code: "Screen('DrawLines', window, fixCoords, 3, 255, [centerX centerY]);\ntFix = Screen('Flip', window);" },
       { name: "2. L/T 탐색 화면", html: '<svg width="240" height="140" viewBox="0 0 240 140" aria-label="Visual Search 자극"><g stroke="#111" stroke-width="3" fill="none" stroke-linecap="square"><path d="M25 22v16h14"/><path d="M84 35h-14v-16"/><path d="M160 22v16h-14"/><path d="M208 38v-16h14"/><path d="M36 96v16h14"/><path d="M98 110v-16h-14"/><path d="M150 94h14v16"/><path d="M206 102h16M214 94v16" stroke="#111"/></g><circle cx="214" cy="102" r="15" stroke="#fde047" stroke-width="2" fill="none" stroke-dasharray="4 3"/></svg>',
-        code: "% L 15개 + T 1개를 사분면별 4개씩(jitter 적용) 그리기\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);" },
+        code: "% L 15개 + T 1개를 사분면별 4개씩(jitter 적용) 그리기\ntStim = Screen('Flip', window, tFix + 0.5 - 0.5*ifi);" },
       { name: "3. 피드백 (250ms)", html: '<span style="font-size:24px;font-weight:700;color:#86efac;">Correct!</span>',
-        code: "DrawFormattedText(win, feedbackText, 'center', 'center', 255);\nScreen('Flip', win);" }
+        code: "DrawFormattedText(window, feedbackText, 'center', 'center', 255);\nScreen('Flip', window);" }
     ]
   };
   let curSim = 'stroop', curPhase = 0, simTimer = null;
@@ -1211,26 +1307,26 @@ end</pre>
   const pitfalls = [
     {
       q: "자극을 그렸는데 회색 화면만 나오고 아무것도 안 보입니다.",
-      bad: "Screen('FillRect', win, 255, rect);\nWaitSecs(2);",
-      good: "Screen('FillRect', win, 255, rect);\nScreen('Flip', win);\nWaitSecs(2);",
+      bad: "Screen('FillRect', window, 255, stimRect);\nWaitSecs(2);",
+      good: "Screen('FillRect', window, 255, stimRect);\nScreen('Flip', window);\nWaitSecs(2);",
       why: "FillRect·DrawTexture는 보이지 않는 백버퍼에만 그립니다. 반드시 Flip을 불러야 모니터에 나타납니다."
     },
     {
       q: "코드에 오타가 나면 전체화면이 안 닫히고 멈춥니다.",
-      bad: "[win, rect] = Screen('OpenWindow', 0, 128);\n% 중간에 에러 나면 창이 남음",
-      good: "try\n  [win, rect] = Screen('OpenWindow', 0, 128);\ncatch err\n  ShowCursor; sca; rethrow(err);\nend",
+      bad: "[window, windowRect] = Screen('OpenWindow', 0, 128);\n% 중간에 에러 나면 창이 남음",
+      good: "try\n  [window, windowRect] = Screen('OpenWindow', 0, 128);\ncatch err\n  ShowCursor; sca; rethrow(err);\nend",
       why: "try-catch 안에 sca와 ShowCursor를 넣어 두면 어떤 에러가 나도 즉시 바탕화면으로 빠져나옵니다."
     },
     {
       q: "키를 한 번 눌렀는데 다음 3~4개 시행이 한꺼번에 넘어갑니다.",
-      bad: "while true\n  [down,~,kc] = KbCheck;\n  if down, break; end\nend",
-      good: "while true\n  [down,~,kc] = KbCheck;\n  if down, break; end\nend\nKbReleaseWait;",
+      bad: "while true\n  [keyIsDown, ~, keyCode] = KbCheck;\n  if keyIsDown, break; end\nend",
+      good: "while true\n  [keyIsDown, ~, keyCode] = KbCheck;\n  if keyIsDown, break; end\nend\nKbReleaseWait;",
       why: "while 루프는 1초에 수천 번 돕니다. 손가락을 뗄 때까지 기다리는 KbReleaseWait를 꼭 뒤에 붙이세요."
     },
     {
       q: "사각형이 자꾸 이상한 위치에 그려지거나 에러가 납니다.",
-      bad: "% [x, y, width, height]로 착각\nrect = [100, 100, 60, 40];",
-      good: "% PTB는 항상 [left, top, right, bottom]\nrect = [100, 100, 160, 140];",
+      bad: "% [x, y, width, height]로 착각\nstimRect = [100, 100, 60, 40];",
+      good: "% PTB는 항상 [left, top, right, bottom]\nstimRect = [100, 100, 160, 140];",
       why: "PTB 사각형 좌표는 너비·높이가 아니라 왼쪽·위·오른쪽·아래 끝 좌표입니다. CenterRectOnPointd를 쓰면 덜 헷갈립니다."
     },
     {

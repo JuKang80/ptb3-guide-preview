@@ -1120,7 +1120,7 @@
 
 </head>
 <body>
-<div class="gh-topbar"><a href="./index.html">← 입문 홈으로</a><span>시안 D · PTB-3 Docs Studio (핵심 48함수 사전)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="">B. 온톨로지</a><a href="./c-paradigms.html" class="">C. 인지과제</a><a href="./d-reference.html" class="cur">D. 사전</a><a href="./e-clinic.html" class="">E. 클리닉</a></div></div>
+<div class="gh-topbar"><a href="./index.html">← 입문 홈으로</a><span>시안 D · PTB-3 Docs Studio (핵심 48함수 사전)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="">B. 온톨로지</a><a href="./c-paradigms.html" class="">C. 인지과제</a><a href="./d-reference.html" class="cur">D. 사전</a></div></div>
 
 <div class="studio" id="studio-root">
   <!-- Top Command Bar -->
@@ -1311,7 +1311,7 @@
       ],
       args: [
         { name: 'screenNumbers', role: 'ret', type: '정수 배열', def: '반환값', val: '[0] 또는 [0 1]', desc: '사용 가능한 화면 번호 목록입니다. 보통 0이 메인(또는 통합 데스크톱), 1 이상이 보조 모니터입니다.' },
-        { name: 'physicalDisplays', role: 'opt', type: '0 또는 1', def: '생략', val: '생략 권장', desc: '논리 화면 대신 물리 디스플레이 목록을 조회할 때 쓰는 선택 플래그입니다. 일반 실험에서는 생략합니다.' }
+        { name: 'physicalDisplays', role: 'opt', type: '0 또는 1', def: '생략', val: '기본 생략', desc: '논리 화면 대신 물리 디스플레이 목록을 조회할 때 쓰는 선택 플래그입니다. 일반 실험에서는 생략합니다.' }
       ],
       beforeTitle: '모니터 번호를 1로 고정(하드코딩)',
       beforeCode: "% 노트북(단일 화면)에서 돌리면 즉시 에러 발생!\n[win, rect] = Screen('OpenWindow', 1, 128);",
@@ -1503,7 +1503,7 @@
         'UseRetinaResolution을 부분 창 모드와 함께 쓰면 반환된 winRect 크기가 요청한 rect와 다를 수 있으니 좌표는 반드시 반환값 winRect 기준으로 계산하세요.'
       ],
       tips: [
-        'PsychDefaultSetup(2)를 호출한 뒤에는 Screen(\'OpenWindow\')보다 PsychImaging(\'OpenWindow\', ...)가 공식 권장 패턴입니다.'
+        'PsychDefaultSetup(2)를 호출한 뒤에는 Screen(\'OpenWindow\')보다 PsychImaging(\'OpenWindow\', ...)가 공식 기본 패턴입니다.'
       ],
       related: ['open-window', 'psych-default-setup', 'color-range', 'screen-rect']
     },
@@ -2324,7 +2324,7 @@
         { name: '[vbl, onset, flipT, missed]', role: 'ret', type: '초(sec) & 상태값', def: '반환값', val: 'vbl 또는 [vbl, tOnset]', desc: 'vbl은 수직 귀선 시작 시각, onset은 자극 제시 시각 추정치입니다. missed > 0이면 목표 프레임을 놓쳤다는 경고 신호입니다.' },
         { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '화면 버퍼를 교체할 온스크린 창 핸들입니다.' },
         { name: 'when', role: 'warn', type: 'GetSecs 목표 시각', def: '즉시(다음 VBL)', val: 'tFix + 0.5 - 0.5 * ifi', desc: '자극을 띄울 목표 시각입니다. 반 프레임(0.5*ifi) 일찍 예약해야 정확히 다음 VBL에 맞춰 깔끔하게 전환됩니다.' },
-        { name: 'dontclear', role: 'opt', type: '0, 1, 2', def: '0 (자동 지움)', val: '0 (기본 권장)', desc: '0이면 Flip 후 백버퍼가 배경색으로 깨끗이 비워집니다. 1은 이전 그림을 남겨 덧그릴 때 씁니다.' },
+        { name: 'dontclear', role: 'opt', type: '0, 1, 2', def: '0 (자동 지움)', val: '0 (기본 예시)', desc: '0이면 Flip 후 백버퍼가 배경색으로 깨끗이 비워집니다. 1은 이전 그림을 남겨 덧그릴 때 씁니다.' },
         { name: 'dontsync', role: 'opt', type: '0, 1, 2', def: '0 (VBL 동기)', val: '0 (절대 변경 주의)', desc: '0은 수직 귀선에 동기화합니다. 2로 끄면 화면 찢어짐과 타이밍 붕괴가 일어나므로 일반 실험에선 건드리지 마세요.' }
       ],
       beforeTitle: 'WaitSecs로 기다린 뒤 즉시 Flip → 프레임 오차 누적',
@@ -2797,7 +2797,7 @@
       beforeCode: "PsychDefaultSetup(2); % 색상 0~1 모드 켜짐!\n[win, rect] = PsychImaging('OpenWindow', 0, 128); % 128→1.0 흰 화면!\nScreen('FillRect', win, [128 128 128], box); % 흰 사각형!",
       beforeWhy: 'featureLevel=2는 0~1 범위를 쓰므로 0~255 숫자를 넣으면 전부 최대 밝기(흰색)로 날아가 버립니다.',
       afterTitle: '초보 입문은 Setup(1)+0~255, 고급 파이프라인은 Setup(2)+0~1로 통일',
-      afterCode: "% 입문·일반 과제 추천: 0~255 직관 색상 유지\nsca; close all; clear;\nPsychDefaultSetup(1);\n[win, winRect] = Screen('OpenWindow', max(Screen('Screens')), [128 128 128]);",
+      afterCode: "% 입문·일반 과제 기본 예시: 0~255 직관 색상 유지\nsca; close all; clear;\nPsychDefaultSetup(1);\n[win, winRect] = Screen('OpenWindow', max(Screen('Screens')), [128 128 128]);",
       afterWhy: 'featureLevel=1은 OpenGL 검증과 키 이름 OS 통일은 챙기면서 익숙한 0~255 색상 체계를 그대로 유지합니다.',
       snippet: "sca; close all; clear;\nPsychDefaultSetup(1); % AssertOpenGL + UnifyKeyNames (색상 0~255)",
       mistakes: [
@@ -2895,7 +2895,7 @@
         { name: 'ListenChar(0)', role: 'req', type: '키보드 복구', def: '필수 정리', val: 'ListenChar(0)', desc: '억제했던 MATLAB 명령창 키 입력을 즉시 되살립니다.' },
         { name: 'ShowCursor; Priority(0)', role: 'req', type: '커서·우선순위 복구', def: '필수 정리', val: 'ShowCursor; Priority(0)', desc: '숨긴 마우스 커서와 실시간 우선순위를 기본값으로 복원합니다.' },
         { name: 'sca', role: 'req', type: '모든 창 닫기', def: '필수 정리', val: 'sca', desc: '열려 있던 전체화면 창과 모든 텍스처를 강제 해제해 바탕화면으로 돌아옵니다.' },
-        { name: 'rethrow(err)', role: 'warn', type: '오류 재출력', def: '권장', val: 'rethrow(err) / psychrethrow(psychlasterror)', desc: '창을 닫은 뒤 원래 어느 줄에서 왜 에러가 났는지 명령창에 빨간 스택 트레이스로 보여 줍니다.' }
+        { name: 'rethrow(err)', role: 'warn', type: '오류 재출력', def: '기본 예시', val: 'rethrow(err) / psychrethrow(psychlasterror)', desc: '창을 닫은 뒤 원래 어느 줄에서 왜 에러가 났는지 명령창에 빨간 스택 트레이스로 보여 줍니다.' }
       ],
       beforeTitle: 'try/catch 없이 실행 → 에러 순간 전체화면 고정 & 원인 미확인',
       beforeCode: "[win, rect] = Screen('OpenWindow', 0, 128);\nHideCursor; ListenChar(2);\n% 여기서 오타 에러 발생 → 화면 갇힘 + 커서 없음 + 키보드 먹통!\nScreen('FilRect', win, 255);",
@@ -3347,7 +3347,7 @@
       `<section class="card">` +
         `<div class="sec-head">` +
           `<h3 class="sec-title">인자 해부 (Visual Argument Anatomy)</h3>` +
-          `<span class="sec-hint">색상 칩을 클릭하면 인자 설명과 초보자 추천값이 바뀝니다</span>` +
+          `<span class="sec-hint">색상 칩을 클릭하면 인자 설명과 자주 쓰는 값이 바뀝니다</span>` +
         `</div>` +
         `<div class="anatomy-sig" role="group" aria-label="함수 시그니처 인자 선택">${sigHtml}</div>` +
         `<div class="anatomy-legend">` +
@@ -3365,7 +3365,7 @@
           `<div class="arg-insp-grid">` +
             `<div><span class="arg-kv-label">자료형 · 형식</span><span class="arg-kv-val"><code>${escHtml(activeArg.type)}</code></span></div>` +
             `<div><span class="arg-kv-label">기본값</span><span class="arg-kv-val"><code>${escHtml(activeArg.def)}</code></span></div>` +
-            `<div><span class="arg-kv-label">초보자 추천값</span><span class="arg-kv-val"><code>${escHtml(activeArg.val)}</code></span></div>` +
+            `<div><span class="arg-kv-label">자주 쓰는 값</span><span class="arg-kv-val"><code>${escHtml(activeArg.val)}</code></span></div>` +
           `</div>` +
         `</div>` +
       `</section>` +

@@ -1023,7 +1023,7 @@
 
 </head>
 <body>
-<div class="gh-topbar"><a href="./index.html">← 입문 홈으로</a><span>시안 C · CogExp Studio (대표 인지과제 역설계실)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="">B. 온톨로지</a><a href="./c-paradigms.html" class="cur">C. 인지과제</a><a href="./d-reference.html" class="">D. 사전</a><a href="./e-clinic.html" class="">E. 클리닉</a></div></div>
+<div class="gh-topbar"><a href="./index.html">← 입문 홈으로</a><span>시안 C · CogExp Studio (대표 인지과제 역설계실)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="">B. 온톨로지</a><a href="./c-paradigms.html" class="cur">C. 인지과제</a><a href="./d-reference.html" class="">D. 사전</a></div></div>
 
 <div class="studio-root" id="studioRoot">
 
@@ -1044,7 +1044,7 @@
           <span class="brand-pill">대표 인지과제 역설계 시뮬레이터</span>
           <span class="brand-pill">Pure PTB-3</span>
         </h1>
-        <p>4종 대표 인지실험을 직접 체험하고, 각 시행(Trial) 단계의 Psychtoolbox-3 (<code>Screen</code>) 코드를 실시간으로 해부합니다.</p>
+        <p>3종 대표 인지실험을 직접 체험하고, 각 시행(Trial) 단계의 Psychtoolbox-3 (<code>Screen</code>) 코드를 실시간으로 해부합니다.</p>
       </div>
     </div>
     <div class="header-telemetry">
@@ -1054,7 +1054,7 @@
     </div>
   </header>
 
-  <!-- 4 Interactive Cognitive Paradigm Tabs -->
+  <!-- 3 Interactive Cognitive Paradigm Tabs -->
   <nav class="paradigm-bar" role="tablist" aria-label="인지과제 패러다임 선택" id="paradigmTablist">
     <button type="button" class="paradigm-tab" role="tab" id="tab-stroop" data-paradigm="stroop" aria-selected="true" tabindex="0">
       <span class="tab-num">1</span>
@@ -1070,11 +1070,6 @@
       <span class="tab-num">3</span>
       <span>Visual Search (L/T)</span>
       <span class="tab-sub">10×10 · Rich/Sparse</span>
-    </button>
-    <button type="button" class="paradigm-tab" role="tab" id="tab-stepping" data-paradigm="stepping" aria-selected="false" tabindex="-1">
-      <span class="tab-num">4</span>
-      <span>Stepping Feet 착시</span>
-      <span class="tab-sub">격자 대비 · Wiggle</span>
     </button>
   </nav>
 
@@ -1151,7 +1146,7 @@
           <h2 class="panel-title">🧬 코드 해부 (Pure PTB-3) <span class="badge-soft" id="codeStageBadge">Stage 1</span></h2>
           <div class="btn-group">
             <div class="seg-group" role="group" aria-label="코드 주석 표시 모드">
-              <button type="button" class="seg-btn" id="modeCommented" aria-pressed="true">초보자 주석 보기</button>
+              <button type="button" class="seg-btn" id="modeCommented" aria-pressed="true">주석 포함 코드</button>
               <button type="button" class="seg-btn" id="modeClean" aria-pressed="false">제출용 깔끔 코드</button>
             </div>
             <button type="button" class="btn btn-sm" id="btnCopyCode">📋 복사</button>
@@ -1263,7 +1258,7 @@
       name: "Screen('FillPoly')",
       source: 'docs/Screen/FillPoly.md',
       sig: "Screen('FillPoly', w [, color], pointList [, isConvex]);",
-      summary: '각 행이 꼭짓점 (x, y)인 pointList 다각형 내부를 채웁니다. Wiggle 착시의 평행사변형처럼 기울어진 블록을 그릴 때 사용합니다.',
+      summary: '각 행이 꼭짓점 (x, y)인 pointList 다각형 내부를 채웁니다. 화살표나 기울어진 도형 같은 다각형 자극을 그릴 때 사용합니다.',
       caution: '오목(concave) 다각형은 볼록 다각형보다 30배 이상, 자기교차 다각형은 2000배 이상 느립니다. 평행사변형처럼 볼록함이 확실할 때는 반드시 isConvex = 1을 넘겨 검사를 생략하세요.'
     },
     TextSize: {
@@ -1320,7 +1315,7 @@
       source: 'docs/PsychBasic/WaitSecs.md',
       sig: "WaitSecs('UntilTime', targetTime);",
       summary: '지정 시간 또는 절대 시각까지 약 1ms 수준 정밀도로 대기합니다. \'UntilTime\' 형식은 오차가 누적되지 않는 무드리프트(drift-free) 대기입니다.',
-      caution: 'macOS와 Windows MATLAB에서는 WaitSecs 대기 중 Ctrl-C 중단 키가 무시되므로 과도하게 긴 대기 시간을 넘기지 말고 짧은 루프 + ESC 확인을 권장합니다.'
+      caution: 'macOS와 Windows MATLAB에서는 WaitSecs 대기 중 Ctrl-C 중단 키가 무시되므로 과도하게 긴 대기 시간을 넘기지 말고 짧은 루프 + ESC 확인 방식을 사용합니다.'
     },
     MakeTexture: {
       name: "Screen('MakeTexture')",
@@ -1334,7 +1329,7 @@
       source: 'docs/PsychBasic/Priority.md',
       sig: "oldPriority = Priority([newPriority]);",
       summary: '스크립트 실행을 실시간(realtime) 스케줄링으로 올려 다른 앱이나 백그라운드 작업이 애니메이션·타이밍에 간섭하는 것을 줄입니다. 종료 시 반드시 Priority(0)으로 복원해야 합니다.',
-      caution: 'Windows에서는 레벨 2가 키보드(Ctrl-Alt-Delete 포함)를 차단할 수 있어 일반적으로 레벨 1이 권장 상한이며, macOS에서는 Flip이나 WaitSecs로 CPU를 양보하지 않으면 커널이 우선순위를 0으로 강등합니다.'
+      caution: 'Windows에서는 레벨 2가 키보드(Ctrl-Alt-Delete 포함)를 차단할 수 있어 일반적으로 레벨 1이 안전 상한이며, macOS에서는 Flip이나 WaitSecs로 CPU를 양보하지 않으면 커널이 우선순위를 0으로 강등합니다.'
     },
     DrawTextures: {
       name: "Screen('DrawTextures')",
@@ -1472,7 +1467,7 @@
           { t: `KbReleaseWait;  % 모든 키가 떼어질 때까지 대기`, hl: true },
           { t: `WaitSecs('UntilTime', vblITI + 0.500);  % 무드리프트(drift-free) 절대시각 대기`, hl: true },
           { t: `` },
-          { t: `% 실험 종료 시 반드시 정리 (try/catch 내부 권장)` },
+          { t: `% 실험 종료 시 반드시 정리 (try/catch 내부 배치)` },
           { t: `% RestrictKeysForKbCheck([]); ListenChar(0); sca;` }
         ] : [
           { t: `fbFrames = round(0.600 / ifi);` },
@@ -1812,171 +1807,6 @@
           types: ['str', 'int', 'int', 'W/B', 'Q1-4', 'Q1-4', '0/1', '1-100', 'deg', '0/1', 'float']
         }
       }
-    },
-
-    stepping: {
-      id: 'stepping',
-      title: 'Stepping Feet 착시',
-      fnRefs: ['OpenWindow', 'GetFlipInterval', 'FillRect', 'FillPoly', 'Flip', 'KbCheck', 'Priority'],
-      stages: [
-        { id: 'setup',   name: '격자 & 기하 설정',     duration: () => 2200 },
-        { id: 'loop',    name: '등속 Flip 애니메이션',  duration: () => 5000 },
-        { id: 'analyze', name: '대비 착시 벡터 해부',   duration: () => 5000 },
-        { id: 'exit',    name: 'ESC 감지 & 안전 종료',  duration: () => 2200 }
-      ],
-      buildCode(p, st, stageIdx, commented) {
-        const bw = p.barWidth;
-        const fw = p.feetWidth;
-        const spd = p.speed.toFixed(1);
-        const ratio = (fw / bw).toFixed(2);
-        const isWiggle = p.shapeMode === 'wiggle';
-        const parityNote = Math.abs((fw / bw) - Math.round(fw / bw)) < 0.25
-          ? (Math.round(fw / bw) % 2 === 0 ? '짝수 배 → 교대 보행(Stepping)' : '홀수 배 → 지렁이 수축·이완(Worm)')
-          : '비정수 배 → 위상 혼합 착시';
-
-        if (stageIdx === 0) {
-          return commented ? [
-            { t: `% [Stage 1] 수직 흑백 격자(4xN FillRect 행렬) & 블록 기하 설정`, hl: true },
-            { t: `barWidth  = ${bw};   % 수직 줄무늬 폭 (px)`, hl: true },
-            { t: `feetWidth = ${fw};   % 발(블록) 너비 (비율 ${ratio}x: ${parityNote})`, hl: true },
-            { t: `feetHeight = 32; speedPx = ${spd};  % 프레임당 이동 속도(px/frame)`, hl: true },
-            { t: `` },
-            { t: `% 화면 전체 흑백 수직 바 좌표를 4행 x N열 행렬로 한 번만 사전 계산` },
-            { t: `nBars = ceil(winWidth / barWidth);` },
-            { t: `barRects = zeros(4, nBars); barCols = zeros(3, nBars);` },
-            { t: `for k = 1:nBars`, hl: true },
-            { t: `    x0 = (k - 1) * barWidth;` },
-            { t: `    barRects(:, k) = [x0; 0; x0 + barWidth; winHeight];`, hl: true },
-            { t: `    barCols(:, k)  = mod(k, 2) * [255; 255; 255];  % 검정/흰색 교대`, hl: true },
-            { t: `end` }
-          ] : [
-            { t: `barWidth = ${bw}; feetWidth = ${fw}; feetHeight = 32; speedPx = ${spd};`, hl: true },
-            { t: `nBars = ceil(winWidth / barWidth);` },
-            { t: `barRects = zeros(4, nBars); barCols = zeros(3, nBars);` },
-            { t: `for k = 1:nBars`, hl: true },
-            { t: `    barRects(:, k) = [(k-1)*barWidth; 0; k*barWidth; winHeight];`, hl: true },
-            { t: `    barCols(:, k)  = mod(k, 2) * [255; 255; 255];`, hl: true },
-            { t: `end` }
-          ];
-        }
-        if (stageIdx === 1) {
-          return commented ? [
-            { t: `% [Stage 2] 프레임 동기 등속 애니메이션 루프 (${isWiggle ? 'Wiggle 평행사변형 · FillPoly' : 'Step 직사각형 · FillRect'})`, hl: true },
-            { t: `vbl = Screen('Flip', w);  % 첫 수직 귀선 기준 시각 확보` },
-            { t: `while ~keyCode(escKey)` },
-            { t: `    xPos = xPos + dir * ${spd};  % 두 블록은 매 프레임 완전히 동일한 등속 이동!`, hl: true },
-            { t: `    if xPos > winWidth - margin || xPos < margin, dir = -dir; end` },
-            { t: `` },
-            { t: `    % 1) 배경 수직 격자 전체를 FillRect 1회 호출로 일괄 렌더링` },
-            { t: `    Screen('FillRect', w, barCols, barRects);`, hl: true },
-            isWiggle
-              ? { t: `    % 2) Wiggle 평행사변형: 볼록 다각형이므로 isConvex=1 명시(30배+ 속도 저하 방지)`, hl: true }
-              : { t: `    % 2) 상단 밝은 발(노랑) & 하단 어두운 발(남색)을 4x2 행렬로 동시 그리기`, hl: true },
-            isWiggle
-              ? { t: `    skew = ${bw};  % 줄무늬 1폭만큼 기울여 상·하단 경계 위상차 극대화`, hl: true }
-              : { t: `    topFoot = [xPos, yTop, xPos + ${fw}, yTop + feetHeight];`, hl: true },
-            isWiggle
-              ? { t: `    ptsTop = [xPos+skew yTop; xPos+${fw}+skew yTop; xPos+${fw} yTop+32; xPos yTop+32];`, hl: true }
-              : { t: `    botFoot = [xPos, yBot, xPos + ${fw}, yBot + feetHeight];`, hl: true },
-            isWiggle
-              ? { t: `    Screen('FillPoly', w, [253 224 71], ptsTop, 1);  % isConvex = 1`, hl: true }
-              : { t: `    Screen('FillRect', w, [253 30; 224 58; 71 138], [topFoot' botFoot']);`, hl: true },
-            isWiggle
-              ? { t: `    Screen('FillPoly', w, [30 58 138], ptsBot, 1);   % 하단 평행사변형`, hl: true }
-              : { t: `    % 두 발의 x좌표는 1픽셀도 차이 나지 않음` },
-            { t: `    vbl = Screen('Flip', w, vbl + 0.5 * ifi);  % 매 프레임(60Hz) 무드롭 갱신`, hl: true },
-            { t: `end` }
-          ] : [
-            { t: `vbl = Screen('Flip', w);` },
-            { t: `while ~keyCode(escKey)` },
-            { t: `    xPos = xPos + dir * ${spd};`, hl: true },
-            { t: `    if xPos > winWidth - margin || xPos < margin, dir = -dir; end` },
-            { t: `    Screen('FillRect', w, barCols, barRects);`, hl: true },
-            isWiggle
-              ? { t: `    ptsTop = [xPos+${bw} yTop; xPos+${fw}+${bw} yTop; xPos+${fw} yTop+32; xPos yTop+32];`, hl: true }
-              : { t: `    feetRects = [xPos xPos; yTop yBot; xPos+${fw} xPos+${fw}; yTop+32 yBot+32];`, hl: true },
-            isWiggle
-              ? { t: `    Screen('FillPoly', w, [253 224 71], ptsTop, 1); Screen('FillPoly', w, [30 58 138], ptsBot, 1);`, hl: true }
-              : { t: `    Screen('FillRect', w, [253 30; 224 58; 71 138], feetRects);`, hl: true },
-            { t: `    vbl = Screen('Flip', w, vbl + 0.5 * ifi);`, hl: true },
-            { t: `end` }
-          ];
-        }
-        if (stageIdx === 2) {
-          return commented ? [
-            { t: `% [Stage 3] 대비 기반 지각 속도 변조 (Anstis, 2003 핵심 메커니즘)`, hl: true },
-            { t: `% 물리적 속도 v_phys = ${spd} px/frame은 상수이나, 지각 속도 v_perc ∝ contrast(Edge, Bar)`, hl: true },
-            { t: `leadBarIdx  = floor((xPos + ${fw}) / ${bw});  % 선행 경계(Leading edge)가 밟은 줄무늬`, hl: true },
-            { t: `trailBarIdx = floor(xPos / ${bw});            % 후행 경계(Trailing edge)가 밟은 줄무늬`, hl: true },
-            { t: `` },
-            { t: `% feetWidth / barWidth = ${ratio} (${parityNote})`, hl: true },
-            { t: `% - 짝수 배: 선행/후행 경계가 같은 색 줄무늬를 동시에 통과 → 블록 전체가 멈췄다 급발진` },
-            { t: `% - 홀수 배: 선행=고대비(빠름), 후행=저대비(느림) 교차 → 블록이 늘었다 줄어드는 지렁이 착시!` },
-            { t: `edgePhaseDiff = mod(leadBarIdx - trailBarIdx, 2);  % 0=동위상(Step), 1=역위상(Worm)`, hl: true }
-          ] : [
-            { t: `leadBarIdx  = floor((xPos + ${fw}) / ${bw});`, hl: true },
-            { t: `trailBarIdx = floor(xPos / ${bw});`, hl: true },
-            { t: `edgePhaseDiff = mod(leadBarIdx - trailBarIdx, 2);`, hl: true }
-          ];
-        }
-        return commented ? [
-          { t: `% [Stage 4] 실시간 루프 ESC 감지 & 안전한 자원 해제`, hl: true },
-          { t: `oldPrio = Priority(1);  % 애니메이션 시작 전 실시간 우선순위 확보(Windows 상한 1 권장)`, hl: true },
-          { t: `try` },
-          { t: `    % ... 애니메이션 Flip 루프 ...` },
-          { t: `    [keyIsDown, ~, keyCode] = KbCheck;` },
-          { t: `    if keyIsDown && keyCode(KbName('ESCAPE')), break; end`, hl: true },
-          { t: `catch ME` },
-          { t: `    Priority(0); ShowCursor; sca;  % 오류 시에도 화면·커서·우선순위 원복`, hl: true },
-          { t: `    rethrow(ME);` },
-          { t: `end` },
-          { t: `Priority(0); ShowCursor; sca;`, hl: true }
-        ] : [
-          { t: `Priority(1);`, hl: true },
-          { t: `try` },
-          { t: `    [~, ~, keyCode] = KbCheck;` },
-          { t: `    if keyCode(KbName('ESCAPE')), break; end`, hl: true },
-          { t: `catch ME` },
-          { t: `    Priority(0); ShowCursor; sca; rethrow(ME);`, hl: true },
-          { t: `end` },
-          { t: `Priority(0); ShowCursor; sca;`, hl: true }
-        ];
-      },
-      whyByStage: [
-        [
-          { code: "Screen('FillRect', w, barCols, barRects)", desc: '수직 격자 40~80개를 루프 밖에서 4×N 행렬로 한 번만 조립해 두고, 매 프레임 단일 FillRect 호출로 그려야 60~120Hz 프레임 예산(8~16ms) 안에 여유롭게 끝납니다.' },
-          { code: 'feetWidth / barWidth 정수비', desc: '블록 너비가 줄무늬 폭의 짝수 배면 양쪽 가장자리가 동시에 고대비/저대비를 겪어 "교대 보행"이 되고, 홀수 배면 앞뒤 가장자리가 엇박자로 가속/감속해 "지렁이 효과"가 생깁니다.' }
-        ],
-        [
-          { code: "Screen('FillPoly', w, color, pts, 1)", desc: 'docs/Screen/FillPoly.md 근거: Wiggle 모드의 평행사변형은 볼록 다각형이므로 4번째 인자 isConvex = 1을 반드시 전달해야 내부 볼록성 검사와 오목 분할(>30배 지연)을 피합니다.' },
-          { code: "vbl = Screen('Flip', w, vbl + 0.5 * ifi)", desc: '애니메이션 루프에서 직전 vbl + 0.5*ifi로 다음 귀선을 예약하면 프레임 드롭 없이 1프레임당 정확히 speedPx씩 등속 이동합니다.' }
-        ],
-        [
-          { code: 'Thompson (1982) & Anstis (2003) 대비 속도 착시', desc: '시각계는 고대비 경계의 움직임을 실제보다 빠르게, 저대비 경계를 느리게 지각합니다. 노랑 블록은 흰 줄무늬 위에서(저대비) 멈춘 듯 보이고, 남색 블록은 검정 줄무늬 위에서 멈춘 듯 보입니다.' }
-        ],
-        [
-          { code: 'Priority(1) + try/catch 안전 종료', desc: 'docs/PsychBasic/Priority.md 근거: 실시간 스케줄링으로 프레임 지터를 줄이되, Windows에서는 키보드 차단 위험이 있는 레벨 2 대신 레벨 1을 권장하며 종료 시 반드시 Priority(0)으로 복원합니다.' }
-        ]
-      ],
-      traps: [
-        { title: '1. 수직 격자 줄무늬를 for 루프로 매 프레임 FillRect 호출', desc: '80개 줄무늬를 매 프레임 80번 Screen(\'FillRect\') 호출하면 MATLAB→MEX 호출 오버헤드로 프레임이 밀려 착시가 아니라 진짜 끊김(stutter)이 발생합니다.', fix: '해결: 4×N barRects와 3×N barCols 행렬로 단 1회 FillRect를 호출하거나 MakeTexture 1장으로 사전 렌더링하세요.' },
-        { title: '2. FillPoly에서 isConvex 인자를 생략하는 습관', desc: 'docs/Screen/FillPoly.md에 따르면 오목 다각형 경로로 빠지면 30배 이상 느려집니다. 매 프레임 평행사변형을 그릴 때는 꼭짓점 순서(시계/반시계)를 맞추고 isConvex = 1을 명시해야 합니다.', fix: '해결: 꼭짓점이 자기교차하지 않도록 [좌상; 우상; 우하; 좌하] 순서로 정렬하고 isConvex = 1을 넣으세요.' },
-        { title: '3. 주사율(60Hz vs 120Hz)을 무시한 픽셀/프레임 속도 고정', desc: '노트북(60Hz)과 실험실 모니터(120Hz)에서 speedPx = 2를 그대로 쓰면 120Hz 모니터에서 실제 초당 속도가 2배 빨라집니다.', fix: '해결: 초당 픽셀 속도(pxPerSec)를 정의하고 매 프레임 dx = pxPerSec * ifi로 계산하세요.' }
-      ],
-      checklist: {
-        counterbalance: [
-          '<strong>이동 방향(좌→우 vs 우→좌) & 상하 위치(노랑 위 vs 남색 위) 균형배치</strong>: 수직 위치나 읽기 방향 편향을 배제하기 위해 2×2 조합을 동일 횟수로 제시합니다.',
-          '<strong>심리물리학 정량 측정(Nulling / Matching)</strong>: 착시 강도를 측정할 때는 참가자가 상·하단 블록 중 하나의 물리적 속도 변조 진폭을 조절해 착시를 상쇄(nulling)하거나, 비교 자극의 대비를 매칭하도록 설계합니다.'
-        ],
-        pseudorand: [
-          '<strong>비율(짝수/홀수) × 대비 수준 무선화</strong>: feetWidth/barWidth 비율(1×, 1.5×, 2×, 3×)과 격자 대비(20%, 50%, 100%) 조건을 블록 내 무작위 순서로 배치합니다.',
-          '<strong>초기 위상(Start X Phase) 무작위화</strong>: 매 시행 시작 x좌표를 `rand * 2 * barWidth`만큼 오프셋해 특정 줄무늬 위치 고정 효과를 제거합니다.'
-        ],
-        logging: {
-          cols: ['subjID', 'trial', 'shapeMode', 'barW_px', 'feetW_px', 'ratio', 'contrast', 'speed_pxF', 'rating_or_null', 'missedFrames'],
-          types: ['str', 'int', 'Step/Wig', 'int', 'int', 'float', '0-1', 'float', 'float', 'int']
-        }
-      }
     }
   };
 
@@ -2016,14 +1846,6 @@
         showGrid: false,
         showTargetHint: false,
         jitterPx: 7
-      },
-      stepping: {
-        barWidth: 20,
-        feetWidth: 40, // 2x barWidth (even = stepping)
-        speed: 1.6,
-        shapeMode: 'step', // step | wiggle
-        contrast: 100,
-        hideGrating: false
       }
     },
 
@@ -2054,10 +1876,6 @@
         responded: false,
         correct: false,
         rtMs: null
-      },
-      stepping: {
-        x: 70,
-        dir: 1
       }
     },
 
@@ -2065,8 +1883,7 @@
     stats: {
       stroop: { congRTs: [], incongRTs: [], correct: 0, total: 0, lastRow: null },
       posner: { validRTs: [], invalidRTs: [], correct: 0, total: 0, lastRow: null },
-      search: { richRTs: [], sparseRTs: [], correct: 0, total: 0, lastRow: null },
-      stepping: { framesRendered: 0, phaseFlips: 0, lastRow: null }
+      search: { richRTs: [], sparseRTs: [], correct: 0, total: 0, lastRow: null }
     }
   };
 
@@ -2269,14 +2086,10 @@
     if (pid === 'stroop') generateStroopTrial();
     else if (pid === 'posner') generatePosnerTrial();
     else if (pid === 'search') generateSearchTrial();
-    else if (pid === 'stepping') {
-      state.trial.stepping.x = 64;
-      state.trial.stepping.dir = 1;
-    }
   }
 
   /* =========================================================================
-   * 6. INTERACTIVE USER RESPONSES (Stroop, Posner, Visual Search, Stepping)
+   * 6. INTERACTIVE USER RESPONSES (Stroop, Posner, Visual Search)
    * ========================================================================= */
   function handleStroopResponse(colorId) {
     if (state.paradigm !== 'stroop') return;
@@ -2722,163 +2535,10 @@
     }
   }
 
-  function renderSteppingCanvas() {
-    const p = state.params.stepping;
-    const t = state.trial.stepping;
-    const bw = p.barWidth;
-    const fw = p.feetWidth;
-    const fh = 34;
-    const yTop = 122;
-    const yBot = 244;
-
-    // 1) Grating background (or neutral gray when Hide Grating is active)
-    if (p.hideGrating) {
-      ctx.fillStyle = '#808080';
-      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-    } else {
-      const cFrac = p.contrast / 100;
-      const hi = Math.round(128 + 127 * cFrac);
-      const lo = Math.round(128 - 128 * cFrac);
-      const colHi = `rgb(${hi},${hi},${hi})`;
-      const colLo = `rgb(${lo},${lo},${lo})`;
-      const nBars = Math.ceil(LOGICAL_W / bw) + 1;
-      for (let i = 0; i < nBars; i++) {
-        ctx.fillStyle = (i % 2 === 0) ? colLo : colHi;
-        ctx.fillRect(i * bw, 0, bw + 0.5, LOGICAL_H);
-      }
-    }
-
-    // 2) Draw Top (Yellow / High Luminance) & Bottom (Dark Blue / Low Luminance) Feet
-    const x = t.x;
-    const isWiggle = p.shapeMode === 'wiggle';
-    const skew = isWiggle ? bw : 0;
-
-    const drawFoot = (fx, fy, fillCol) => {
-      ctx.save();
-      ctx.fillStyle = fillCol;
-      if (isWiggle) {
-        ctx.beginPath();
-        ctx.moveTo(fx + skew, fy);
-        ctx.lineTo(fx + fw + skew, fy);
-        ctx.lineTo(fx + fw, fy + fh);
-        ctx.lineTo(fx, fy + fh);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.fillRect(fx, fy, fw, fh);
-      }
-      ctx.restore();
-    };
-
-    drawFoot(x, yTop, '#fde047'); // High-luminance Yellow
-    drawFoot(x, yBot, '#1e3a8a'); // Low-luminance Dark Blue
-
-    // Subtle vertical alignment guideline when grating is hidden OR in Setup/Analyze stages
-    if (p.hideGrating || state.stageIdx === 0 || state.stageIdx === 2) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(x, yTop - 22);
-      ctx.lineTo(x, yBot + fh + 22);
-      ctx.moveTo(x + fw, yTop - 22);
-      ctx.lineTo(x + fw, yBot + fh + 22);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-
-    // Stage-specific analytical overlays
-    if (state.stageIdx === 0) {
-      // Geometry caliper banner
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-      ctx.fillRect(16, 14, 608, 42);
-      ctx.strokeStyle = '#334155';
-      ctx.strokeRect(16, 14, 608, 42);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '600 12px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      const ratio = (fw / bw).toFixed(2);
-      ctx.fillText(`barWidth=${bw}px | feetWidth=${fw}px | ratio=${ratio}x | mode=${isWiggle ? 'Wiggle(FillPoly)' : 'Step(FillRect)'}`, 28, 35);
-      ctx.restore();
-    } else if (state.stageIdx === 2) {
-      // Real-time Contrast Illusion Vector Analysis
-      const leadX = x + (t.dir > 0 ? fw : 0);
-      const trailX = x + (t.dir > 0 ? 0 : fw);
-      const leadIsWhite = Math.floor(leadX / bw) % 2 === 1;
-      const trailIsWhite = Math.floor(trailX / bw) % 2 === 1;
-
-      const yellowLeadFast = !leadIsWhite; // yellow vs black bar = high contrast = FAST!
-      const blueLeadFast = leadIsWhite;    // dark blue vs white bar = high contrast = FAST!
-
-      const drawEdgeTag = (ex, ey, isFast, label) => {
-        ctx.save();
-        ctx.fillStyle = isFast ? '#22c55e' : '#f97316';
-        ctx.beginPath();
-        ctx.arc(ex, ey, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        ctx.fillRect(ex - 44, ey - 28, 88, 18);
-        ctx.fillStyle = isFast ? '#86efac' : '#fdba74';
-        ctx.font = '700 10px ui-monospace, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, ex, ey - 19);
-        ctx.restore();
-      };
-
-      drawEdgeTag(leadX, yTop + fh / 2, yellowLeadFast, yellowLeadFast ? '고대비·빠름' : '저대비·멈춤');
-      drawEdgeTag(leadX, yBot + fh / 2, blueLeadFast, blueLeadFast ? '고대비·빠름' : '저대비·멈춤');
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.fillRect(16, LOGICAL_H - 46, 608, 34);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 11.5px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const samePhase = leadIsWhite === trailIsWhite;
-      ctx.fillText(
-        `선행/후행 위상: ${samePhase ? '동위상 (Even → 교대 보행)' : '역위상 (Odd → 지렁이 수축·이완)'}  |  빨간 점선: 두 발의 실제 X좌표는 100% 일치`,
-        LOGICAL_W / 2, LOGICAL_H - 29
-      );
-      ctx.restore();
-    } else if (state.stageIdx === 3) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 18px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ESC 감지 → Priority(0); ShowCursor; sca;', LOGICAL_W / 2, LOGICAL_H / 2 - 12);
-      ctx.font = '500 12.5px ui-monospace, monospace';
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText('안전 종료 가드(try/catch)로 커서·화면·우선순위를 원복합니다.', LOGICAL_W / 2, LOGICAL_H / 2 + 18);
-      ctx.restore();
-    }
-
-    if (p.hideGrating) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-      ctx.fillRect(150, 14, 340, 32);
-      ctx.fillStyle = '#4ade80';
-      ctx.font = '700 12px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('격자 숨김: 두 블록은 완전히 똑같은 등속으로 이동합니다!', LOGICAL_W / 2, 30);
-      ctx.restore();
-    }
-  }
-
   function renderMonitor() {
     if (state.paradigm === 'stroop') renderStroopCanvas();
     else if (state.paradigm === 'posner') renderPosnerCanvas();
-    else if (state.paradigm === 'search') renderSearchCanvas();
-    else renderSteppingCanvas();
+    else renderSearchCanvas();
   }
 
   /* =========================================================================
@@ -2928,12 +2588,9 @@
       els.hudCondition.textContent = state.trial.stroop.isCongruent ? 'Congruent (일치)' : 'Incongruent (불일치)';
     } else if (state.paradigm === 'posner') {
       els.hudCondition.textContent = `${state.trial.posner.isValid ? 'Valid' : 'Invalid'} · SOA ${state.params.posner.soaMs}ms`;
-    } else if (state.paradigm === 'search') {
+    } else {
       const t = state.trial.search.target;
       els.hudCondition.textContent = `${state.params.search.bgContext === 'white' ? 'White' : 'Black'} · ${t.isRich ? 'Rich' : 'Sparse'}(${t.quad})`;
-    } else {
-      const ratio = (state.params.stepping.feetWidth / state.params.stepping.barWidth).toFixed(2);
-      els.hudCondition.textContent = `${state.params.stepping.shapeMode === 'wiggle' ? 'Wiggle' : 'Step'} · ${ratio}×`;
     }
   }
 
@@ -2956,7 +2613,7 @@
         <button type="button" class="resp-btn" data-posner-side="left">← 왼쪽 표적 <span class="resp-kbd">F / ←</span></button>
         <button type="button" class="resp-btn" data-posner-side="right">오른쪽 표적 → <span class="resp-kbd">J / →</span></button>
       `;
-    } else if (pid === 'search') {
+    } else {
       els.responsePrompt.innerHTML = '캔버스에서 <strong>T를 직접 클릭</strong>하거나 아래 <strong>T의 회전 각도</strong> 선택:';
       els.responseBtns.innerHTML = [
         { a: 0, lbl: 'T 0° (⊤)' },
@@ -2964,14 +2621,6 @@
         { a: 180, lbl: 'T 180° (⊥)' },
         { a: 270, lbl: 'T 270° (⊢)' }
       ].map(o => `<button type="button" class="resp-btn" data-search-angle="${o.a}">${o.lbl}</button>`).join('');
-    } else {
-      const hidden = state.params.stepping.hideGrating;
-      els.responsePrompt.innerHTML = '착시 검증: 격자를 숨겨 두 블록의 <strong>실제 등속 운동</strong>을 확인하세요:';
-      els.responseBtns.innerHTML = `
-        <button type="button" class="resp-btn" id="btnToggleGrating">${hidden ? '👁️ 격자 다시 보이기' : '🔍 격자 숨기기 (진실 확인)'}</button>
-        <button type="button" class="resp-btn" data-step-preset="even">짝수 배 (2× 스텝)</button>
-        <button type="button" class="resp-btn" data-step-preset="odd">홀수 배 (3× 지렁이)</button>
-      `;
     }
   }
 
@@ -3062,40 +2711,6 @@
           </div>
         </div>
       `;
-    } else {
-      const ratio = p.feetWidth / p.barWidth;
-      const nearInt = Math.round(ratio);
-      const isCloseInt = Math.abs(ratio - nearInt) < 0.22;
-      const parityText = isCloseInt
-        ? (nearInt % 2 === 0 ? `짝수 배 (${nearInt}× · 교대 보행)` : `홀수 배 (${nearInt}× · 지렁이 효과!)`)
-        : `${ratio.toFixed(2)}× (위상 혼합)`;
-      els.paramSummaryBadge.textContent = `${parityText} · ${p.shapeMode === 'wiggle' ? 'Wiggle' : 'Step'}`;
-      els.controlsContainer.innerHTML = `
-        <div class="ctrl-item">
-          <div class="ctrl-label-row"><label for="slStepBar">격자 폭 (barWidth)</label><span class="ctrl-val" data-val-for="stepping.barWidth">${p.barWidth} px</span></div>
-          <input id="slStepBar" type="range" min="10" max="36" step="2" value="${p.barWidth}" data-range="stepping.barWidth" />
-        </div>
-        <div class="ctrl-item">
-          <div class="ctrl-label-row"><label for="slStepFeet">발 너비 (feetWidth)</label><span class="ctrl-val" data-val-for="stepping.feetWidth">${p.feetWidth} px (${ratio.toFixed(2)}×)</span></div>
-          <input id="slStepFeet" type="range" min="16" max="120" step="2" value="${p.feetWidth}" data-range="stepping.feetWidth" />
-          <div class="ctrl-hint" data-hint-for="stepping.feetWidth">${parityText}</div>
-        </div>
-        <div class="ctrl-item">
-          <div class="ctrl-label-row"><label for="slStepSpeed">등속 이동 속도 (speed)</label><span class="ctrl-val" data-val-for="stepping.speed">${p.speed.toFixed(1)} px/fr</span></div>
-          <input id="slStepSpeed" type="range" min="0.5" max="4.0" step="0.1" value="${p.speed}" data-range="stepping.speed" />
-        </div>
-        <div class="ctrl-item">
-          <div class="ctrl-label-row"><label for="slStepContrast">격자 휘도 대비</label><span class="ctrl-val" data-val-for="stepping.contrast">${p.contrast}%</span></div>
-          <input id="slStepContrast" type="range" min="0" max="100" step="5" value="${p.contrast}" data-range="stepping.contrast" />
-        </div>
-        <div class="ctrl-item full">
-          <div class="ctrl-label-row"><span>블록 기하 형태 (Step vs Wiggle)</span><span class="ctrl-val">${p.shapeMode === 'wiggle' ? 'FillPoly (평행사변형)' : 'FillRect (직사각형)'}</span></div>
-          <div class="seg-group">
-            <button type="button" class="seg-btn" data-set="stepping.shapeMode" data-val="step" aria-pressed="${p.shapeMode === 'step'}">Step 직사각형 (FillRect)</button>
-            <button type="button" class="seg-btn" data-set="stepping.shapeMode" data-val="wiggle" aria-pressed="${p.shapeMode === 'wiggle'}">Wiggle 평행사변형 (FillPoly · isConvex=1)</button>
-          </div>
-        </div>
-      `;
     }
   }
 
@@ -3138,7 +2753,7 @@
         <div class="rt-row"><span>Valid Cue</span><div class="rt-track"><div class="rt-fill-1" style="width:${mV ? Math.min(100, mV / maxBar * 100) : 0}%"></div></div><span>${mV ? mV + 'ms' : '—'}</span></div>
         <div class="rt-row"><span>Invalid Cue</span><div class="rt-track"><div class="rt-fill-2" style="width:${mI ? Math.min(100, mI / maxBar * 100) : 0}%"></div></div><span>${mI ? mI + 'ms' : '—'}</span></div>
       `;
-    } else if (pid === 'search') {
+    } else {
       const s = state.stats.search;
       const mR = mean(s.richRTs);
       const mS = mean(s.sparseRTs);
@@ -3153,22 +2768,6 @@
       els.rtCompareBar.innerHTML = `
         <div class="rt-row"><span>Rich (50%)</span><div class="rt-track"><div class="rt-fill-1" style="width:${mR ? Math.min(100, mR / maxBar * 100) : 0}%"></div></div><span>${mR ? mR + 'ms' : '—'}</span></div>
         <div class="rt-row"><span>Sparse (16.7%)</span><div class="rt-track"><div class="rt-fill-2" style="width:${mS ? Math.min(100, mS / maxBar * 100) : 0}%"></div></div><span>${mS ? mS + 'ms' : '—'}</span></div>
-      `;
-    } else {
-      const p = state.params.stepping;
-      const ratio = p.feetWidth / p.barWidth;
-      const pxSec = Math.round(p.speed * 60);
-      const nearInt = Math.round(ratio);
-      const phaseMode = Math.abs(ratio - nearInt) < 0.22
-        ? (nearInt % 2 === 0 ? 'Even (교대 스텝)' : 'Odd (지렁이 착시)')
-        : '혼합 위상';
-      els.metricsGrid.innerHTML = `
-        <div class="metric-box"><div class="metric-label">너비 비율 (feet / bar)</div><div class="metric-num">${ratio.toFixed(2)}×</div><div class="metric-sub">${phaseMode}</div></div>
-        <div class="metric-box"><div class="metric-label">물리 등속도 (60Hz)</div><div class="metric-num">${pxSec} px/s</div><div class="metric-sub">${p.speed.toFixed(1)} px/frame (동일)</div></div>
-        <div class="metric-box"><div class="metric-label">대비 / 기하 모드</div><div class="metric-num">${p.hideGrating ? '0%' : p.contrast + '%'}</div><div class="metric-sub">${p.shapeMode === 'wiggle' ? 'FillPoly 평행사변형' : 'FillRect 직사각형'}</div></div>
-      `;
-      els.rtCompareBar.innerHTML = `
-        <div class="rt-row"><span>격자 대비 강도</span><div class="rt-track"><div class="rt-fill-1" style="width:${p.hideGrating ? 0 : p.contrast}%"></div></div><span>${p.hideGrating ? '숨김' : p.contrast + '%'}</span></div>
       `;
     }
   }
@@ -3334,7 +2933,7 @@
   function switchParadigm(pid) {
     if (!PARADIGMS[pid]) return;
     state.paradigm = pid;
-    state.stageIdx = (pid === 'stepping') ? 1 : 0; // Start Stepping Feet directly in live motion loop!
+    state.stageIdx = 0;
     state.stageElapsedMs = 0;
     state.trialNum = 1;
     state.activeDocKey = null;
@@ -3372,27 +2971,10 @@
       state.stageElapsedMs += dt;
       state.frameCount += 1;
 
-      // Stepping Feet continuous smooth motion in Stage 1 & Stage 2
-      if (state.paradigm === 'stepping' && (state.stageIdx === 1 || state.stageIdx === 2)) {
-        const p = state.params.stepping;
-        const t = state.trial.stepping;
-        const step = p.speed * (dt / 16.6667);
-        t.x += t.dir * step;
-        const minX = 28;
-        const maxX = LOGICAL_W - 28 - p.feetWidth - (p.shapeMode === 'wiggle' ? p.barWidth : 0);
-        if (t.x >= maxX) { t.x = maxX; t.dir = -1; }
-        else if (t.x <= minX) { t.x = minX; t.dir = 1; }
-      }
-
       const def = PARADIGMS[state.paradigm];
       const dur = def.stages[state.stageIdx].duration(state.params[state.paradigm]);
 
-      // In Stepping Feet stage 1/2, loop continuously without snapping away so users can watch smoothly!
-      if (state.paradigm === 'stepping' && (state.stageIdx === 1 || state.stageIdx === 2)) {
-        if (state.stageElapsedMs >= dur) {
-          state.stageElapsedMs = state.stageElapsedMs % dur;
-        }
-      } else if (state.stageElapsedMs >= dur) {
+      if (state.stageElapsedMs >= dur) {
         const nextIdx = (state.stageIdx + 1) % def.stages.length;
         const wrapped = nextIdx === 0;
         jumpToStage(nextIdx, wrapped);
@@ -3440,7 +3022,7 @@
   els.btnReset.addEventListener('click', () => {
     state.trialNum += 1;
     initTrialForParadigm(state.paradigm);
-    jumpToStage(state.paradigm === 'stepping' ? 1 : 0, false);
+    jumpToStage(0, false);
     renderStats();
   });
 
@@ -3461,18 +3043,6 @@
       handlePosnerResponse(btn.dataset.posnerSide);
     } else if (btn.dataset.searchAngle !== undefined) {
       handleSearchResponse(Number(btn.dataset.searchAngle), false);
-    } else if (btn.id === 'btnToggleGrating') {
-      state.params.stepping.hideGrating = !state.params.stepping.hideGrating;
-      renderResponseBar();
-      renderStats();
-      renderMonitor();
-    } else if (btn.dataset.stepPreset) {
-      const bw = state.params.stepping.barWidth;
-      state.params.stepping.feetWidth = btn.dataset.stepPreset === 'even' ? Math.min(120, bw * 2) : Math.min(120, bw * 3);
-      renderControls();
-      renderCodeAnatomy();
-      renderStats();
-      renderMonitor();
     }
   });
 
@@ -3512,20 +3082,6 @@
     } else if (pid === 'search') {
       setVal('search.jitterPx', `±${p.jitterPx} px`);
       els.paramSummaryBadge.textContent = `${p.bgContext === 'white' ? 'White (Rich Q4)' : 'Black (Rich Q1)'} · ±${p.jitterPx}px`;
-    } else if (pid === 'stepping') {
-      const ratio = p.feetWidth / p.barWidth;
-      const nearInt = Math.round(ratio);
-      const isCloseInt = Math.abs(ratio - nearInt) < 0.22;
-      const parityText = isCloseInt
-        ? (nearInt % 2 === 0 ? `짝수 배 (${nearInt}× · 교대 보행)` : `홀수 배 (${nearInt}× · 지렁이 효과!)`)
-        : `${ratio.toFixed(2)}× (위상 혼합)`;
-      setVal('stepping.barWidth', `${p.barWidth} px`);
-      setVal('stepping.feetWidth', `${p.feetWidth} px (${ratio.toFixed(2)}×)`);
-      setVal('stepping.speed', `${p.speed.toFixed(1)} px/fr`);
-      setVal('stepping.contrast', `${p.contrast}%`);
-      const hint = els.controlsContainer.querySelector('[data-hint-for="stepping.feetWidth"]');
-      if (hint) hint.textContent = parityText;
-      els.paramSummaryBadge.textContent = `${parityText} · ${p.shapeMode === 'wiggle' ? 'Wiggle' : 'Step'}`;
     }
   }
 
