@@ -492,6 +492,18 @@
     color: var(--ink-2);
   }
 
+  .deep-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .deep-link:hover { text-decoration: underline; }
+
   /* Quiet footer */
   footer {
     margin-top: 64px;
@@ -524,6 +536,7 @@
       <a href="#ontology">온톨로지</a>
       <a href="#sim">과제 체험</a>
       <a href="#pitfalls">실수 5가지</a>
+      <a href="./d-reference.html">함수 사전 ↗</a>
     </div>
   </div>
 </nav>
@@ -582,6 +595,7 @@
         </div>
       </dl>
     </div>
+    <a class="deep-link" href="./a-pipeline.html">더 많은 블록과 60/120/144Hz 타이밍으로 직접 조립해 보기 (PTB Lab Builder) →</a>
   </section>
 
   <!-- Chapter 2: Simplified Ontology -->
@@ -607,6 +621,7 @@
         <span style="margin-left:auto;"><a id="onto-url" href="#" target="_blank" rel="noopener">공식 문서 보기 ↗</a></span>
       </div>
     </div>
+    <a class="deep-link" href="./b-ontology.html">60개 노드 전체 온톨로지 지도와 학습 로드맵 펼쳐 보기 (PTB Atlas) →</a>
   </section>
 
   <!-- Chapter 3: Minimal Interactive Paradigm -->
@@ -638,6 +653,7 @@
 
       <pre class="code" id="sim-code"></pre>
     </div>
+    <a class="deep-link" href="./c-paradigms.html">Stroop · Posner · Visual Search · Stepping Feet 4과제 파라미터 직접 돌려 보기 (CogExp Studio) →</a>
   </section>
 
   <!-- Chapter 4: Top 5 Pitfalls -->
@@ -646,12 +662,13 @@
     <p class="lead">평소에는 접어 두었습니다. 과제하다 막혔을 때 해당 증상만 펼쳐 보세요.</p>
 
     <div class="pitfalls" id="pitfall-list"></div>
+    <a class="deep-link" href="./e-clinic.html">초보자 대표 버그 10종 라이브 비교 및 진단 퀴즈 풀기 (PTB Debug Clinic) →</a>
   </section>
 
   <footer>
     <div>순수 MATLAB / Psychtoolbox-3 기준 · 외부 라이브러리 없이 동작합니다.</div>
     <div class="archive-links">
-      <span>이전 개별 탐색 시안:</span>
+      <span>심화 도구 바로가기:</span>
       <a href="./a-pipeline.html">A. 조립실</a>
       <a href="./b-ontology.html">B. 온톨로지</a>
       <a href="./c-paradigms.html">C. 인지과제</a>
