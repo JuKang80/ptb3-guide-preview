@@ -98,6 +98,63 @@
     font-weight: 500;
   }
   .nav-links a:hover { color: var(--ink); }
+  .nav-groups {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 13.5px;
+  }
+  details.nav-dd {
+    position: relative;
+  }
+  details.nav-dd summary {
+    list-style: none;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    transition: background 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  details.nav-dd summary::-webkit-details-marker { display: none; }
+  details.nav-dd summary::after { content: "▾"; font-size: 11px; opacity: 0.7; }
+  details.nav-dd[open] summary, details.nav-dd summary:hover {
+    color: var(--ink);
+    background: var(--subtle);
+  }
+  .nav-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 210px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 40;
+  }
+  .nav-menu a {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .nav-menu a:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
 
   /* Global trust banner */
   .trust-banner {
@@ -731,12 +788,33 @@
 <nav class="nav" aria-label="섹션 이동">
   <div class="nav-inner">
     <a class="brand" href="#">PTB-3 인지실험 입문</a>
-    <div class="nav-links">
-      <a href="#quickstart">1분 Quickstart</a>
-      <a href="#lego">1시행 레고</a>
-      <a href="#ontology">온톨로지</a>
-      <a href="#sim">과제 체험</a>
-      <a href="./d-reference.html">함수 사전 ↗</a>
+    <div class="nav-groups">
+      <details class="nav-dd">
+        <summary>1. 간단하게 보기</summary>
+        <div class="nav-menu">
+          <a href="#quickstart">1분 Quickstart 뼈대</a>
+          <a href="#lego">1시행 레고 5단계</a>
+          <a href="#ontology">목적별 온톨로지</a>
+          <a href="#sim">대표 과제 1시행 체험</a>
+        </div>
+      </details>
+      <details class="nav-dd">
+        <summary>2. 깊게 만져보기</summary>
+        <div class="nav-menu">
+          <a href="./a-pipeline.html">노드 캔버스 (A) →</a>
+          <a href="./b-ontology.html">온톨로지 맵 (B) →</a>
+          <a href="./c-paradigms.html">대표 과제 (C) →</a>
+          <a href="./d-reference.html">핵심 함수 사전 (D) →</a>
+        </div>
+      </details>
+      <details class="nav-dd">
+        <summary>3. 진짜 원본만 보기</summary>
+        <div class="nav-menu">
+          <a href="https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs" target="_blank" rel="noopener">10초 요약 1,578개 (docs/) ↗</a>
+          <a href="https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs-full-ko" target="_blank" rel="noopener">원문 무생략 전문 번역 ↗</a>
+          <a href="https://psychtoolbox.org/docs/" target="_blank" rel="noopener">공식 영문 원문 ↗</a>
+        </div>
+      </details>
     </div>
   </div>
 </nav>
@@ -973,6 +1051,18 @@ end</pre>
 
 <script>
 (function() {
+  // Keep top nav dropdowns mutually exclusive and close on outside click or item click
+  const navDds = Array.from(document.querySelectorAll('details.nav-dd'));
+  navDds.forEach(dd => {
+    dd.addEventListener('toggle', () => {
+      if (dd.open) navDds.forEach(o => { if (o !== dd) o.open = false; });
+    });
+    dd.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { dd.open = false; }));
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('details.nav-dd')) navDds.forEach(o => { o.open = false; });
+  });
+
   // 1. 5-step Lego data
   const legoSteps = [
     {
