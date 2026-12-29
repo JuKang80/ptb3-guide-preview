@@ -1,0 +1,259 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Lightweight CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check HTML inline JS and external JS (node --check)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import html.parser
+          import json
+          import pathlib
+          import subprocess
+          import sys
+          import tempfile
+
+          REPO_ROOT = pathlib.Path(".").resolve()
+          SKIP_DIRS = {".git", ".github", "node_modules"}
+          REQUIRED_HTML = {
+              "index.html",
+              "a-pipeline.html",
+              "b-ontology.html",
+              "c-paradigms.html",
+              "d-reference.html",
+          }
+          JS_TYPES = {
+              "",
+              "text/javascript",
+              "application/javascript",
+              "text/ecmascript",
+              "application/ecmascript",
+              "module",
+          }
+          JSON_TYPES = {"application/json", "application/ld+json"}
+
+          class ScriptExtractor(html.parser.HTMLParser):
+              def __init__(self) -> None:
+                  super().__init__(convert_charrefs=False)
+                  self.in_script = False
+                  self.current_attrs: dict[str, str] = {}
+                  self.current_parts: list[str] = []
+                  self.scripts: list[tuple[dict[str, str], str]] = []
+
+              def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                  if tag.lower() == "script":
+                      self.in_script = True
+                      self.current_attrs = {k.lower(): (v or "") for k, v in attrs}
+                      self.current_parts = []
+
+              def handle_data(self, data: str) -> None:
+                  if self.in_script:
+                      self.current_parts.append(data)
+
+              def handle_endtag(self, tag: str) -> None:
+                  if tag.lower() == "script" and self.in_script:
+                      self.scripts.append((self.current_attrs, "".join(self.current_parts)))
+                      self.in_script = False
+                      self.current_attrs = {}
+                      self.current_parts = []
+
+          def iter_files(suffixes: set[str]) -> list[pathlib.Path]:
+              found: list[pathlib.Path] = []
+              for path in sorted(REPO_ROOT.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  rel_parts = path.relative_to(REPO_ROOT).parts
+                  if any(part in SKIP_DIRS for part in rel_parts):
+                      continue
+                  if path.suffix.lower() in suffixes:
+                      found.append(path)
+              return found
+
+          html_files = iter_files({".html", ".htm"})
+          html_rel_set = {p.relative_to(REPO_ROOT).as_posix() for p in html_files}
+          missing_required = sorted(REQUIRED_HTML - html_rel_set)
+          if missing_required:
+              sys.exit(f"FAIL: missing required HTML file(s): {', '.join(missing_required)}")
+
+          failures = 0
+          inline_js_checked = 0
+          inline_json_checked = 0
+
+          with tempfile.TemporaryDirectory() as tmpdir:
+              tmp_root = pathlib.Path(tmpdir)
+              for html_path in html_files:
+                  rel = html_path.relative_to(REPO_ROOT).as_posix()
+                  text = html_path.read_text(encoding="utf-8")
+                  parser = ScriptExtractor()
+                  parser.feed(text)
+                  parser.close()
+
+                  file_js_count = 0
+                  for idx, (attrs, body) in enumerate(parser.scripts, start=1):
+                      if attrs.get("src", "").strip():
+                          continue
+                      script_type = attrs.get("type", "").strip().lower().split(";", 1)[0].strip()
+
+                      if script_type in JSON_TYPES:
+                          try:
+                              json.loads(body)
+                              inline_json_checked += 1
+                              print(f"PASS: JSON script {rel} [#{idx}, type={script_type}]")
+                          except json.JSONDecodeError as exc:
+                              failures += 1
+                              print(f"FAIL: JSON script {rel} [#{idx}]: {exc}", file=sys.stderr)
+                          continue
+
+                      if script_type not in JS_TYPES:
+                          continue
+
+                      if not body.strip():
+                          continue
+
+                      ext = ".mjs" if script_type == "module" else ".js"
+                      safe_name = rel.replace("/", "__")
+                      tmp_file = tmp_root / f"{safe_name}__script_{idx}{ext}"
+                      tmp_file.write_text(body, encoding="utf-8")
+
+                      proc = subprocess.run(
+                          ["node", "--check", str(tmp_file)],
+                          capture_output=True,
+                          text=True,
+                      )
+                      inline_js_checked += 1
+                      file_js_count += 1
+                      if proc.returncode != 0:
+                          failures += 1
+                          print(f"FAIL: node --check {rel} [inline script #{idx}]", file=sys.stderr)
+                          if proc.stderr:
+                              print(proc.stderr.rstrip(), file=sys.stderr)
+                      else:
+                          print(f"PASS: node --check {rel} [inline script #{idx}, {len(body)} chars]")
+
+                  if rel in REQUIRED_HTML and file_js_count == 0:
+                      failures += 1
+                      print(f"FAIL: {rel} has no inline JS <script> block to verify", file=sys.stderr)
+
+          external_js_files = iter_files({".js", ".mjs", ".cjs"})
+          for js_path in external_js_files:
+              rel = js_path.relative_to(REPO_ROOT).as_posix()
+              proc = subprocess.run(
+                  ["node", "--check", str(js_path)],
+                  capture_output=True,
+                  text=True,
+              )
+              if proc.returncode != 0:
+                  failures += 1
+                  print(f"FAIL: node --check {rel}", file=sys.stderr)
+                  if proc.stderr:
+                      print(proc.stderr.rstrip(), file=sys.stderr)
+              else:
+                  print(f"PASS: node --check {rel}")
+
+          print(
+              f"Summary: {len(html_files)} HTML file(s), "
+              f"{inline_js_checked} inline JS block(s), "
+              f"{inline_json_checked} inline JSON block(s), "
+              f"{len(external_js_files)} external JS file(s), "
+              f"{failures} failure(s)"
+          )
+          if failures:
+              sys.exit(1)
+          PY
+
+      - name: Check forbidden phrases in service files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          REPO_ROOT = pathlib.Path(".").resolve()
+          SKIP_DIRS = {".git", ".github", "node_modules"}
+          SERVICE_EXTS = {".html", ".htm", ".js", ".mjs", ".cjs", ".css", ".json", ".svg", ".txt"}
+          FORBIDDEN_PATTERNS = [
+              ("PsychMetal", re.compile(r"psychmetal", re.IGNORECASE)),
+              ("실기 검증 전", re.compile(r"실기\s*검증\s*전")),
+              ("요약본(미검증)", re.compile(r"요약본\s*\(\s*미검증\s*\)")),
+              ("초보자 추천값", re.compile(r"초보자\s*추천값")),
+          ]
+
+          target_files: list[pathlib.Path] = []
+          for path in sorted(REPO_ROOT.rglob("*")):
+              if not path.is_file():
+                  continue
+              rel_parts = path.relative_to(REPO_ROOT).parts
+              if any(part in SKIP_DIRS for part in rel_parts):
+                  continue
+              if path.suffix.lower() in SERVICE_EXTS:
+                  target_files.append(path)
+
+          if not target_files:
+              sys.exit("FAIL: no service files found to scan")
+
+          hits: list[tuple[str, int, str, str]] = []
+          for path in target_files:
+              rel = path.relative_to(REPO_ROOT).as_posix()
+              text = path.read_text(encoding="utf-8")
+              for lineno, line in enumerate(text.splitlines(), start=1):
+                  for label, pattern in FORBIDDEN_PATTERNS:
+                      if pattern.search(line):
+                          hits.append((rel, lineno, label, line.strip()))
+
+          for rel, lineno, label, snippet in hits:
+              print(f"FAIL [{label}] {rel}:{lineno}: {snippet[:160]}", file=sys.stderr)
+
+          print(
+              f"Summary: scanned {len(target_files)} service file(s) "
+              f"for {len(FORBIDDEN_PATTERNS)} forbidden phrases -> {len(hits)} hit(s)"
+          )
+          if hits:
+              sys.exit(1)
+          PY
+
+      - name: Check whitespace and conflict markers (git diff --check)
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git diff --check
+          if [[ "$EVENT_NAME" == "pull_request" && -n "$PR_BASE_SHA" ]]; then
+            git diff --check "${PR_BASE_SHA}...HEAD"
+            echo "PASS: git diff --check (${PR_BASE_SHA:0:7}...HEAD)"
+          elif [[ "$EVENT_NAME" == "push" && -n "$PUSH_BEFORE_SHA" && "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${PUSH_BEFORE_SHA}^{commit}" 2>/dev/null; then
+            git diff --check "${PUSH_BEFORE_SHA}..HEAD"
+            echo "PASS: git diff --check (${PUSH_BEFORE_SHA:0:7}..HEAD)"
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            git diff --check HEAD~1..HEAD
+            echo "PASS: git diff --check (HEAD~1..HEAD)"
+          else
+            echo "PASS: git diff --check (working tree)"
+          fi
