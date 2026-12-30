@@ -1114,8 +1114,319 @@
     .code-dock-body {
       flex: 1 1 auto;
       min-height: 0;
-      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: var(--code-bg);
+    }
+
+    /* Accessible 2-Tab Switcher: [블록별 보기] / [전체 코드] */
+    .code-tabs {
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .code-tab {
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 8px 10px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 130ms ease;
+    }
+
+    .code-tab:hover {
+      color: var(--ink);
+    }
+
+    .code-tab[aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .code-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 4px 0;
+      border-block-end: 2px solid var(--accent);
+    }
+
+    .code-tabpanel {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .code-tabpanel[hidden] {
+      display: none;
+    }
+
+    /* [블록별 보기] Card Stack */
+    .code-blocks-panel {
+      background: var(--paper);
+      padding: 10px 11px 16px;
+    }
+
+    .block-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .block-meta-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .block-meta-card summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      user-select: none;
+      transition: background-color 120ms ease;
+    }
+
+    .block-meta-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .block-meta-card summary:hover {
+      background: var(--subtle);
+    }
+
+    .block-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .block-meta-chevron {
+      font-size: 10px;
+      color: var(--ink-3);
+      transition: transform 140ms ease;
+      flex-shrink: 0;
+    }
+
+    .block-meta-card[open] .block-meta-chevron {
+      transform: rotate(90deg);
+    }
+
+    .block-meta-title {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .block-meta-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-meta-code-wrap {
+      border-top: 1px solid var(--line);
+      background: var(--code-bg);
+    }
+
+    .block-code-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .block-code-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .block-code-card.is-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+
+    .block-code-card.is-playing {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 25%, transparent);
+    }
+
+    .block-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .block-code-card.is-active .block-card-head {
+      background: var(--accent-soft);
+    }
+
+    .block-card-meta {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .block-step-num {
+      flex-shrink: 0;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: var(--subtle);
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .block-code-card.is-active .block-step-num {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .block-cat-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .block-card-titles {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .block-card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .block-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .block-branch-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .block-branch-tag.is-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 32%, var(--line));
+    }
+
+    .block-card-summary {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--ink-2);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-copy-btn {
+      flex-shrink: 0;
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .block-copy-btn:hover {
+      background: var(--subtle);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .block-copy-btn.is-copied {
+      background: var(--ok-soft);
+      border-color: color-mix(in srgb, var(--ok) 40%, var(--line));
+      color: var(--ok);
+    }
+
+    .block-code-pre {
+      margin: 0;
+      padding: 9px 11px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--mono);
+      font-size: 10.8px;
+      line-height: 1.52;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .block-code-pre code {
+      font-family: inherit;
+    }
+
+    .block-empty-note {
+      padding: 16px 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.55;
+      text-align: center;
     }
 
     .code-dock-pre {
@@ -1391,9 +1702,13 @@
             <span class="file-chip" id="codeFileChip">exp_stroop_ptb3.m</span>
           </div>
           <div class="code-dock-actions">
-            <button type="button" class="btn btn-xs" id="copyCodeBtn">복사</button>
+            <button type="button" class="btn btn-xs" id="copyCodeBtn" title="전체 실행 스크립트 복사">복사</button>
             <button type="button" class="btn btn-xs btn-primary" id="downloadCodeBtn">.m 다운로드</button>
           </div>
+        </div>
+        <div class="code-tabs" role="tablist" aria-label="MATLAB 코드 보기 방식" id="codeTablist">
+          <button type="button" class="code-tab" role="tab" id="tabCodeBlocks" data-code-tab="blocks" aria-selected="true" tabindex="0">블록별 보기</button>
+          <button type="button" class="code-tab" role="tab" id="tabCodeFull" data-code-tab="full" aria-selected="false" tabindex="-1">전체 코드</button>
         </div>
         <div class="code-dock-meta">
           <div class="os-seg" role="group" aria-label="대상 운영체제">
@@ -1404,7 +1719,12 @@
           <span class="code-modules" id="codeModules">Screen · KbCheck</span>
         </div>
         <div class="code-dock-body">
-          <pre class="code-dock-pre" role="region" aria-label="자동 생성된 순수 PTB-3 MATLAB 코드" tabindex="0"><code id="liveMatlabCode"></code></pre>
+          <div class="code-tabpanel code-blocks-panel" id="codeBlocksPanel" role="tabpanel" aria-labelledby="tabCodeBlocks" tabindex="0">
+            <div class="block-cards-list" id="blockCardsList"></div>
+          </div>
+          <div class="code-tabpanel" id="codeFullPanel" role="tabpanel" aria-labelledby="tabCodeFull" hidden>
+            <pre class="code-dock-pre" role="region" aria-label="자동 생성된 순수 PTB-3 MATLAB 코드" tabindex="0"><code id="liveMatlabCode"></code></pre>
+          </div>
         </div>
       </aside>
     </main>
@@ -1695,7 +2015,10 @@
         playEdgeId: null,
         playRaf: null,
         lastStimNode: null,
-        connectDraft: null
+        connectDraft: null,
+        codeTab: "blocks",
+        setupCardOpen: false,
+        cleanupCardOpen: false
       };
 
       /* =====================================================================
@@ -1736,6 +2059,12 @@
         inspBody: document.getElementById("inspBody"),
         closeInspectorBtn: document.getElementById("closeInspectorBtn"),
         codeDock: document.getElementById("codeDock"),
+        codeTablist: document.getElementById("codeTablist"),
+        tabCodeBlocks: document.getElementById("tabCodeBlocks"),
+        tabCodeFull: document.getElementById("tabCodeFull"),
+        codeBlocksPanel: document.getElementById("codeBlocksPanel"),
+        blockCardsList: document.getElementById("blockCardsList"),
+        codeFullPanel: document.getElementById("codeFullPanel"),
         codeFileChip: document.getElementById("codeFileChip"),
         codeModules: document.getElementById("codeModules"),
         liveMatlabCode: document.getElementById("liveMatlabCode"),
@@ -1851,7 +2180,7 @@
               oval: `원형 ${p.sizePx}px`,
               rect: `사각형 ${p.sizePx}px`,
               text: `"${p.word}"`,
-              gabor: `가보 ${p.angleDeg}°`,
+              gabor: `Gabor ${p.angleDeg}°`,
               search: `L/T ${p.setSize}개`
             };
             return `${kinds[p.stimKind] || "자극"} · ${p.durationMs}ms`;
@@ -2455,6 +2784,411 @@
         return lines.join("\n");
       }
 
+      function buildBlockCodeData() {
+        const osProf = OS_PROFILES[state.targetOs] || OS_PROFILES.windows;
+        const hasAudio = state.nodes.some(n => n.type === "audio");
+        const hasGabor = state.nodes.some(n => n.type === "visual" && n.params.stimKind === "gabor");
+        const hasText = state.nodes.some(n => n.type === "instruction" || n.type === "feedback" || (n.type === "visual" && n.params.stimKind === "text"));
+        const loopNode = state.nodes.find(n => n.type === "loop");
+        const audioNode = state.nodes.find(n => n.type === "audio");
+
+        const bgGray = getEffectiveBgGray();
+        const nTrials = loopNode ? Math.max(1, Number(loopNode.params.nTrials || 20)) : 10;
+        const nBlocks = loopNode ? Math.max(1, Number(loopNode.params.nBlocks || 1)) : 1;
+        const breakBetweenBlocks = loopNode ? Boolean(loopNode.params.breakBetweenBlocks) : false;
+        const breakText = loopNode ? (loopNode.params.breakText || "잠시 쉬세요. 스페이스바를 누르면 계속합니다.") : "잠시 쉬세요.";
+        const csvFilename = loopNode ? (loopNode.params.csvFilename || `${state.fileStem}_results.csv`) : `${state.fileStem}_results.csv`;
+        const includeMissed = loopNode ? Boolean(loopNode.params.includeMissed) : true;
+        const recordMouseXY = state.nodes.some(n => n.type === "mouse" && n.params.recordXY);
+
+        const keyDeclMap = new Map();
+        keyDeclMap.set("escKey", "ESCAPE");
+        if (breakBetweenBlocks && nBlocks > 1) keyDeclMap.set("spaceKey", "space");
+        state.nodes.forEach(n => {
+          if (n.type === "instruction" && n.params.continueKey && n.params.continueKey !== "any") {
+            keyDeclMap.set(keyToVarName(n.params.continueKey), keyToKbNameArg(n.params.continueKey));
+          }
+          if (n.type === "keyboard") {
+            parseKeys(n.params.allowedKeys).forEach(k => keyDeclMap.set(keyToVarName(k), keyToKbNameArg(k)));
+            if (n.params.correctKey) keyDeclMap.set(keyToVarName(n.params.correctKey), keyToKbNameArg(n.params.correctKey));
+          }
+        });
+        state.edges.forEach(e => {
+          if (e.condition === "key" && e.conditionKey) {
+            keyDeclMap.set(keyToVarName(e.conditionKey), keyToKbNameArg(e.conditionKey));
+          }
+        });
+
+        // 1) Common setup snippet
+        const setupLines = [];
+        setupLines.push(`% 공통 초기화 (${osProf.label} · ${state.hz}Hz 기준)`);
+        setupLines.push("PsychDefaultSetup(1);");
+        setupLines.push("KbName('UnifyKeyNames');");
+        if (hasText || (breakBetweenBlocks && nBlocks > 1)) {
+          setupLines.push("Screen('Preference', 'TextEncodingLocale', 'UTF-8');");
+        }
+        setupLines.push(`Screen('Preference', 'SkipSyncTests', ${osProf.skipDefault});`);
+        setupLines.push("screenNumber = max(Screen('Screens'));");
+        setupLines.push(`[window, windowRect] = Screen('OpenWindow', screenNumber, ${bgGray});`);
+        setupLines.push("[centerX, centerY] = RectCenter(windowRect);");
+        setupLines.push("ifi = Screen('GetFlipInterval', window);");
+        setupLines.push("Screen('BlendFunction', window, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);");
+        if (hasText || (breakBetweenBlocks && nBlocks > 1)) {
+          setupLines.push(`Screen('TextFont', window, '${osProf.fontName}');`);
+        }
+        setupLines.push("HideCursor(window);");
+        setupLines.push("Priority(MaxPriority(window));");
+        setupLines.push("ListenChar(2);");
+        for (const [varName, kbArg] of keyDeclMap.entries()) {
+          setupLines.push(`${varName} = KbName('${kbArg}');`);
+        }
+        if (hasAudio) {
+          const sr = Number(audioNode?.params.sampleRate || 44100);
+          const ch = Number(audioNode?.params.channels || 1);
+          setupLines.push("InitializePsychSound(1);");
+          setupLines.push(`pahandle = PsychPortAudio('Open', [], 1, 1, ${sr}, ${ch});`);
+        }
+        if (hasGabor) {
+          setupLines.push("[gx, gy] = meshgrid(linspace(-1, 1, 200));");
+          setupLines.push("gaborImg = cos(2 * pi * 6 * gx) .* exp(-(gx.^2 + gy.^2) / (2 * 0.36^2));");
+          setupLines.push(`gaborTexture = Screen('MakeTexture', window, uint8(${bgGray} + 120 * gaborImg));`);
+        }
+        const setupTags = ["OpenWindow", "KbName"];
+        if (hasAudio) setupTags.push("PsychPortAudio");
+        if (hasGabor) setupTags.push("MakeTexture");
+
+        // 2) Ordered 1:1 node cards matching execution flow
+        const cards = [];
+        const emitted = new Set();
+
+        function makeMetaNodeCode(node) {
+          const p = node.params;
+          const out = [];
+          if (node.type === "conditions") {
+            const levels = String(p.levels || "condA, condB").split(",").map(s => s.trim()).filter(Boolean);
+            const levelsMatlab = levels.map(l => `"${matlabStr(l)}"`).join(", ");
+            const varName = (p.varName || "condList").replace(/[^a-zA-Z0-9_]/g, "") || "condList";
+            const reps = Math.max(1, Number(p.repeatsPerCond || 10));
+            out.push(`% [${p.title}] 실험 조건 목록을 생성하고 순서를 배치합니다 (${p.orderMode})`);
+            out.push(p.seedMode === "fixed" ? "rng(1);" : "rng('shuffle');");
+            out.push(`baseLevels = [${levelsMatlab}];`);
+            out.push(`${varName} = repmat(baseLevels, 1, ${reps});`);
+            if (p.orderMode === "Shuffle") out.push(`${varName} = Shuffle(${varName});`);
+            else if (p.orderMode === "counterbalanced") out.push(`${varName} = [${varName}, fliplr(${varName})];`);
+          } else if (node.type === "loop") {
+            out.push(`% [${p.title}] ${nBlocks}블록 × ${nTrials}시행 반복과 CSV 결과 저장을 설정합니다`);
+            out.push(`nBlocks = ${nBlocks}; nTrials = ${nTrials};`);
+            out.push("for blockIdx = 1:nBlocks");
+            out.push("    for trialIdx = 1:nTrials");
+            out.push("        % ... 위 시행 블록들이 순서대로 실행되고 결과를 기록합니다");
+            out.push("    end");
+            if (breakBetweenBlocks && nBlocks > 1) {
+              out.push("    if blockIdx < nBlocks");
+              out.push(`        DrawFormattedText(window, '${matlabStr(breakText)}', 'center', 'center', 255);`);
+              out.push("        Screen('Flip', window); KbWait(-1, 2);");
+              out.push("    end");
+            }
+            out.push("end");
+            out.push(`writetable(resultsTable, '${matlabStr(csvFilename)}');`);
+          } else {
+            emitNodeCode(node, 0, out, { includeMissed });
+          }
+          return out.join("\n");
+        }
+
+        function pushCard(node, branchLabel = "", isUnconnected = false) {
+          if (!node || emitted.has(node.id)) return;
+          emitted.add(node.id);
+          cards.push({
+            node,
+            stepNum: cards.length + 1,
+            branchLabel,
+            isUnconnected,
+            code: makeMetaNodeCode(node)
+          });
+        }
+
+        if (state.nodes.length > 0) {
+          const incomingCount = new Map(state.nodes.map(n => [n.id, 0]));
+          state.edges.forEach(e => {
+            if (incomingCount.has(e.to)) incomingCount.set(e.to, incomingCount.get(e.to) + 1);
+          });
+          const roots = state.nodes.filter(n => incomingCount.get(n.id) === 0).sort((a, b) => a.x - b.x || a.y - b.y);
+
+          // Pre-loop conditions & root instruction nodes first in natural order
+          let trialEntryId = null;
+          for (const r of roots) {
+            if (r.type === "conditions" || r.type === "instruction") {
+              pushCard(r);
+              const nextEdge = state.edges.find(e => e.from === r.id);
+              if (nextEdge && !trialEntryId) trialEntryId = nextEdge.to;
+            } else if (r.type !== "loop" && !trialEntryId) {
+              trialEntryId = r.id;
+            }
+          }
+
+          while (trialEntryId) {
+            const cand = getNode(trialEntryId);
+            if (!cand) break;
+            if ((cand.type === "conditions" || cand.type === "instruction") && !emitted.has(cand.id)) {
+              pushCard(cand);
+              const nextEdge = state.edges.find(e => e.from === cand.id);
+              trialEntryId = nextEdge ? nextEdge.to : null;
+            } else {
+              break;
+            }
+          }
+
+          function walkCards(nodeId, stopSet, branchLabel = "") {
+            let curId = nodeId;
+            while (curId && !emitted.has(curId) && (!stopSet || !stopSet.has(curId))) {
+              const node = getNode(curId);
+              if (!node || node.type === "loop") break;
+              pushCard(node, branchLabel);
+
+              const outs = state.edges.filter(e => e.from === curId);
+              if (outs.length === 0) {
+                curId = null;
+              } else if (outs.length === 1 && outs[0].condition === "sequential") {
+                curId = outs[0].to;
+              } else {
+                let mergeSet = new Set();
+                if (outs.length >= 2) {
+                  const reachSets = outs.map(e => findReachable(e.to));
+                  mergeSet = new Set(reachSets[0] || []);
+                  for (let i = 1; i < reachSets.length; i++) {
+                    mergeSet = new Set([...mergeSet].filter(id => reachSets[i].has(id)));
+                  }
+                }
+                const combinedStop = new Set([...(stopSet || []), ...mergeSet]);
+                const order = { correct: 1, incorrect: 2, timeout: 3, key: 4, sequential: 5 };
+                const sortedOuts = [...outs].sort((a, b) => (order[a.condition] || 9) - (order[b.condition] || 9));
+                sortedOuts.forEach(edge => {
+                  const bLbl = edge.condition === "sequential" ? branchLabel : getEdgeLabel(edge);
+                  walkCards(edge.to, combinedStop, bLbl);
+                });
+                const mergeNodes = [...mergeSet].map(getNode).filter(Boolean).sort((a, b) => a.x - b.x);
+                curId = mergeNodes[0] ? mergeNodes[0].id : null;
+              }
+            }
+          }
+
+          if (trialEntryId) walkCards(trialEntryId, null, "");
+
+          // Any loop node(s) come after trial body
+          state.nodes
+            .filter(n => n.type === "loop" && !emitted.has(n.id))
+            .sort((a, b) => a.x - b.x || a.y - b.y)
+            .forEach(n => pushCard(n));
+
+          // Any remaining unconnected blocks in left-to-right order
+          state.nodes
+            .filter(n => !emitted.has(n.id))
+            .sort((a, b) => a.x - b.x || a.y - b.y)
+            .forEach(n => pushCard(n, "미연결", true));
+        }
+
+        // 3) Common cleanup & CSV save snippet
+        const cols = ["blockLog", "trialLog", "rtLog", "correctLog", "keyLog"];
+        const colNames = ["'block'", "'trial'", "'rt_sec'", "'isCorrect'", "'respKey'"];
+        if (recordMouseXY) {
+          cols.push("mouseXLog", "mouseYLog");
+          colNames.push("'mouseX'", "'mouseY'");
+        }
+        if (includeMissed) {
+          cols.push("missedLog");
+          colNames.push("'missed'");
+        }
+        const cleanupLines = [];
+        cleanupLines.push("% 결과 CSV 저장 및 안전한 리소스 정리");
+        cleanupLines.push(`resultsTable = table(${cols.join(", ")}, ...`);
+        cleanupLines.push(`    'VariableNames', {${colNames.join(", ")}});`);
+        cleanupLines.push(`writetable(resultsTable, '${matlabStr(csvFilename)}');`);
+        if (hasAudio) cleanupLines.push("if ~isempty(pahandle), PsychPortAudio('Close', pahandle); end");
+        if (hasGabor) cleanupLines.push("if ~isempty(gaborTexture), Screen('Close', gaborTexture); end");
+        cleanupLines.push("ListenChar(0); Priority(0); ShowCursor; sca;");
+        cleanupLines.push("% catch err 블록에서도 동일하게 커서·키보드·창을 복구합니다");
+
+        return {
+          setup: { code: setupLines.join("\n"), tags: setupTags.join(" · ") },
+          cards,
+          cleanup: { code: cleanupLines.join("\n"), tags: `${csvFilename} · sca` }
+        };
+      }
+
+      async function copyTextWithFeedback(text, btn, defaultLabel = "복사") {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:0;opacity:0;";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        btn.textContent = "복사됨";
+        btn.classList.add("is-copied");
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+          btn.classList.remove("is-copied");
+        }, 1400);
+      }
+
+      function renderBlockCodeCards() {
+        if (!els.blockCardsList) return;
+        const data = buildBlockCodeData();
+        const frag = document.createDocumentFragment();
+
+        // Setup collapsible card
+        const setupDetails = document.createElement("details");
+        setupDetails.className = "block-meta-card";
+        setupDetails.dataset.metaCard = "setup";
+        setupDetails.open = state.setupCardOpen;
+        setupDetails.innerHTML = `
+          <summary>
+            <span class="block-meta-left">
+              <span class="block-meta-chevron" aria-hidden="true">▸</span>
+              <span class="block-meta-title">공통 준비 · 초기화</span>
+              <span class="block-meta-sub">${escapeHtml(data.setup.tags)}</span>
+            </span>
+            <button type="button" class="block-copy-btn" data-copy-meta="setup">복사</button>
+          </summary>
+          <div class="block-meta-code-wrap">
+            <pre class="block-code-pre"><code>${highlightMatlab(data.setup.code)}</code></pre>
+          </div>
+        `;
+        setupDetails.addEventListener("toggle", () => { state.setupCardOpen = setupDetails.open; });
+        setupDetails.querySelector('[data-copy-meta="setup"]').addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          copyTextWithFeedback(data.setup.code, e.currentTarget);
+        });
+        frag.appendChild(setupDetails);
+
+        // 1:1 Node cards
+        if (data.cards.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "block-empty-note";
+          empty.textContent = "캔버스에 블록을 추가하면 실행 순서대로 블록별 PTB-3 MATLAB 카드가 생성됩니다.";
+          frag.appendChild(empty);
+        } else {
+          data.cards.forEach(({ node, stepNum, branchLabel, isUnconnected, code }) => {
+            const meta = NODE_TYPES[node.type] || NODE_TYPES.fixation;
+            const isSelected = state.inspectorOpen && state.selectedKind === "node" && state.selectedId === node.id;
+            const isPlaying = state.playNodeId === node.id;
+            const card = document.createElement("article");
+            card.className = "block-code-card";
+            if (isSelected) card.classList.add("is-active");
+            if (isPlaying) card.classList.add("is-playing");
+            card.dataset.nodeId = node.id;
+            card.tabIndex = 0;
+            card.setAttribute("aria-label", `${stepNum}단계 ${node.params.title} 코드 카드`);
+
+            const stepLabel = String(stepNum).padStart(2, "0");
+            const branchHtml = branchLabel
+              ? `<span class="block-branch-tag${isUnconnected ? " is-warn" : ""}">${escapeHtml(branchLabel)}</span>`
+              : "";
+
+            card.innerHTML = `
+              <div class="block-card-head">
+                <div class="block-card-meta">
+                  <span class="block-step-num">${stepLabel}</span>
+                  <span class="block-cat-icon" style="color:var(${meta.colorVar});background:var(${meta.bgVar});" aria-hidden="true">${ICONS[node.type] || ICONS.fixation}</span>
+                  <div class="block-card-titles">
+                    <div class="block-card-title-row">
+                      <span class="block-card-title">${escapeHtml(node.params.title)}</span>
+                      ${branchHtml}
+                    </div>
+                    <div class="block-card-summary">${escapeHtml(getNodeSummary(node))}</div>
+                  </div>
+                </div>
+                <button type="button" class="block-copy-btn" aria-label="${escapeHtml(node.params.title)} 코드 복사">복사</button>
+              </div>
+              <pre class="block-code-pre"><code>${highlightMatlab(code)}</code></pre>
+            `;
+
+            const copyBtn = card.querySelector(".block-copy-btn");
+            copyBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              copyTextWithFeedback(code, copyBtn);
+            });
+
+            const activateCard = () => {
+              selectNode(node.id, true, { scrollCard: false, ensureCanvasVisible: true });
+            };
+            card.addEventListener("click", activateCard);
+            card.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                activateCard();
+              }
+            });
+
+            frag.appendChild(card);
+          });
+        }
+
+        // Cleanup & CSV save collapsible card
+        const cleanupDetails = document.createElement("details");
+        cleanupDetails.className = "block-meta-card";
+        cleanupDetails.dataset.metaCard = "cleanup";
+        cleanupDetails.open = state.cleanupCardOpen;
+        cleanupDetails.innerHTML = `
+          <summary>
+            <span class="block-meta-left">
+              <span class="block-meta-chevron" aria-hidden="true">▸</span>
+              <span class="block-meta-title">종료 · CSV 저장</span>
+              <span class="block-meta-sub">${escapeHtml(data.cleanup.tags)}</span>
+            </span>
+            <button type="button" class="block-copy-btn" data-copy-meta="cleanup">복사</button>
+          </summary>
+          <div class="block-meta-code-wrap">
+            <pre class="block-code-pre"><code>${highlightMatlab(data.cleanup.code)}</code></pre>
+          </div>
+        `;
+        cleanupDetails.addEventListener("toggle", () => { state.cleanupCardOpen = cleanupDetails.open; });
+        cleanupDetails.querySelector('[data-copy-meta="cleanup"]').addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          copyTextWithFeedback(data.cleanup.code, e.currentTarget);
+        });
+        frag.appendChild(cleanupDetails);
+
+        els.blockCardsList.innerHTML = "";
+        els.blockCardsList.appendChild(frag);
+      }
+
+      function syncBlockCardSelection(scrollIntoView = false) {
+        if (!els.blockCardsList) return;
+        const activeId = (state.inspectorOpen && state.selectedKind === "node") ? state.selectedId : null;
+        let matched = null;
+        els.blockCardsList.querySelectorAll(".block-code-card").forEach(card => {
+          const isMatch = Boolean(activeId && card.dataset.nodeId === activeId);
+          card.classList.toggle("is-active", isMatch);
+          card.classList.toggle("is-playing", Boolean(state.playNodeId && card.dataset.nodeId === state.playNodeId));
+          if (isMatch) matched = card;
+        });
+        if (scrollIntoView && matched && state.codeTab === "blocks") {
+          matched.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function setCodeTab(tabName) {
+        const next = tabName === "full" ? "full" : "blocks";
+        state.codeTab = next;
+        const isBlocks = next === "blocks";
+        els.tabCodeBlocks.setAttribute("aria-selected", String(isBlocks));
+        els.tabCodeBlocks.tabIndex = isBlocks ? 0 : -1;
+        els.tabCodeFull.setAttribute("aria-selected", String(!isBlocks));
+        els.tabCodeFull.tabIndex = isBlocks ? -1 : 0;
+        els.codeBlocksPanel.hidden = !isBlocks;
+        els.codeFullPanel.hidden = isBlocks;
+        if (isBlocks) syncBlockCardSelection(true);
+      }
+
       function updateLiveCodePanel() {
         const raw = generateFullMatlabScript();
         els.liveMatlabCode.innerHTML = highlightMatlab(raw);
@@ -2466,6 +3200,8 @@
         if (state.nodes.some(n => n.type === "keyboard" || n.type === "instruction")) mods.push("KbCheck");
         if (state.nodes.some(n => n.type === "mouse")) mods.push("GetMouse");
         els.codeModules.textContent = `${state.nodes.length}블록 · ${mods.join(" · ")}`;
+
+        renderBlockCodeCards();
       }
 
       /* =====================================================================
@@ -2859,13 +3595,34 @@
       /* =====================================================================
        * 11. Progressive-Disclosure Node & Edge Inspector
        * ===================================================================== */
-      function selectNode(nodeId, openDrawer = true) {
+      function ensureNodeVisibleOnCanvas(node) {
+        if (!node) return;
+        const rect = els.canvasStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const left = node.x * state.zoom + state.panX;
+        const top = node.y * state.zoom + state.panY;
+        const right = (node.x + NODE_W) * state.zoom + state.panX;
+        const bottom = (node.y + NODE_H) * state.zoom + state.panY;
+        const pad = 40;
+        const inspReserve = state.inspectorOpen ? 300 : 0;
+        if (left < pad || right > rect.width - inspReserve - pad || top < pad || bottom > rect.height - pad) {
+          const availW = Math.max(120, rect.width - inspReserve);
+          state.panX = Math.round(availW / 2 - (node.x + NODE_W / 2) * state.zoom);
+          state.panY = Math.round(rect.height / 2 - (node.y + NODE_H / 2) * state.zoom);
+          applyTransform();
+        }
+      }
+
+      function selectNode(nodeId, openDrawer = true, opts = {}) {
         state.selectedKind = "node";
         state.selectedId = nodeId;
         state.inspectorOpen = Boolean(nodeId && openDrawer);
-        updateSelectionClasses();
+        updateSelectionClasses(opts.scrollCard !== false);
         renderInspector();
         const node = getNode(nodeId);
+        if (node && opts.ensureCanvasVisible) {
+          ensureNodeVisibleOnCanvas(node);
+        }
         if (node && !state.playing && state.monitorOpen) {
           drawMonitorForNode(node);
           els.monNodeLabel.textContent = node.params.title;
@@ -2879,15 +3636,16 @@
         state.selectedKind = "edge";
         state.selectedId = edgeId;
         state.inspectorOpen = Boolean(edgeId && openDrawer);
-        updateSelectionClasses();
+        updateSelectionClasses(false);
         renderInspector();
       }
 
-      function updateSelectionClasses() {
+      function updateSelectionClasses(scrollCard = false) {
         els.nodesLayer.querySelectorAll(".node-card").forEach(el => {
           el.classList.toggle("is-selected", state.inspectorOpen && state.selectedKind === "node" && el.dataset.nodeId === state.selectedId);
         });
         renderEdges();
+        syncBlockCardSelection(scrollCard);
       }
 
       function closeInspector() {
@@ -3568,6 +4326,7 @@
         els.playBtnText.textContent = "1시행 재생";
         els.miniMonitor.classList.remove("is-active");
         els.nodesLayer.querySelectorAll(".node-card.is-playing").forEach(el => el.classList.remove("is-playing"));
+        syncBlockCardSelection(false);
         renderEdges();
       }
 
@@ -3620,6 +4379,7 @@
             els.nodesLayer.querySelectorAll(".node-card").forEach(el => {
               el.classList.toggle("is-playing", el.dataset.nodeId === step.node.id);
             });
+            syncBlockCardSelection(false);
             renderEdges();
             drawMonitorForNode(step.node);
             els.monNodeLabel.textContent = step.node.params.title;
@@ -3761,6 +4521,20 @@
         }, { passive: false });
 
         els.closeInspectorBtn.addEventListener("click", () => closeInspector());
+
+        // Code panel 2-tab switcher ([블록별 보기] / [전체 코드]) + Arrow key navigation
+        const codeTabs = [els.tabCodeBlocks, els.tabCodeFull];
+        codeTabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => setCodeTab(tab.dataset.codeTab));
+          tab.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+              e.preventDefault();
+              const nextIdx = e.key === "Home" ? 0 : e.key === "End" ? codeTabs.length - 1 : (idx + 1) % codeTabs.length;
+              setCodeTab(codeTabs[nextIdx].dataset.codeTab);
+              codeTabs[nextIdx].focus();
+            }
+          });
+        });
 
         // OS switch in docked code panel
         els.codeDock.querySelectorAll(".os-btn").forEach(btn => {
