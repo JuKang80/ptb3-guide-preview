@@ -3,20 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PTB-3 인지실험 입문 가이드북 — 초보자 핵심 명령어·실전 사전</title>
+<meta name="color-scheme" content="light dark" />
+<title>PTB-3 인지실험 입문 가이드북 — 핵심 48함수 사전</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./assets/theme.css" />
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
 
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--background, #ffffff);
-    color: var(--foreground, #171717);
-    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif);
-    font-size: 14px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
+  body { font-size: 14px; line-height: 1.55; }
 
   .studio {
     --st-blue: var(--chart-1, #2563eb);
@@ -35,17 +28,6 @@
     width: 100%;
   }
 
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
 
   /* ── Top Command Bar ── */
   .topbar {
@@ -180,8 +162,8 @@
 
   .search-clear.show { display: inline-flex; }
   .search-clear:hover {
-    background: var(--accent, #e2e8f0);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .kbd-hint {
@@ -235,8 +217,8 @@
   }
 
   .filter-btn:hover {
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .filter-btn:focus-visible,
@@ -302,8 +284,8 @@
   .symptom-chip:hover {
     border-style: solid;
     border-color: var(--st-blue);
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   /* ── Tablet Category Strip (hidden on desktop) ── */
@@ -333,8 +315,8 @@
   }
 
   .cat-pill:hover {
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .cat-pill.active {
@@ -413,8 +395,8 @@
   }
 
   .cat-header:hover {
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .cat-header-left {
@@ -450,8 +432,8 @@
   }
 
   .nav-item:hover {
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .nav-item.active {
@@ -632,8 +614,8 @@
   }
 
   .action-btn:hover {
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .action-btn.starred {
@@ -956,8 +938,8 @@
   }
 
   .copy-btn:hover {
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
   }
 
   .copy-btn.copied {
@@ -1036,8 +1018,8 @@
 
   .related-chip:hover {
     border-color: var(--st-blue);
-    background: var(--accent, #f1f5f9);
-    color: var(--accent-foreground, #0f172a);
+    background: var(--subtle-hover);
+    color: var(--ink);
     transform: translateY(-1px);
   }
 
@@ -1102,26 +1084,47 @@
   }
 </style>
 
-<style id="gh-pages-shell">
-  body { max-width: 1380px !important; margin: 0 auto !important; padding: 16px 20px 40px !important; }
-  .gh-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; padding:8px 12px; border:1px solid #e4e2dc; border-radius:10px; background:#faf9f6; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:13px; color:#0f172a; }
-  .gh-topbar a { color:#2563eb; text-decoration:none; font-weight:700; }
-  .gh-topbar a:hover { text-decoration:underline; }
-  .gh-topbar-links { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; }
-  .gh-topbar-links a { color:#475569; font-weight:600; }
-  .gh-topbar-links a.cur { color:#2563eb; font-weight:700; text-decoration:underline; }
-  @media (prefers-color-scheme: dark) {
-    .gh-topbar { background:#111827; border-color:#334155; color:#f1f5f9; }
-    .gh-topbar a { color:#60a5fa; }
-    .gh-topbar-links a { color:#94a3b8; }
-    .gh-topbar-links a.cur { color:#60a5fa; }
-  }
-</style>
 
 </head>
 <body>
-<div class="gh-topbar"><a href="./index.html">← 입문 홈으로</a><span>PTB-3 인지실험 입문 가이드북 (핵심 48함수 사전)</span><div class="gh-topbar-links"><a href="./a-pipeline.html" class="">A. 조립실</a><a href="./b-ontology.html" class="">B. 온톨로지</a><a href="./c-paradigms.html" class="">C. 인지과제</a><a href="./d-reference.html" class="cur">D. 사전</a></div></div>
+<nav class="nav" aria-label="가이드북 탐색">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="./index.html">PTB-3 인지실험 입문</a>
+      <span class="page-crumb">/ D. 핵심 48함수 사전</span>
+    </div>
+    <div class="nav-groups">
+      <details class="nav-dd" name="top-nav-dd">
+        <summary>1. 간단하게 보기</summary>
+        <div class="nav-menu">
+          <a href="./index.html#quickstart">1분 Quickstart 뼈대</a>
+          <a href="./index.html#lego">1시행 핵심 5단계</a>
+          <a href="./index.html#ontology">목적별 온톨로지</a>
+          <a href="./index.html#sim">대표 과제 1시행 체험</a>
+        </div>
+      </details>
+      <details class="nav-dd" name="top-nav-dd">
+        <summary>2. 깊게 만져보기</summary>
+        <div class="nav-menu">
+        <a href="./a-pipeline.html">노드 캔버스 (A) →</a>
+        <a href="./b-ontology.html">온톨로지 맵 (B) →</a>
+        <a href="./c-paradigms.html">대표 과제 (C) →</a>
+        <a href="./d-reference.html" aria-current="page">핵심 함수 사전 (D) →</a>
+        </div>
+      </details>
+      <details class="nav-dd" name="top-nav-dd">
+        <summary>3. 진짜 원본만 보기</summary>
+        <div class="nav-menu">
+          <a href="https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs" target="_blank" rel="noopener noreferrer">10초 요약 1,578개 (docs/) ↗</a>
+          <a href="https://github.com/JuKang80/ptb3-demos-ko/tree/main/docs-full-ko" target="_blank" rel="noopener noreferrer">원문 무생략 전문 번역 ↗</a>
+          <a href="https://psychtoolbox.org/docs/" target="_blank" rel="noopener noreferrer">공식 영문 원문 ↗</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</nav>
 
+<div class="page-shell">
 <div class="studio" id="studio-root">
   <!-- Top Command Bar -->
   <header class="topbar">
@@ -1132,7 +1135,7 @@
         </span>
         <div class="brand-text">
           <h1>
-            <span>PTB-3 인지실험 입문 가이드북</span>
+            <span>핵심 함수 사전</span>
             <span class="brand-pill" id="total-count-pill">48 핵심 함수</span>
           </h1>
           <p>인지실험 초보자를 위한 순수 Psychtoolbox-3 실전 레퍼런스 · 인자 해부 &amp; Before/After</p>
@@ -1201,10 +1204,26 @@
     <span>단축키: <code>/</code> 검색 · <code>Esc</code> 검색 초기화 · <code>↑↓</code> 함수 이동</span>
   </footer>
 </div>
+</div>
 
 <script>
-(() => {
+(async () => {
   'use strict';
+
+  /* ── Shared Top Nav Dropdown Behavior ── */
+  const navDds = Array.from(document.querySelectorAll('details.nav-dd'));
+  navDds.forEach(dd => {
+    dd.addEventListener('toggle', () => {
+      if (dd.open) navDds.forEach(o => { if (o !== dd) o.open = false; });
+    });
+    dd.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { dd.open = false; }));
+  });
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('details.nav-dd')) navDds.forEach(o => { o.open = false; });
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') navDds.forEach(o => { o.open = false; });
+  });
 
   const CATEGORIES = [
     { id: 'window',   label: '화면·창 관리',   icon: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>' },
@@ -1217,1775 +1236,19 @@
   ];
 
   // role: 'ret' (반환값), 'req' (필수), 'opt' (선택), 'warn' (주의 인자)
-  const DOCS = [
-    /* ══════════ 1. 화면·창 관리 (8) ══════════ */
-    {
-      id: 'open-window',
-      cat: 'window',
-      name: "Screen('OpenWindow')",
-      shortKo: '온스크린 창 열기',
-      tldr: '실험 자극을 표시할 온스크린 창을 열고, 창 핸들(win)과 화면 좌표(winRect)를 돌려받습니다.',
-      when: '모든 시각 실험의 출발점입니다. 본 실험은 전체화면(rect 생략)으로, 디버깅할 때만 작은 창(rect 지정)으로 엽니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'http://psychtoolbox.org/docs/Screen-OpenWindow',
-      tags: ['창 열기', '전체화면', '흰 화면', '배경색', '디버깅 창', '원점', 'rect', 'OpenWindow'],
-      sigParts: [
-        { t: 'p', v: '[' }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: "] = Screen('OpenWindow', " },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' }, { t: 'a', i: 5 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'ret', type: '정수 핸들', def: '반환값', val: 'win', desc: '열린 온스크린 창을 가리키는 포인터입니다. 이후 모든 Screen 그리기·Flip 호출의 첫 인자로 넘깁니다.' },
-        { name: 'winRect', role: 'ret', type: '[0 0 W H]', def: '반환값', val: '[0 0 1920 1080]', desc: '창의 픽셀 영역 [left top right bottom]입니다. RectCenter(winRect)로 중앙 좌표를 구하는 기준이 됩니다.' },
-        { name: 'screenNumber', role: 'req', type: '정수 (0, 1, ...)', def: '필수', val: 'max(Screen(\'Screens\'))', desc: '창을 띄울 모니터 번호입니다. 0은 메인 화면이며, 보조 모니터가 있으면 보통 max(Screen(\'Screens\'))를 씁니다.' },
-        { name: 'color', role: 'opt', type: '스칼라 or [R G B]', def: '흰색', val: '[128 128 128]', desc: '초기 배경색입니다. 생략하면 눈부신 흰 화면으로 열리므로 인지실험은 보통 중간 회색(128 또는 0.5)을 넣습니다.' },
-        { name: 'rect', role: 'warn', type: '[L T R B] or []', def: '[] (전체화면)', val: '[] (디버깅: [0 0 800 600])', desc: '부분 창 영역입니다. 본 실험에서 창 모드를 쓰면 VBL 동기화와 타이밍 정밀도가 무너지므로 반드시 []로 비우세요.' },
-        { name: 'multisample', role: 'opt', type: '정수 (0, 4, 8)', def: '0', desc: '하드웨어 안티앨리어싱 수준입니다. 0보다 크면 도형 경계가 매끄러워지지만 GPU 메모리와 부하가 증가합니다.', val: '4' }
-      ],
-      beforeTitle: '배경 생략 + 창 모드로 본 실험 실행',
-      beforeCode: "% 배경색 생략 → 흰 화면, 부분 rect → 타이밍 불량\n[win, rect] = Screen('OpenWindow', 0, [], [0 0 800 600]);",
-      beforeWhy: '부분 창(windowed mode)은 OS 컴포지터를 거치므로 Flip 시작 시각과 프레임 동기화가 깨집니다.',
-      afterTitle: '보조 모니터 자동 선택 + 회색 전체화면',
-      afterCode: "screenNum = max(Screen('Screens'));\ngrey = GrayIndex(screenNum);\n[win, winRect] = Screen('OpenWindow', screenNum, grey);",
-      afterWhy: '전체화면으로 열어 하드웨어 페이지 플리핑을 보장하고, 색 범위 변화에 안전한 GrayIndex를 사용합니다.',
-      snippet: "PsychDefaultSetup(1);\nscreenNum = max(Screen('Screens'));\n[win, winRect] = Screen('OpenWindow', screenNum, [128 128 128]);\n[cx, cy] = RectCenter(winRect);\n% ... 자극 제시 ...\nsca;",
-      mistakes: [
-        '첫 OpenWindow 호출 시 동기화 테스트 때문에 몇 초 걸릴 수 있습니다. 오류가 나면 SyncTrouble 원인을 점검하세요.',
-        '화면 크기 좌표를 1920×1080처럼 하드코딩하지 말고 반드시 반환된 winRect로 계산하세요.'
-      ],
-      tips: [
-        'PTB-3의 좌표 원점 (0, 0)은 화면 왼쪽 위(top-left)이며, x는 오른쪽, y는 아래쪽으로 커집니다.',
-        'Retina 디스플레이 등 고급 파이프라인 옵션은 PsychImaging(\'OpenWindow\', ...)로 여는 것이 표준입니다.'
-      ],
-      related: ['close-all', 'screens', 'psych-imaging', 'rect-geometry', 'try-catch-sca']
-    },
-    {
-      id: 'close-all',
-      cat: 'window',
-      name: "Screen('CloseAll') / sca",
-      shortKo: '모든 창·텍스처 일괄 닫기',
-      tldr: '열려 있는 모든 온스크린·오프스크린 창과 텍스처를 한꺼번에 닫고 화면을 복구합니다.',
-      when: '실험이 정상 종료될 때, 또는 catch 블록에서 오류 복구 시 호출합니다. sca는 CloseAll에 커서·우선순위 복구를 더한 편의 명령입니다.',
-      level: '입문',
-      top15: true,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-CloseAll',
-      tags: ['창 닫기', '종료', 'sca', 'CloseAll', '탈출', '메모리 해제', '안전종료'],
-      sigParts: [
-        { t: 'f', v: "Screen('CloseAll');" }, { t: 'p', v: '   % 또는   ' }, { t: 'a', i: 0 }
-      ],
-      args: [
-        { name: 'sca', role: 'req', type: '편의 래퍼 함수', def: '인자 없음', val: 'sca;', desc: 'Screen Close All의 약자입니다. 모든 창을 닫고, 커서 표시와 기본 우선순위 복원까지 함께 처리해 초보자에게 가장 안전합니다.' }
-      ],
-      beforeTitle: '창을 닫지 않고 return으로 종료',
-      beforeCode: "if keyCode(escKey)\n    return; % 전체화면 창이 화면을 덮은 채 멈춤!\nend",
-      beforeWhy: '실험 창이 닫히지 않아 MATLAB 명령창이 가려지고 조작이 어려워집니다.',
-      afterTitle: '항상 정리 루틴(sca + ListenChar)으로 종료',
-      afterCode: "if keyCode(escKey)\n    ListenChar(0);\n    ShowCursor;\n    sca;\n    return;\nend",
-      afterWhy: '키보드 입력 억제와 숨긴 커서까지 함께 복구해 어떤 시점에 탈출해도 작업 환경이 깔끔히 돌아옵니다.',
-      snippet: "try\n    [win, winRect] = Screen('OpenWindow', 0, 128);\n    WaitSecs(1);\n    sca;\ncatch err\n    ListenChar(0); ShowCursor; sca;\n    rethrow(err);\nend",
-      mistakes: [
-        'CloseAll을 안 부른 채 스크립트가 에러로 중단되면 전체화면이 남습니다. 명령창에 sca 입력 후 Enter로 탈출하세요.',
-        'CloseAll은 창과 텍스처를 닫지만 ListenChar(2)는 풀지 않으므로 반드시 ListenChar(0)을 함께 넣으세요.'
-      ],
-      tips: [
-        '시행 중간에 특정 텍스처 하나만 정리할 때는 CloseAll 대신 Screen(\'Close\', tex)를 써야 실험 창이 닫히지 않습니다.'
-      ],
-      related: ['open-window', 'close', 'try-catch-sca', 'listen-char']
-    },
-    {
-      id: 'screens',
-      cat: 'window',
-      name: "Screen('Screens')",
-      shortKo: '연결된 모니터 번호 목록',
-      tldr: '현재 MATLAB/PTB가 인식한 사용 가능한 디스플레이 번호 배열을 반환합니다.',
-      when: '단일 노트북과 듀얼 모니터 실험실 PC에서 같은 코드가 유연하게 돌아가게 할 때 가장 먼저 호출합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-Screens',
-      tags: ['모니터', '듀얼 모니터', '화면 번호', '보조 화면', 'Screens', '캐시'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('Screens', " }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'screenNumbers', role: 'ret', type: '정수 배열', def: '반환값', val: '[0] 또는 [0 1]', desc: '사용 가능한 화면 번호 목록입니다. 보통 0이 메인(또는 통합 데스크톱), 1 이상이 보조 모니터입니다.' },
-        { name: 'physicalDisplays', role: 'opt', type: '0 또는 1', def: '생략', val: '기본 생략', desc: '논리 화면 대신 물리 디스플레이 목록을 조회할 때 쓰는 선택 플래그입니다. 일반 실험에서는 생략합니다.' }
-      ],
-      beforeTitle: '모니터 번호를 1로 고정(하드코딩)',
-      beforeCode: "% 노트북(단일 화면)에서 돌리면 즉시 에러 발생!\n[win, rect] = Screen('OpenWindow', 1, 128);",
-      beforeWhy: '모니터가 1대뿐인 환경에서는 0번만 존재해 Invalid screenNumber 오류가 납니다.',
-      afterTitle: 'max(Screen(\'Screens\'))로 환경 자동 대응',
-      afterCode: "screens = Screen('Screens');\nscreenNumber = max(screens); % 단일이면 0, 듀얼이면 외부 모니터\n[win, rect] = Screen('OpenWindow', screenNumber, 128);",
-      afterWhy: '외부 자극 모니터가 연결돼 있으면 자동으로 외부 모니터를, 노트북 단독 실행이면 0번을 고릅니다.',
-      snippet: "screens = Screen('Screens');\nscreenNumber = max(screens);\nfprintf('감지된 화면: %s → 선택: %d\\n', mat2str(screens), screenNumber);",
-      mistakes: [
-        '화면 목록은 Screen을 처음 부를 때 한 번만 캐시됩니다. 실험 중 모니터를 새로 꽂았다면 clear all을 실행해야 다시 탐지합니다.'
-      ],
-      tips: [
-        'Windows 멀티 모니터에서는 0번이 전체 확장 데스크톱을 뜻할 수 있으니, 각 화면 번호의 해상도를 Screen(\'Rect\', s)로 먼저 확인하세요.'
-      ],
-      related: ['open-window', 'screen-rect', 'sync-trouble']
-    },
-    {
-      id: 'close',
-      cat: 'window',
-      name: "Screen('Close')",
-      shortKo: '특정 텍스처·창만 해제',
-      tldr: '실험 창은 유지한 채 다 쓴 텍스처나 오프스크린 창만 골라 GPU 메모리(VRAM)에서 해제합니다.',
-      when: '수백 장의 사진 자극을 쓰는 실험에서 매 시행/블록마다 이전 텍스처를 비워 메모리 누수를 막을 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-Close',
-      tags: ['메모리 누수', 'VRAM', '텍스처 해제', 'Close', '느려짐', '배열 닫기'],
-      sigParts: [
-        { t: 'f', v: "Screen('Close', " }, { t: 'a', i: 0 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'texOrWin', role: 'opt', type: '핸들 또는 핸들 벡터', def: '생략 시 모든 텍스처·오프스크린', val: 'tex 또는 [tex1 tex2]', desc: '닫을 텍스처·창 핸들입니다. 인자를 아예 생략하면 열려 있는 온스크린 창은 남기고 모든 텍스처와 오프스크린 창만 일괄 해제합니다.' }
-      ],
-      beforeTitle: '루프 안에서 MakeTexture만 계속 호출',
-      beforeCode: "for t = 1:500\n    tex = Screen('MakeTexture', win, imgs{t});\n    Screen('DrawTexture', win, tex);\n    Screen('Flip', win);\nend % 500장 텍스처가 VRAM에 누적!",
-      beforeWhy: '텍스처를 닫지 않으면 GPU 메모리가 고갈되어 후반부 시행에서 프레임 드롭이나 크래시가 납니다.',
-      afterTitle: '표시 후 즉시 Close(tex)로 VRAM 회수',
-      afterCode: "for t = 1:500\n    tex = Screen('MakeTexture', win, imgs{t});\n    Screen('DrawTexture', win, tex);\n    Screen('Flip', win);\n    Screen('Close', tex); % 다음 시행 전 해제\nend",
-      afterWhy: '사용이 끝난 텍스처를 곧바로 비워 수천 시행을 돌려도 VRAM 사용량이 일정하게 유지됩니다.',
-      snippet: "tex = Screen('MakeTexture', win, img);\nScreen('DrawTexture', win, tex);\nScreen('Flip', win);\nWaitSecs(0.5);\nScreen('Close', tex); % 온스크린 창(win)은 유지",
-      mistakes: [
-        'Screen(\'Close\', tex)를 부른 직후에 같은 tex로 DrawTexture를 다시 부르면 무효 핸들 오류가 납니다.',
-        'Screen(\'Close\')에 인자를 생략하면 모든 텍스처가 닫히므로, 아직 써야 할 공용 텍스처가 있다면 지우려는 ID 벡터만 명시하세요.'
-      ],
-      tips: [
-        '핸들 배열을 한 번에 넘길 수 있습니다: Screen(\'Close\', [tex1 tex2 tex3]);'
-      ],
-      related: ['make-texture', 'draw-texture', 'close-all', 'open-offscreen']
-    },
-    {
-      id: 'preference',
-      cat: 'window',
-      name: "Screen('Preference')",
-      shortKo: 'PTB 전역 환경설정',
-      tldr: '동기화 테스트 건너뛰기, 경고 출력 수준, 텍스트 렌더러 등 PTB-3 전역 설정을 조회·변경합니다.',
-      when: '노트북 개발 중 Sync 실패를 임시 우회하거나, 실험 시작 시 콘솔 경고와 스플래시 화면을 정리할 때 씁니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-Preference',
-      tags: ['SkipSyncTests', '동기화 오류', '깜빡임', '경고 끄기', 'Preference', 'Verbosity', 'TextRenderer'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('Preference', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'oldValue', role: 'ret', type: '기존 설정값', def: '반환값', val: 'oldSync', desc: '변경 전 설정값입니다. 스크립트 종료 시 원래 상태로 복원할 때 저장해 둡니다.' },
-        { name: 'preferenceName', role: 'req', type: '문자열', def: '필수', val: "'SkipSyncTests'", desc: '변경할 설정 이름입니다. 대표적으로 SkipSyncTests, VisualDebugLevel, Verbosity, TextRenderer 등이 있습니다.' },
-        { name: 'newValue', role: 'warn', type: '정수/값', def: '생략 시 조회만', val: '0 (본 실험) / 1 (개발용)', desc: 'SkipSyncTests를 1로 두면 동기화 실패를 무시하고 창을 열지만, 실제 데이터 수집(본 실험)에서는 반드시 0이어야 합니다!' }
-      ],
-      beforeTitle: '본 실험 스크립트에 SkipSyncTests=1 방치',
-      beforeCode: "% 디버깅할 때 넣어둔 줄을 본 실험에도 그대로 둠!\nScreen('Preference', 'SkipSyncTests', 1);\n[win, rect] = Screen('OpenWindow', 0, 128);",
-      beforeWhy: '동기화 검사를 꺼버리면 화면 찢어짐과 수십 ms 타이밍 오차가 숨겨진 채 데이터가 수집됩니다.',
-      afterTitle: '개발 모드 플래그로 엄격히 분리',
-      afterCode: "isDebug = false; % 본 실험에서는 반드시 false\nScreen('Preference', 'SkipSyncTests', double(isDebug));\nScreen('Preference', 'VisualDebugLevel', 3);\n[win, rect] = Screen('OpenWindow', 0, 128);",
-      afterWhy: '개발용과 본 실험 설정을 변수 하나로 명확히 분리해 실수로 동기화 검사를 끄는 사고를 막습니다.',
-      snippet: "% OpenWindow 호출 '이전'에 설정해야 적용됨\nScreen('Preference', 'SkipSyncTests', 0);\nScreen('Preference', 'Verbosity', 2); % 중요한 경고만 표시",
-      mistakes: [
-        'Preference 설정은 전역(global)이라 MATLAB을 끄기 전까지 다음 스크립트에도 계속 남습니다.',
-        'OpenWindow를 연 뒤에 SkipSyncTests를 바꿔도 이미 늦습니다. 반드시 OpenWindow 전에 호출하세요.'
-      ],
-      tips: [
-        '한글 텍스트가 깨질 때는 Screen(\'Preference\', \'TextRenderer\', 1) 설정과 유니코드 폰트 지정을 함께 확인하세요.'
-      ],
-      related: ['open-window', 'sync-trouble', 'flip', 'text-font']
-    },
-    {
-      id: 'blend-function',
-      cat: 'window',
-      name: "Screen('BlendFunction')",
-      shortKo: '알파 블렌딩(투명도) 설정',
-      tldr: '반투명 PNG 이미지, 부드러운 원/선 안티앨리어싱, 가버 패치 합성에 필요한 알파 블렌딩을 켭니다.',
-      when: '투명 배경 PNG를 그리거나, DrawDots/DrawLines의 smooth(안티앨리어싱) 옵션을 켤 때 OpenWindow 직후 1회 설정합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-BlendFunction',
-      tags: ['투명', '투명알파', 'PNG', '반투명', '안티앨리어싱', 'BlendFunction', '검은 테두리', 'alpha'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('BlendFunction', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[srcOld, dstOld]', role: 'ret', type: '문자열 쌍', def: '반환값', val: '[sOld, dOld]', desc: '이전에 설정되어 있던 source/destination 블렌딩 팩터입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '알파 블렌딩을 활성화할 온스크린/오프스크린 창 핸들입니다.' },
-        { name: 'sourceFactorNew', role: 'warn', type: 'GL 상수 문자열', def: 'GL_ONE', val: "'GL_SRC_ALPHA'", desc: '새로 그리는 자극(source)에 곱할 가중치입니다. 일반 투명 합성은 반드시 GL_SRC_ALPHA를 씁니다.' },
-        { name: 'destFactorNew', role: 'warn', type: 'GL 상수 문자열', def: 'GL_ZERO', val: "'GL_ONE_MINUS_SRC_ALPHA'", desc: '기존 배경(destination)에 곱할 가중치입니다. 일반 투명 합성은 GL_ONE_MINUS_SRC_ALPHA와 짝을 이룹니다.' }
-      ],
-      beforeTitle: 'BlendFunction 없이 투명 PNG·smooth 점 그리기',
-      beforeCode: "[win, rect] = Screen('OpenWindow', 0, 128);\n% 투명 영역이 네모난 검은/흰 박스로 그대로 덮임!\nScreen('DrawTexture', win, pngTex);\nScreen('DrawDots', win, xy, 12, [255 255 255], [cx cy], 2);",
-      beforeWhy: '기본 블렌딩은 알파 채널을 무시하므로 투명 배경이 깨지고 smooth 옵션도 정상 작동하지 않습니다.',
-      afterTitle: 'OpenWindow 직후 표준 알파 블렌딩 활성화',
-      afterCode: "[win, rect] = Screen('OpenWindow', 0, 128);\nScreen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');\nScreen('DrawTexture', win, pngTex);\nScreen('DrawDots', win, xy, 12, [255 255 255], [cx cy], 2);",
-      afterWhy: '표준 알파 공식을 켜면 투명 PNG 배경이 자연스럽게 합성되고 원형 점·선 경계도 매끄럽게 렌더링됩니다.',
-      snippet: "% OpenWindow 직후 한 번만 선언해 두면 편리\nScreen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');\n% 반투명 빨간 사각형 (알파=120)\nScreen('FillRect', win, [255 0 0 120], targetRect);",
-      mistakes: [
-        'PNG를 imread로 불러올 때 [img, ~, alpha] = imread(...)로 알파 채널을 받아 img(:,:,4) = alpha로 합쳐야 투명도가 살아납니다.',
-        'PsychDefaultSetup(2) 환경(0~1 색범위)에서는 알파값도 0~1(예: 0.5)로 넣어야 합니다.'
-      ],
-      tips: [
-        '자극 두 개를 물리적으로 더하는 가산 합성(예: 중첩 격자)에는 GL_ONE, GL_ONE 조합을 씁니다.'
-      ],
-      related: ['open-window', 'make-texture', 'draw-dots', 'draw-lines']
-    },
-    {
-      id: 'color-range',
-      cat: 'window',
-      name: "Screen('ColorRange')",
-      shortKo: '색상 값 범위(0~1 vs 0~255)',
-      tldr: '창에 넘기는 색상 값의 최대 범위(255 또는 1.0)와 클램핑, double 텍스처 변환 규칙을 제어합니다.',
-      when: '0~255 코드와 0~1(정규화) 코드가 섞여 화면이 전부 흰색으로 날아가거나 색이 어둡게 나올 때 원인을 확인·통일합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-ColorRange',
-      tags: ['흰 화면', '색상 범위', '0~1', '0~255', 'ColorRange', 'PsychDefaultSetup', '클램핑'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('ColorRange', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'oldMax', role: 'ret', type: '숫자 (255 또는 1)', def: '반환값', val: 'oldMax', desc: '현재 창에 적용 중인 색상 최대값입니다. 색이 이상할 때 이 값을 출력해 보면 1인지 255인지 바로 알 수 있습니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '색상 범위를 조회하거나 바꿀 대상 창입니다.' },
-        { name: 'maximumvalue', role: 'warn', type: '1.0 또는 255', def: '255 (Setup(2)는 1)', val: '1.0 또는 255', desc: '허용할 색상 최대치입니다. 1.0으로 바꾸면 [0.5 0.5 0.5]가 회색이 되고, 255면 [128 128 128]이 회색이 됩니다.' },
-        { name: 'clampcolors', role: 'opt', type: '0 또는 1', def: '1', val: '1', desc: '범위를 벗어난 색상을 [0, maximumvalue]로 자동 잘라낼지(1) 그대로 둘지(0) 결정합니다.' }
-      ],
-      beforeTitle: 'PsychDefaultSetup(2)에서 255 색상 사용 → 흰 화면',
-      beforeCode: "PsychDefaultSetup(2); % 내부적으로 색상 범위가 0~1로 설정됨!\n[win, rect] = PsychImaging('OpenWindow', 0, 0.5);\n% [128 128 128]이 1.0으로 잘려 완전한 흰색이 됨!\nScreen('FillRect', win, [128 128 128], boxRect);",
-      beforeWhy: '0~1 정규화 모드에서 255 스케일 색상을 넣으면 1보다 큰 값이 모두 1.0(흰색)으로 포화됩니다.',
-      afterTitle: 'WhiteIndex/BlackIndex 또는 일관된 스케일 사용',
-      afterCode: "PsychDefaultSetup(2); % 0~1 정규화 모드\n[win, rect] = PsychImaging('OpenWindow', 0, 0.5);\n% 0~1 범위로 통일 (또는 WhiteIndex(s)*0.5)\nScreen('FillRect', win, [0.5 0.5 0.5], boxRect);",
-      afterWhy: '프로젝트 전체에서 Setup(1)+0~255 또는 Setup(2)+0~1 중 하나만 일관되게 쓰면 흰 화면 버그가 사라집니다.',
-      snippet: "% 현재 창의 색상 최대값 확인 (1인지 255인지 진단)\ncurMax = Screen('ColorRange', win);\nfprintf('현재 색상 범위: 0 ~ %.1f\\n', curMax);",
-      mistakes: [
-        '구글/교재 예제를 섞어 붙여넣을 때 PsychDefaultSetup(1)과 PsychDefaultSetup(2)의 색상 범위(255 vs 1)가 충돌하는 것이 초보자 흰 화면 사고 1순위입니다.'
-      ],
-      tips: [
-        'WhiteIndex(screenNum), BlackIndex(screenNum), GrayIndex(screenNum)을 쓰면 범위가 1이든 255든 안전하게 대응됩니다.'
-      ],
-      related: ['psych-default-setup', 'open-window', 'make-texture', 'psych-imaging']
-    },
-    {
-      id: 'psych-imaging',
-      cat: 'window',
-      name: 'PsychImaging',
-      shortKo: 'GPU 이미지 파이프라인 창 열기',
-      tldr: 'Retina 해상도, 정규화 색상(0~1), 감마 보정, 스테레오 등 GPU 처리 파이프라인을 구성해 창을 엽니다.',
-      when: 'PsychDefaultSetup(2) 기반의 최신 데모나 macOS Retina 해상도·색 보정이 필요한 실험에서 OpenWindow 대신 사용합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'http://psychtoolbox.org/docs/PsychImaging',
-      tags: ['Retina', '파이프라인', '해상도', 'PsychImaging', 'OpenWindow', '색 보정', '0~1'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = PsychImaging(" }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[win, winRect]', role: 'ret', type: '창 핸들 & 영역', def: 'OpenWindow 시 반환', val: '[win, winRect]', desc: '설정이 적용된 온스크린 창 핸들과 픽셀 영역입니다.' },
-        { name: 'subcommand', role: 'req', type: '문자열', def: '필수', val: "'PrepareConfiguration' → 'AddTask' → 'OpenWindow'", desc: '반드시 PrepareConfiguration → AddTask(선택) → OpenWindow 순서로 호출해야 태스크가 적용됩니다.' },
-        { name: 'task / args', role: 'opt', type: '채널·태스크명', def: '태스크별 상이', val: "'General', 'UseRetinaResolution'", desc: 'AllViews/General 채널에 UseRetinaResolution, NormalizedHighresColorRange 등을 추가합니다.' }
-      ],
-      beforeTitle: 'PrepareConfiguration 없이 AddTask 호출',
-      beforeCode: "% 순서 누락 → AddTask가 무시되거나 오류 발생\nPsychImaging('AddTask', 'General', 'UseRetinaResolution');\n[win, rect] = Screen('OpenWindow', 0, 0.5);",
-      beforeWhy: 'PrepareConfiguration을 건너뛰거나 Screen(\'OpenWindow\')로 열면 등록한 파이프라인 설정이 전혀 적용되지 않습니다.',
-      afterTitle: '3단계 표준 파이프라인 순서 준수',
-      afterCode: "PsychImaging('PrepareConfiguration');\nPsychImaging('AddTask', 'General', 'UseRetinaResolution');\n[win, winRect] = PsychImaging('OpenWindow', screenNum, 0.5);",
-      afterWhy: '준비 → 태스크 추가 → PsychImaging OpenWindow 3단계를 지켜야 GPU 파이프라인이 정확히 활성화됩니다.',
-      snippet: "PsychDefaultSetup(2);\nscreenNum = max(Screen('Screens'));\nPsychImaging('PrepareConfiguration');\nPsychImaging('AddTask', 'General', 'NormalizedHighresColorRange');\n[win, winRect] = PsychImaging('OpenWindow', screenNum, 0.5);",
-      mistakes: [
-        'UseRetinaResolution을 부분 창 모드와 함께 쓰면 반환된 winRect 크기가 요청한 rect와 다를 수 있으니 좌표는 반드시 반환값 winRect 기준으로 계산하세요.'
-      ],
-      tips: [
-        'PsychDefaultSetup(2)를 호출한 뒤에는 Screen(\'OpenWindow\')보다 PsychImaging(\'OpenWindow\', ...)가 공식 기본 패턴입니다.'
-      ],
-      related: ['open-window', 'psych-default-setup', 'color-range', 'screen-rect']
-    },
-
-    /* ══════════ 2. 도형·그리기 (9) ══════════ */
-    {
-      id: 'rect-geometry',
-      cat: 'shapes',
-      name: 'RectCenter / CenterRectOnPointd',
-      shortKo: '중앙 좌표·사각형 배치 도우미',
-      tldr: '화면 중앙 좌표를 구하고, 임의 크기의 사각형(rect)을 원하는 (x, y) 중심점에 정확히 배치합니다.',
-      when: '자극을 화면 정중앙이나 중심에서 ±200px 떨어진 위치에 정확히 놓을 때 매 실험마다 필수적으로 씁니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/CenterRectOnPointd',
-      tags: ['중앙', '중앙정렬', '좌표', '배치', 'RectCenter', 'CenterRectOnPointd', 'OffsetRect', 'rect'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = RectCenter(' }, { t: 'a', i: 1 }, { t: 'p', v: ');   ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ' = CenterRectOnPointd(' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' }, { t: 'a', i: 5 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[cx, cy]', role: 'ret', type: '스칼라 쌍', def: '반환값', val: '[cx, cy]', desc: '사각형 rect의 정확한 중심 (x, y) 좌표입니다.' },
-        { name: 'winRect', role: 'req', type: '[L T R B]', def: '필수', val: 'winRect', desc: 'OpenWindow가 반환한 화면 영역입니다.' },
-        { name: 'dstRect', role: 'ret', type: '[L T R B]', def: '반환값', val: 'dstRect', desc: '지정한 중심 (x, y)에 맞춰 이동된 새 사각형 좌표입니다. FillRect/DrawTexture의 위치 인자로 바로 넣습니다.' },
-        { name: 'baseRect', role: 'req', type: '[0 0 W H]', def: '필수', val: '[0 0 120 120]', desc: '원하는 가로(W)×세로(H) 크기를 원점 기준 사각형으로 정의한 값입니다.' },
-        { name: 'x', role: 'req', type: '픽셀 좌표', def: '필수', val: 'cx - 200', desc: '사각형 중심을 옮길 목표 x 좌표입니다.' },
-        { name: 'y', role: 'req', type: '픽셀 좌표', def: '필수', val: 'cy', desc: '사각형 중심을 옮길 목표 y 좌표입니다.' }
-      ],
-      beforeTitle: '좌상단 좌표를 중심으로 착각해 치우침',
-      beforeCode: "[cx, cy] = RectCenter(winRect);\n% (cx, cy)가 중심이 아니라 왼쪽 위 모서리가 됨!\nboxRect = [cx, cy, cx + 100, cy + 100];\nScreen('FillRect', win, [255 0 0], boxRect);",
-      beforeWhy: 'PTB의 rect는 [left top right bottom]이므로 [cx cy cx+W cy+H]로 쓰면 자극이 오른쪽 아래로 반 폭만큼 밀립니다.',
-      afterTitle: 'baseRect + CenterRectOnPointd로 정중앙 배치',
-      afterCode: "[cx, cy] = RectCenter(winRect);\nbaseRect = [0 0 100 100];\nboxRect = CenterRectOnPointd(baseRect, cx, cy);\nScreen('FillRect', win, [255 0 0], boxRect);",
-      afterWhy: '크기(baseRect)와 위치(cx, cy)를 분리해 계산하므로 어떤 해상도에서도 오차 없이 중앙에 배치됩니다.',
-      snippet: "[cx, cy] = RectCenter(winRect);\nbaseRect = [0 0 150 150];\nleftBox  = CenterRectOnPointd(baseRect, cx - 220, cy);\nrightBox = CenterRectOnPointd(baseRect, cx + 220, cy);\nScreen('FillRect', win, [255 255 255], [leftBox; rightBox]');",
-      mistakes: [
-        'CenterRectOnPoint(끝에 d 없음)는 정수로 반올림되어 1픽셀 흔들릴 수 있습니다. 부동소수점 정밀도를 유지하는 CenterRectOnPointd를 쓰세요.',
-        '여러 도형을 한 번에 그릴 때는 각 rect가 1열이 되도록 4행 × N열 행렬로 전치(transpose)해야 합니다.'
-      ],
-      tips: [
-        '이미 만든 사각형을 상대 이동할 때는 OffsetRect(rect, dx, dy), 크기를 늘리고 줄일 때는 ScaleRect 또는 GrowRect를 활용하세요.'
-      ],
-      related: ['screen-rect', 'fill-rect', 'fill-oval', 'draw-texture']
-    },
-    {
-      id: 'screen-rect',
-      cat: 'shapes',
-      name: "Screen('Rect') / Screen('WindowSize')",
-      shortKo: '창·텍스처 크기 조회',
-      tldr: '지정한 창·텍스처·화면의 사각형 영역 [0 0 W H] 또는 너비(W)와 높이(H)를 픽셀 단위로 조회합니다.',
-      when: '열어 둔 창이나 MakeTexture로 만든 이미지 텍스처의 원본 픽셀 크기를 알고 싶을 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-Rect',
-      tags: ['해상도', '창 크기', '텍스처 크기', '비율 유지', 'WindowSize', 'Rect'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('Rect', " }, { t: 'a', i: 1 }, { t: 'p', v: ');   [' },
-        { t: 'a', i: 2 }, { t: 'p', v: "] = Screen('WindowSize', " }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'rect', role: 'ret', type: '[0 0 W H]', def: '반환값', val: '[0 0 640 480]', desc: '로컬 좌표 기준의 사각형 영역입니다. 텍스처 핸들을 넣으면 그 이미지의 원본 크기를 바로 얻습니다.' },
-        { name: 'winOrTex', role: 'req', type: '창/텍스처 핸들 또는 화면번호', def: '필수', val: 'win 또는 tex', desc: '크기를 조회할 온스크린 창, 오프스크린 창, 텍스처 또는 화면 번호입니다.' },
-        { name: 'w, h', role: 'ret', type: '픽셀 정수 쌍', def: '반환값', val: '1920, 1080', desc: 'WindowSize가 돌려주는 가로(width)와 세로(height) 픽셀 수입니다.' }
-      ],
-      beforeTitle: '이미지 비율 무시하고 정사각형에 강제 맞춤',
-      beforeCode: "% 4:3 사진을 정사각형 rect에 그려서 찌그러짐\ndstRect = CenterRectOnPointd([0 0 300 300], cx, cy);\nScreen('DrawTexture', win, tex, [], dstRect);",
-      beforeWhy: '원본 이미지의 가로세로 비율을 확인하지 않고 정사각형 영역을 지정하면 자극이 왜곡됩니다.',
-      afterTitle: 'Screen(\'Rect\', tex)로 원본 비율 유지해 스케일링',
-      afterCode: "texRect = Screen('Rect', tex); % [0 0 imgW imgH]\ndstRect = CenterRectOnPointd(texRect * 0.5, cx, cy);\nScreen('DrawTexture', win, tex, [], dstRect);",
-      afterWhy: '텍스처의 실제 픽셀 rect를 가져와 배율만 곱하면 종횡비가 100% 보존됩니다.',
-      snippet: "[winW, winH] = Screen('WindowSize', win);\ntexRect = Screen('Rect', tex);\ndstRect = CenterRectOnPointd(texRect, winW/2, winH/2);",
-      mistakes: [
-        'WindowSize는 창·화면에는 동작하지만 텍스처에는 Screen(\'Rect\', tex)를 써야 안전합니다.',
-        'Retina 디스플레이에서 실제 물리 프레임버퍼 크기가 필요할 때는 두 번째 인자 realFBSize=1을 전달합니다.'
-      ],
-      tips: [
-        'RectWidth(rect), RectHeight(rect) 헬퍼를 쓰면 rect(3)-rect(1)처럼 직접 뺄셈할 필요가 없어 가독성이 좋아집니다.'
-      ],
-      related: ['rect-geometry', 'open-window', 'draw-texture', 'screens']
-    },
-    {
-      id: 'fill-rect',
-      cat: 'shapes',
-      name: "Screen('FillRect')",
-      shortKo: '색이 채워진 사각형 그리기',
-      tldr: '하나 또는 여러 개의 사각형 영역 내부를 지정한 색으로 채웁니다. rect 생략 시 창 전체를 배경색으로 지웁니다.',
-      when: '색상 패치, 버튼, 막대 자극, 단서 박스, 또는 매 프레임 배경을 다시 칠할 때 가장 자주 쓰는 기본 그리기 함수입니다.',
-      level: '입문',
-      top15: true,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-FillRect',
-      tags: ['사각형', '네모', '배경 지우기', '다중 도형', 'FillRect', '버튼', '색 패치'],
-      sigParts: [
-        { t: 'f', v: "Screen('FillRect', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '도형을 그릴 대상 창입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B] 또는 3×N 행렬', def: '흰색', val: '[255 80 80]', desc: '채울 색상입니다. 여러 사각형에 각기 다른 색을 주려면 3행(또는 4행) × N열 행렬을 넘깁니다.' },
-        { name: 'rect', role: 'opt', type: '[L T R B] 또는 4×N 행렬', def: '창 전체', val: 'dstRect', desc: '사각형 좌표입니다. 생략하면 창 전체를 칠하고, 4행 × N열 행렬을 넘기면 N개를 한 번에 빠르게 그립니다.' }
-      ],
-      beforeTitle: '루프로 FillRect를 수십 번 반복 호출',
-      beforeCode: "for k = 1:20\n    Screen('FillRect', win, colors(:,k), rects(:,k));\nend",
-      beforeWhy: '자극 수가 많아질수록 MATLAB-OpenGL 호출 오버헤드가 누적되어 프레임 드롭 위험이 커집니다.',
-      afterTitle: '4×N 행렬로 한 번에 일괄 그리기',
-      afterCode: "% rects: 4x20, colors: 3x20 행렬 → 단 1회 호출!\nScreen('FillRect', win, colors, rects);\nScreen('Flip', win);",
-      afterWhy: '단일 Screen 호출로 20개 사각형을 일괄 전송해 코드가 간결해지고 렌더링 속도도 크게 빨라집니다.',
-      snippet: "box = CenterRectOnPointd([0 0 140 140], cx, cy);\nScreen('FillRect', win, [40 140 255], box);\nScreen('Flip', win);",
-      mistakes: [
-        'FillRect만 호출하고 Screen(\'Flip\', win)을 안 부르면 백버퍼에만 그려져 화면에는 아무것도 나타나지 않습니다.',
-        '다중 사각형 행렬은 N×4가 아니라 반드시 4행 × N열(각 열이 사각형 1개)이어야 합니다.'
-      ],
-      tips: [
-        '단일 사각형 [L T R B]는 가로 벡터(1×4)로 써도 자동으로 인식됩니다.'
-      ],
-      related: ['frame-rect', 'fill-oval', 'rect-geometry', 'flip']
-    },
-    {
-      id: 'frame-rect',
-      cat: 'shapes',
-      name: "Screen('FrameRect')",
-      shortKo: '사각형 테두리(외곽선) 그리기',
-      tldr: '내부를 비워 둔 채 지정한 사각형 영역의 테두리만 원하는 선 두께로 그립니다.',
-      when: 'Posner 단서 상자(placeholder box), 선택 강조 테두리, 클릭 가능한 응답 박스 외곽선을 그릴 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-FrameRect',
-      tags: ['테두리', '외곽선', '상자', '단서', 'Posner', 'FrameRect', '선 두께'],
-      sigParts: [
-        { t: 'f', v: "Screen('FrameRect', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '테두리를 그릴 대상 창입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B] 또는 3×N 행렬', def: '흰색', val: '[255 255 255]', desc: '테두리 선의 색상입니다.' },
-        { name: 'rect', role: 'opt', type: '[L T R B] 또는 4×N 행렬', def: '창 전체', val: 'cueBoxRect', desc: '외곽선을 그릴 사각형 좌표입니다. 4×N 행렬로 여러 상자를 동시에 그릴 수 있습니다.' },
-        { name: 'penWidth', role: 'opt', type: '양수 픽셀', def: '1', val: '4', desc: '테두리 두께(픽셀)입니다. 기본값 1px은 고해상도 모니터에서 매우 가늘므로 보통 3~6px을 씁니다.' }
-      ],
-      beforeTitle: 'penWidth 생략으로 1px 실선만 보임',
-      beforeCode: "% 고해상도 화면에서 거의 보이지 않는 1px 테두리\nScreen('FrameRect', win, [255 255 255], cueRect);",
-      beforeWhy: '기본 선 두께가 1픽셀이라 참가자가 단서 상자 강조 변화를 쉽게 놓칠 수 있습니다.',
-      afterTitle: '명확한 두께(예: 기본 2px, 강조 6px)로 대비 주기',
-      afterCode: "Screen('FrameRect', win, [200 200 200], leftBox, 2);\nScreen('FrameRect', win, [255 220 0], rightBox, 6); % 단서 강조",
-      afterWhy: '비강조 상자와 단서 상자의 선 두께와 색상을 함께 차별화하면 시지각 변별이 뚜렷해집니다.',
-      snippet: "leftBox  = CenterRectOnPointd([0 0 180 180], cx - 250, cy);\nrightBox = CenterRectOnPointd([0 0 180 180], cx + 250, cy);\nScreen('FrameRect', win, [255 255 255], [leftBox; rightBox]', 4);\nScreen('Flip', win);",
-      mistakes: [
-        'FillRect로 배경을 칠하고 그 위에 테두리를 그리려면 반드시 FillRect → FrameRect 순서로 호출해야 테두리가 덮이지 않습니다.'
-      ],
-      tips: [
-        'penWidth에도 스칼라 대신 사각형 개수만큼의 벡터를 넘겨 상자마다 다른 두께를 한 번에 지정할 수 있습니다.'
-      ],
-      related: ['fill-rect', 'frame-oval', 'rect-geometry']
-    },
-    {
-      id: 'fill-oval',
-      cat: 'shapes',
-      name: "Screen('FillOval')",
-      shortKo: '색이 채워진 원·타원 그리기',
-      tldr: '지정한 사각형 영역(rect)에 딱 맞게 내접하는 원 또는 타원 내부를 색으로 채웁니다.',
-      when: '원형 표적, 시각탐색 방해자, 시선 고정점(원형), 신호등/피드백 원 자극을 그릴 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-FillOval',
-      tags: ['원', '동그라미', '타원', '표적', 'FillOval', '지름', '반지름'],
-      sigParts: [
-        { t: 'f', v: "Screen('FillOval', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '원을 그릴 대상 창입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B] 또는 3×N 행렬', def: '흰색', val: '[0 200 120]', desc: '원 내부를 채울 색상입니다.' },
-        { name: 'rect', role: 'opt', type: '[L T R B] 또는 4×N 행렬', def: '창 전체', val: 'CenterRectOnPointd([0 0 80 80], cx, cy)', desc: '원이 내접할 경계 사각형입니다. 가로와 세로가 같으면 정원, 다르면 타원이 됩니다.' },
-        { name: 'perfectUpToMaxDiameter', role: 'opt', type: '최대 지름(px)', def: '자동', val: '생략 가능', desc: '지정 지름 이하의 원을 매끄러운 곡선으로 정밀하게 렌더링할 때 쓰는 선택 최적화 인자입니다.' }
-      ],
-      beforeTitle: '반지름을 바로 넘기거나 직사각형으로 찌그러짐',
-      beforeCode: "% rect가 정사각형이 아니라서 원이 아니라 타원이 됨\nScreen('FillOval', win, [255 0 0], [cx-50 cy-30 cx+50 cy+30]);",
-      beforeWhy: 'FillOval은 중심+반지름이 아니라 경계 사각형을 받으므로 가로·세로 길이가 다르면 타원이 됩니다.',
-      afterTitle: '지름 d = 2*r 정사각형 baseRect로 정원 그리기',
-      afterCode: "r = 40; % 반지름 40px → 지름 80px\novalRect = CenterRectOnPointd([0 0 2*r 2*r], cx, cy);\nScreen('FillOval', win, [255 0 0], ovalRect);",
-      afterWhy: '[0 0 2*r 2*r]로 정사각형을 만들고 CenterRectOnPointd를 쓰면 원하는 반지름의 정원이 정확히 그려집니다.',
-      snippet: "r = 35;\nspot = CenterRectOnPointd([0 0 2*r 2*r], cx, cy);\nScreen('FillOval', win, [255 210 0], spot);\nScreen('Flip', win);",
-      mistakes: [
-        '작은 원(지름 2~20px)을 수백 개씩 찍는 RDK(Random Dot Kinematogram) 자극은 FillOval 대신 DrawDots가 훨씬 빠릅니다.'
-      ],
-      tips: [
-        'OpenWindow의 multisample=4와 함께 쓰면 원 테두리의 계단 현상(aliasing)이 깔끔히 사라집니다.'
-      ],
-      related: ['frame-oval', 'draw-dots', 'fill-rect', 'rect-geometry']
-    },
-    {
-      id: 'frame-oval',
-      cat: 'shapes',
-      name: "Screen('FrameOval')",
-      shortKo: '원·타원 테두리(고리) 그리기',
-      tldr: '사각형 영역에 내접하는 원 또는 타원의 외곽선(고리 모양)을 지정 두께로 그립니다.',
-      when: '원형 단서 링, Landolt C 배경 원, 시각탐색의 원형 테두리 항목을 그릴 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-FrameOval',
-      tags: ['원 테두리', '고리', '링', 'FrameOval', '외곽선'],
-      sigParts: [
-        { t: 'f', v: "Screen('FrameOval', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '원 테두리를 그릴 대상 창입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B] 또는 3×N 행렬', def: '흰색', val: '[255 255 255]', desc: '테두리 색상입니다.' },
-        { name: 'rect', role: 'opt', type: '[L T R B] 또는 4×N 행렬', def: '창 전체', val: 'ringRect', desc: '원 외곽선이 내접할 경계 사각형입니다.' },
-        { name: 'penWidth', role: 'opt', type: '양수 픽셀', def: '1', val: '5', desc: '테두리 두께(픽셀)입니다. 정원이 아닌 납작한 타원에서는 두께 제약이 있을 수 있습니다.' }
-      ],
-      beforeTitle: '두꺼운 고리를 그리려다 안쪽 원 좌표를 잘못 계산',
-      beforeCode: "% FillOval 두 번으로 링 흉내내다 배경색 바뀌면 깨짐\nScreen('FillOval', win, [255 255 255], bigRect);\nScreen('FillOval', win, [0 0 0], smallRect); % 배경이 회색이면 검게 막힘!",
-      beforeWhy: '안쪽을 단색으로 덮는 방식은 배경이나 아래 자극을 지워버립니다.',
-      afterTitle: 'FrameOval로 속이 투명한 원형 고리 직접 그리기',
-      afterCode: "ringRect = CenterRectOnPointd([0 0 120 120], cx, cy);\nScreen('FrameOval', win, [255 255 255], ringRect, 5);",
-      afterWhy: '내부가 비어 있어 아래에 있는 고정점이나 이미지 자극을 가리지 않고 깔끔한 고리를 그립니다.',
-      snippet: "ringRect = CenterRectOnPointd([0 0 160 160], cx, cy);\nScreen('FrameOval', win, [80 200 255], ringRect, 4);\nScreen('Flip', win);",
-      mistakes: [
-        'penWidth가 너무 크거나 납작한 타원일 때는 하드웨어에 따라 선 두께가 고르지 않을 수 있으니 정원 위주로 쓰세요.'
-      ],
-      tips: [
-        '일부 호(arc)만 뚫린 Landolt C 자극은 Screen(\'FrameArc\', ...)을 사용하면 시작각·호각을 정밀하게 지정할 수 있습니다.'
-      ],
-      related: ['fill-oval', 'frame-rect', 'rect-geometry']
-    },
-    {
-      id: 'draw-lines',
-      cat: 'shapes',
-      name: "Screen('DrawLines')",
-      shortKo: '여러 선분·고정점(+) 한 번에 그리기',
-      tldr: '시작점과 끝점 열 쌍(2행 × 2N열)으로 여러 선분을 고속으로 그립니다. 십자 고정점(+) 그리기의 표준입니다.',
-      when: '화면 중앙의 십자(+) 고정점, 화살표, 시계 바늘, 시각탐색의 기울어진 막대(T/L, orientation bars)를 그릴 때 씁니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-DrawLines',
-      tags: ['선분', '고정점', '십자가', '+', '중앙', 'DrawLines', '기울기', '화살표'],
-      sigParts: [
-        { t: 'f', v: "Screen('DrawLines', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' }, { t: 'a', i: 5 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '선분을 그릴 대상 창입니다.' },
-        { name: 'xy', role: 'warn', type: '2행 × 2N열 행렬', def: '필수', val: '[-15 15 0 0; 0 0 -15 15]', desc: '1행은 x좌표, 2행은 y좌표입니다. 연속된 두 열 [시작점, 끝점]이 선분 1개를 정의합니다.' },
-        { name: 'width', role: 'opt', type: '스칼라(px)', def: '1', val: '3', desc: '선 두께(픽셀)입니다. GPU마다 최대 선 두께 제한이 있으므로 과도하게 큰 값(예: 20)은 오류나 잘림이 생깁니다.' },
-        { name: 'colors', role: 'opt', type: '[R G B] 또는 3×2N 행렬', def: '흰색', val: '[255 255 255]', desc: '전체 공통 색 또는 꼭짓점별 색상입니다. 양 끝점 색이 다르면 자동 그라데이션이 됩니다.' },
-        { name: 'center', role: 'opt', type: '[x y]', def: '[0 0]', val: '[cx cy]', desc: 'xy의 모든 좌표에 더해지는 기준 원점입니다. [cx cy]를 주면 xy를 0 기준 대칭 좌표로 깔끔히 쓸 수 있습니다.' },
-        { name: 'smooth', role: 'opt', type: '0, 1, 2', def: '0', val: '2 (BlendFunction 필요)', desc: '선 안티앨리어싱 모드입니다. 1~2를 쓰려면 먼저 BlendFunction을 켜야 합니다.' }
-      ],
-      beforeTitle: 'center를 빼먹어 화면 좌상단 모서리에 그려짐',
-      beforeCode: "fixXY = [-15 15 0 0; 0 0 -15 15];\n% center 생략 → (0,0) 좌상단에 잘려서 보임!\nScreen('DrawLines', win, fixXY, 3, [255 255 255]);",
-      beforeWhy: 'center 기본값이 [0 0]이므로 음수~양수 상대 좌표가 화면 맨 왼쪽 위 모서리에 걸쳐 버립니다.',
-      afterTitle: 'center에 [cx cy]를 넘겨 정중앙 고정점 완성',
-      afterCode: "fixXY = [-15 15 0 0; 0 0 -15 15];\nScreen('DrawLines', win, fixXY, 3, [255 255 255], [cx cy], 2);\nScreen('Flip', win);",
-      afterWhy: '상대 좌표([-15 15])와 화면 중심([cx cy])을 분리해 어느 해상도에서도 완벽한 대칭 십자가가 그려집니다.',
-      snippet: "% 가장 많이 쓰는 십자(+) 고정점 3줄 패턴\nfixLen = 16;\nfixXY = [-fixLen fixLen 0 0; 0 0 -fixLen fixLen];\nScreen('DrawLines', win, fixXY, 3, [255 255 255], [cx cy], 2);",
-      mistakes: [
-        'xy 행렬을 2N행 × 2열로 잘못 만들면 오류가 납니다. 반드시 2행(x, y) × 2N열(짝수 열)이어야 합니다.',
-        '그래픽 드라이버에 따라 smooth 선의 최대 두께가 제한됩니다. 한계는 [minS, maxS] = Screen(\'DrawLines\', win)으로 조회 가능합니다.'
-      ],
-      tips: [
-        'Screen(\'DrawLine\')(단수)을 두 번 부르는 것보다 DrawLines 한 번으로 고정점을 그리는 게 빠르고 정확합니다.'
-      ],
-      related: ['blend-function', 'draw-dots', 'rect-geometry', 'flip']
-    },
-    {
-      id: 'draw-dots',
-      cat: 'shapes',
-      name: "Screen('DrawDots')",
-      shortKo: '수백 개 점·RDK 고속 그리기',
-      tldr: '2행 × N열 좌표 행렬로 수십~수천 개의 점(dot)을 단 한 번의 호출로 매우 빠르게 그립니다.',
-      when: '랜덤 도트 운동(RDK), 점군 수량 판단, 별자리/산점도 자극처럼 많은 점을 매 프레임 갱신할 때 사용합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-DrawDots',
-      tags: ['점', 'RDK', '랜덤 도트', '원형 점', '네모 점', 'DrawDots', 'dot_type'],
-      sigParts: [
-        { t: 'f', v: "Screen('DrawDots', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' }, { t: 'a', i: 5 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '점을 그릴 대상 창입니다.' },
-        { name: 'xy', role: 'req', type: '2행 × N열 행렬', def: '필수', val: '[xVec; yVec]', desc: '각 열이 점 하나의 중심 (x, y) 좌표입니다. center 기준의 상대 좌표입니다.' },
-        { name: 'size', role: 'warn', type: '스칼라 또는 1×N 벡터', def: '1', val: '8', desc: '각 점의 지름(px)입니다. GPU마다 최대 점 크기 한계(보통 10~63px)가 있어 너무 크면 오류가 납니다.' },
-        { name: 'color', role: 'opt', type: '[R G B] 또는 3×N 행렬', def: '흰색', val: '[255 255 255]', desc: '모든 점의 공통 색 또는 점별 색상 행렬(3×N, 4×N)입니다.' },
-        { name: 'center', role: 'opt', type: '[x y]', def: '[0 0]', val: '[cx cy]', desc: '점 좌표를 평행이동할 기준점입니다.' },
-        { name: 'dot_type', role: 'warn', type: '0, 1, 2, 3, 4', def: '0 (네모 점)', val: '2 (고품질 원형 점)', desc: '0은 사각형 점, 1~2는 안티앨리어싱 원형 점(BlendFunction 필요), 3~4는 셰이더 기반 원형 점입니다.' }
-      ],
-      beforeTitle: 'dot_type 생략 + BlendFunction 미설정 → 네모 점',
-      beforeCode: "% dot_type=0 기본값 → 동그란 점이 아니라 네모 픽셀이 찍힘\nScreen('DrawDots', win, dotXY, 10, [255 255 255], [cx cy]);",
-      beforeWhy: 'dot_type 기본값이 0(square dots)이라 원형 점 자극을 의도해도 사각형 점이 그려집니다.',
-      afterTitle: 'BlendFunction + dot_type=2로 깔끔한 원형 점',
-      afterCode: "Screen('BlendFunction', win, 'GL_SRC_ALPHA', 'GL_ONE_MINUS_SRC_ALPHA');\nScreen('DrawDots', win, dotXY, 10, [255 255 255], [cx cy], 2);",
-      afterWhy: '알파 블렌딩과 dot_type=2를 조합하면 수백 개의 원형 점이 매끄럽고 빠르게 렌더링됩니다.',
-      snippet: "nDots = 100;\nxy = (rand(2, nDots) - 0.5) * 400;\nScreen('DrawDots', win, xy, 8, [255 255 255], [cx cy], 2);\nScreen('Flip', win);",
-      mistakes: [
-        'GPU 최대 점 크기보다 큰 size를 넘기면 에러가 납니다. Screen(\'DrawDots\', win)을 xy 없이 불러 maxSmoothPointSize를 미리 확인하거나, 큰 원은 FillOval을 쓰세요.'
-      ],
-      tips: [
-        '점마다 다른 크기를 주려면 size에 1×N 벡터를, 다른 색을 주려면 color에 3×N 행렬을 넘기면 됩니다.'
-      ],
-      related: ['blend-function', 'fill-oval', 'draw-lines']
-    },
-    {
-      id: 'fill-poly',
-      cat: 'shapes',
-      name: "Screen('FillPoly')",
-      shortKo: '삼각형·별·임의 다각형 채우기',
-      tldr: '꼭짓점 목록(N행 × 2열)으로 정의된 삼각형·다이아몬드·화살촉 등 다각형 내부를 채워 그립니다.',
-      when: '사각형과 원 외에 삼각형, 마름모, 화살표, 오각형 같은 기하 자극을 만들 때 사용합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-FillPoly',
-      tags: ['다각형', '삼각형', '마름모', '별', '화살표', 'FillPoly', '느려짐', 'isConvex'],
-      sigParts: [
-        { t: 'f', v: "Screen('FillPoly', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '다각형을 그릴 대상 창입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B]', def: '흰색', val: '[255 180 0]', desc: '다각형 내부를 채울 색상입니다.' },
-        { name: 'pointList', role: 'warn', type: 'N행 × 2열 행렬', def: '필수', val: '[cx cy-60; cx-50 cy+40; cx+50 cy+40]', desc: '주의! DrawLines(2×N)와 반대로 각 행(row)이 꼭짓점 하나의 [x y] 좌표입니다.' },
-        { name: 'isConvex', role: 'opt', type: '1(볼록) 또는 0(오목)', def: '자동 판별', val: '1 (삼각형·정다각형)', desc: '볼록 다각형임을 미리 알고 있다면 1을 넘겨 내부 볼록성 검사 비용을 절약합니다.' }
-      ],
-      beforeTitle: 'pointList를 2×N으로 넘기거나 복잡한 오목 도형 매 프레임 호출',
-      beforeCode: "% DrawLines처럼 2행×3열로 넘기면 엉뚱한 도형/오류!\npts = [cx, cx-50, cx+50; cy-60, cy+40, cy+40];\nScreen('FillPoly', win, [255 255 0], pts);",
-      beforeWhy: 'FillPoly는 각 행이 [x, y]인 N×2 행렬을 기대합니다. 또한 오목·자기교차 다각형은 볼록 다각형보다 30배~2000배 느립니다.',
-      afterTitle: 'N×2 꼭짓점 행렬 + 볼록 힌트(isConvex=1)',
-      afterCode: "triPts = [cx, cy - 60;\n          cx - 50, cy + 40;\n          cx + 50, cy + 40]; % 3행 × 2열\nScreen('FillPoly', win, [255 255 0], triPts, 1);",
-      afterWhy: 'N×2 형식을 정확히 지키고 isConvex=1을 주면 빠르고 안정적으로 삼각형·정다각형이 그려집니다.',
-      snippet: "angles = linspace(0, 2*pi, 7); angles(end) = [];\nhexPts = [cx + 70*cos(angles)', cy + 70*sin(angles)']; % 6x2\nScreen('FillPoly', win, [90 210 180], hexPts, 1);\nScreen('Flip', win);",
-      mistakes: [
-        '공식 문서 경고: 오목 다각형은 볼록 다각형보다 30배 이상, 자기교차 다각형은 2000배 이상 느립니다. 복잡한 모양은 볼록 다각형으로 쪼개거나 이미지 텍스처로 미리 만들어 쓰세요.'
-      ],
-      tips: [
-        '외곽선만 필요하면 Screen(\'FramePoly\', win, color, pointList, penWidth)를 사용합니다.'
-      ],
-      related: ['fill-rect', 'draw-lines', 'make-texture']
-    },
-
-    /* ══════════ 3. 이미지·텍스처 (6) ══════════ */
-    {
-      id: 'make-texture',
-      cat: 'textures',
-      name: "Screen('MakeTexture')",
-      shortKo: '행렬·사진을 GPU 텍스처로 변환',
-      tldr: 'imread로 읽은 사진이나 MATLAB 수치 행렬(격자·노이즈)을 GPU OpenGL 텍스처로 올려 핸들을 받습니다.',
-      when: '사진, 얼굴 자극, 문자 이미지, 사인파 격자(Gabor)를 빠르게 표시·회전·확대하기 전에 준비 단계에서 호출합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-MakeTexture',
-      tags: ['이미지', '사진', 'imread', '텍스처', '흰 화면', 'MakeTexture', 'PNG', '알파', '격자'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('MakeTexture', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'tex', role: 'ret', type: '텍스처 핸들', def: '반환값', val: 'tex', desc: 'GPU에 생성된 텍스처 번호입니다. DrawTexture에 넘기고 다 쓰면 Screen(\'Close\', tex)로 해제합니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '텍스처가 소속될 온스크린 창 핸들입니다.' },
-        { name: 'imageMatrix', role: 'warn', type: 'H×W, H×W×3, H×W×4', def: '필수', val: 'uint8(img)', desc: '이미지 행렬입니다. 0~255 범위의 double 행렬을 그대로 넣으면 색 범위 설정에 따라 흰 화면이 될 수 있으니 uint8로 맞추는 것이 안전합니다.' },
-        { name: 'floatprecision', role: 'opt', type: '0, 1, 2', def: '0 (8비트)', val: '생략 (일반 사진)', desc: '고정밀 대비(예: 미세한 Gabor)가 필요할 때 1(16비트) 또는 2(32비트 float)를 지정합니다.' }
-      ],
-      beforeTitle: '애니메이션 루프 매 프레임마다 MakeTexture 호출',
-      beforeCode: "for f = 1:120\n    % 매 프레임 CPU→GPU 업로드 + 메모리 누수!\n    tex = Screen('MakeTexture', win, stimulusImg);\n    Screen('DrawTexture', win, tex, [], dstRect, f*3);\n    Screen('Flip', win);\nend",
-      beforeWhy: '루프 안에서 텍스처를 매번 새로 만들면 지연이 커져 프레임이 밀리고 VRAM이 금방 가득 찹니다.',
-      afterTitle: '루프 밖에서 1회 생성 → 루프 안에선 DrawTexture만',
-      afterCode: "[img, ~, alpha] = imread('face.png');\nif ~isempty(alpha), img(:,:,4) = alpha; end\ntex = Screen('MakeTexture', win, img);\nfor f = 1:120\n    Screen('DrawTexture', win, tex, [], dstRect, f*3);\n    Screen('Flip', win);\nend\nScreen('Close', tex);",
-      afterWhy: 'GPU에 딱 한 번 올려두고 회전·위치만 바꿔 그리므로 60~240Hz에서도 프레임 드롭 없이 부드럽습니다.',
-      snippet: "[img, ~, alpha] = imread('stim.png');\nif ~isempty(alpha), img(:,:,4) = alpha; end\ntex = Screen('MakeTexture', win, img);\nScreen('DrawTexture', win, tex);\nScreen('Flip', win);\nScreen('Close', tex);",
-      mistakes: [
-        'PNG 투명 배경이 검은색으로 나온다면 imread의 세 번째 반환값 alpha를 img(:,:,4)에 붙이고 BlendFunction을 켰는지 확인하세요.',
-        '0~255 값의 double 행렬을 PsychDefaultSetup(2)(0~1 모드)에서 MakeTexture에 넣으면 1.0 초과 값이 모두 흰색이 됩니다. uint8(img)로 변환하거나 255로 나누세요.'
-      ],
-      tips: [
-        '단일 흑백 이미지(H×W), 컬러(H×W×3), 투명 포함 컬러(H×W×4) 모두 자동 인식합니다.'
-      ],
-      related: ['draw-texture', 'close', 'blend-function', 'preload-textures']
-    },
-    {
-      id: 'draw-texture',
-      cat: 'textures',
-      name: "Screen('DrawTexture')",
-      shortKo: '텍스처 위치·크기·회전·투명 그리기',
-      tldr: 'MakeTexture로 만든 텍스처를 원하는 위치·크기·회전 각도·불투명도로 창 백버퍼에 그립니다.',
-      when: '사진, 얼굴, 회전하는 격자, 페이드인/아웃 이미지 자극을 화면에 배치할 때 핵심적으로 사용합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-DrawTexture',
-      tags: ['이미지 그리기', '회전', '크기 조절', '페이드', '불투명도', 'DrawTexture', '크롭'],
-      sigParts: [
-        { t: 'f', v: "Screen('DrawTexture', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 5 }, { t: 'p', v: ', ' }, { t: 'a', i: 6 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '이미지를 그릴 대상 창입니다.' },
-        { name: 'tex', role: 'req', type: '텍스처 핸들', def: '필수', val: 'tex', desc: 'MakeTexture 또는 OpenOffscreenWindow로 만든 핸들입니다.' },
-        { name: 'srcRect', role: 'opt', type: '[L T R B] or []', def: '[] (이미지 전체)', val: '[]', desc: '원본 이미지에서 잘라낼 부분 영역입니다. 전체를 쓰려면 반드시 빈 대괄호 []로 비워 두세요.' },
-        { name: 'dstRect', role: 'opt', type: '[L T R B] or []', def: '[] (화면 중앙 원본크기)', val: 'CenterRectOnPointd(texRect, cx, cy)', desc: '화면의 어디에 어떤 크기로 그릴지 지정합니다. 생략하거나 []이면 원본 크기로 정중앙에 그려집니다.' },
-        { name: 'rotationAngle', role: 'opt', type: '도(degree)', def: '0', val: '45', desc: '시계 방향 회전 각도(도 단위)입니다. 라디안(radian)이 아닙니다!' },
-        { name: 'filterMode', role: 'opt', type: '0(최근접) / 1(선형)', def: '1', val: '1', desc: '확대·회전 시 보간 방식입니다. 픽셀 아트처럼 날카로운 격자는 0, 부드러운 사진은 1을 씁니다.' },
-        { name: 'globalAlpha', role: 'opt', type: '0.0 ~ 1.0', def: '1.0', val: '0.5', desc: '전체 불투명도(0=완전 투명, 1=완전 불투명)입니다. BlendFunction이 켜져 있어야 적용됩니다.' }
-      ],
-      beforeTitle: 'srcRect 자리를 건너뛰고 dstRect를 3번째 인자로 전달',
-      beforeCode: "% 3번째 인자는 srcRect(자르기)인데 화면 위치를 넣어버림!\nScreen('DrawTexture', win, tex, dstRect);",
-      beforeWhy: '3번째 인자는 원본 이미지 내부의 잘라낼 영역(srcRect)이므로 화면 좌표를 넣으면 이미지가 잘리거나 사라집니다.',
-      afterTitle: '3번째 인자에 []를 명시하고 4번째에 dstRect 전달',
-      afterCode: "Screen('DrawTexture', win, tex, [], dstRect, 30, 1, 0.85);\nScreen('Flip', win);",
-      afterWhy: 'srcRect를 []로 비워 전체 이미지를 쓰고, dstRect·회전(30도)·투명도(0.85)를 정확한 자리에 전달합니다.',
-      snippet: "texRect = Screen('Rect', tex);\ndstRect = CenterRectOnPointd(texRect * 0.6, cx, cy);\nScreen('DrawTexture', win, tex, [], dstRect, 0, 1, 1.0);\nScreen('Flip', win);",
-      mistakes: [
-        'rotationAngle은 라디안이 아니라 도(degree, 시계 방향 양수)입니다.',
-        'globalAlpha로 페이드인/아웃 효과를 줄 때는 OpenWindow 직후 BlendFunction이 켜져 있어야 합니다.'
-      ],
-      tips: [
-        '단순히 원본 크기 그대로 화면 정중앙에 띄울 때는 Screen(\'DrawTexture\', win, tex)만 불러도 됩니다.'
-      ],
-      related: ['make-texture', 'draw-textures', 'screen-rect', 'blend-function']
-    },
-    {
-      id: 'draw-textures',
-      cat: 'textures',
-      name: "Screen('DrawTextures')",
-      shortKo: '여러 텍스처 한 번에 고속 그리기',
-      tldr: '하나의 텍스처를 여러 위치·각도로 복제하거나, 서로 다른 여러 텍스처를 단 한 번의 호출로 일괄 그립니다.',
-      when: '시각탐색(Visual Search) 배열, 다중 가버 패치(8~24개), 얼굴 격자 자극을 1프레임 안에 지연 없이 그릴 때 씁니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-DrawTextures',
-      tags: ['시각탐색', '다중 이미지', '배열', '가버 배열', '성능', 'DrawTextures'],
-      sigParts: [
-        { t: 'f', v: "Screen('DrawTextures', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '대상 창 핸들입니다.' },
-        { name: 'texPointers', role: 'req', type: '스칼라 또는 1×N 벡터', def: '필수', val: 'tex 또는 texVec', desc: '같은 텍스처를 복제할 때는 스칼라 1개, 각기 다른 이미지면 길이 N 벡터를 넣습니다.' },
-        { name: 'srcRects', role: 'opt', type: '[] 또는 4×N 행렬', def: '[]', val: '[]', desc: '원본 크롭 영역입니다. 전체를 쓸 때는 []로 비웁니다.' },
-        { name: 'dstRects', role: 'req', type: '4행 × N열 행렬', def: '필수(다중)', val: 'dstRects', desc: '각 항목의 화면 배치 위치입니다. 반드시 각 열이 항목 1개인 4×N 행렬이어야 합니다.' },
-        { name: 'rotAngles', role: 'opt', type: '스칼라 또는 1×N 벡터', def: '0', val: 'angles', desc: '항목별 회전 각도(도 단위) 벡터입니다.' }
-      ],
-      beforeTitle: '16개 시각탐색 항목을 for 루프로 DrawTexture 반복',
-      beforeCode: "for i = 1:16\n    Screen('DrawTexture', win, gaborTex, [], dstRects(:,i), angles(i));\nend",
-      beforeWhy: '루프 호출이 많아질수록 특히 애니메이션/고주사율 모니터에서 CPU 오버헤드가 커집니다.',
-      afterTitle: 'DrawTextures 단 1회 호출로 16개 일괄 전송',
-      afterCode: "Screen('DrawTextures', win, gaborTex, [], dstRects, angles);\nScreen('Flip', win);",
-      afterWhy: '하나의 gaborTex를 16개 위치와 16개 기울기로 한 번에 GPU에 그려 훨씬 빠르고 코드가 짧습니다.',
-      snippet: "% 같은 텍스처 1개를 원형 배열 8곳에 서로 다른 각도로 배치\nScreen('DrawTextures', win, itemTex, [], dstRects4x8, rotAngles1x8);\nScreen('Flip', win);",
-      mistakes: [
-        'dstRects의 크기가 N×4로 뒤집혀 있으면 바로 에러가 납니다. size(dstRects, 1) == 4인지 항상 확인하세요.'
-      ],
-      tips: [
-        'globalAlphas, modulateColors(3×N 또는 4×N)도 동일하게 벡터/행렬로 넘겨 항목별 색상·투명도를 한꺼번에 바꿀 수 있습니다.'
-      ],
-      related: ['draw-texture', 'make-texture', 'rect-geometry']
-    },
-    {
-      id: 'open-offscreen',
-      cat: 'textures',
-      name: "Screen('OpenOffscreenWindow')",
-      shortKo: '보이지 않는 캔버스(오프스크린) 만들기',
-      tldr: '화면에 직접 보이지 않는 임시 그리기 캔버스를 열어 복잡한 도형·텍스트를 미리 합쳐 두고 텍스처처럼 재사용합니다.',
-      when: '매 프레임 다시 그리기엔 무거운 복합 자극(예: 수십 개 도형으로 만든 배경·격자)을 한 번만 그려 두고 통째로 옮길 때 씁니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-OpenOffscreenWindow',
-      tags: ['오프스크린', '캔버스', '합성', '미리 그리기', 'OpenOffscreenWindow', '복합 자극'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('OpenOffscreenWindow', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[offWin, offRect]', role: 'ret', type: '핸들 & 영역', def: '반환값', val: '[offWin, offRect]', desc: '그리기 함수의 대상도 되고, 동시에 DrawTexture의 텍스처 핸들로도 그대로 쓸 수 있습니다.' },
-        { name: 'win', role: 'req', type: '부모 온스크린 창', def: '필수', val: 'win', desc: '연결할 온스크린 창 핸들입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B] 또는 [R G B A]', def: '배경색', val: '[128 128 128 0]', desc: '초기 배경색입니다. 마지막 알파를 0으로 두면 투명한 캔버스로 시작할 수 있습니다.' },
-        { name: 'rect', role: 'opt', type: '[0 0 W H]', def: '부모 창과 동일', val: '[0 0 300 300]', desc: '오프스크린 캔버스의 크기입니다.' }
-      ],
-      beforeTitle: '복잡한 다중 도형을 매 애니메이션 프레임마다 다시 그림',
-      beforeCode: "for f = 1:180\n    % 매 프레임 200개 선과 도형을 다시 계산해 그림\n    drawComplexGrid(win, f);\n    Screen('Flip', win);\nend",
-      beforeWhy: '정적인 복합 배경까지 매 프레임 다시 그리면 CPU/GPU 시간을 낭비해 프레임이 떨어집니다.',
-      afterTitle: '오프스크린 창에 1회 그린 뒤 DrawTexture로 복사',
-      afterCode: "[offWin, offRect] = Screen('OpenOffscreenWindow', win, [128 128 128 0], [0 0 400 400]);\ndrawComplexGrid(offWin); % 딱 1번만 그림\nfor f = 1:180\n    Screen('DrawTexture', win, offWin, [], dstRect, f*2); % 회전까지 가능!\n    Screen('Flip', win);\nend\nScreen('Close', offWin);",
-      afterWhy: '오프스크린 창은 본질적으로 그릴 수 있는 텍스처라 DrawTexture로 회전·이동·투명 합성까지 고속 처리됩니다.',
-      snippet: "[offWin, offRect] = Screen('OpenOffscreenWindow', win, [128 128 128 0], [0 0 200 200]);\nScreen('FrameOval', offWin, [255 255 255], [20 20 180 180], 6);\nScreen('DrawTexture', win, offWin, [], CenterRectOnPointd(offRect, cx, cy));\nScreen('Flip', win);",
-      mistakes: [
-        '오프스크린 창에는 Screen(\'Flip\', offWin)을 부르지 않습니다! 다 그린 뒤 온스크린 창(win)에 DrawTexture하고 win을 Flip하세요.'
-      ],
-      tips: [
-        '다 쓴 오프스크린 창도 텍스처와 마찬가지로 Screen(\'Close\', offWin)으로 해제해야 메모리가 남지 않습니다.'
-      ],
-      related: ['make-texture', 'draw-texture', 'close']
-    },
-    {
-      id: 'preload-textures',
-      cat: 'textures',
-      name: "Screen('PreloadTextures')",
-      shortKo: '텍스처 GPU VRAM 미리 올리기',
-      tldr: '시행이 시작되기 전에 텍스처들을 그래픽 카드의 고속 VRAM으로 미리 업로드해 첫 프레임 지연을 없앱니다.',
-      when: '고해상도 사진이나 많은 이미지 자극을 1프레임 오차도 없이 정확한 시점에 띄워야 할 때 시행 직전에 호출합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-PreloadTextures',
-      tags: ['지연 방지', 'VRAM', '프리로드', '첫 프레임 밀림', 'PreloadTextures', '최적화'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('PreloadTextures', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'resident', role: 'ret', type: '0 또는 1', def: '반환값', val: 'ok', desc: '요청한 모든 텍스처가 VRAM에 성공적으로 올라갔으면 1을 반환합니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '대상 온스크린 창입니다.' },
-        { name: 'texids', role: 'opt', type: '텍스처 핸들 벡터', def: '생략 시 전체', val: 'trialTexList', desc: 'VRAM에 미리 올릴 텍스처 ID 목록입니다. 생략하면 현재 창의 모든 텍스처를 프리로드합니다.' }
-      ],
-      beforeTitle: '고해상도 이미지를 첫 DrawTexture 순간에 처음 업로드',
-      beforeCode: "% 시행 시작 직후 첫 Flip에서 VRAM 전송 지연 발생 가능\nScreen('DrawTexture', win, hiResTex);\ntOnset = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);",
-      beforeWhy: '큰 텍스처가 시스템 RAM에만 있다가 그리는 순간 VRAM으로 옮겨지면 목표 Flip 시점을 1~2프레임 놓칠 수 있습니다.',
-      afterTitle: 'ITI(시행 간 간격) 동안 PreloadTextures로 사전 업로드',
-      afterCode: "% 고정점/휴식 구간에 미리 VRAM 적재\nScreen('PreloadTextures', win, hiResTex);\nScreen('DrawTexture', win, hiResTex);\ntOnset = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);",
-      afterWhy: '자극이 실제로 나가기 전에 GPU 메모리에 준비시켜 정밀 타이밍 시행의 첫 프레임 드롭을 예방합니다.',
-      snippet: "texList = [tex1 tex2 tex3];\nok = Screen('PreloadTextures', win, texList);",
-      mistakes: [
-        'GPU VRAM 용량보다 더 많은 고해상도 텍스처를 한꺼번에 프리로드하면 일부가 밀려나 resident가 0이 됩니다. 블록 단위로 나눠 관리하세요.'
-      ],
-      tips: [
-        '시행 전 워밍업(더미 Flip + PreloadTextures)을 1회 해두면 첫 번째 시행만 유독 느려지는 현상을 크게 줄일 수 있습니다.'
-      ],
-      related: ['make-texture', 'draw-texture', 'drawing-finished', 'flip']
-    },
-    {
-      id: 'get-image',
-      cat: 'textures',
-      name: "Screen('GetImage')",
-      shortKo: '현재 화면을 이미지 파일로 캡처',
-      tldr: '온스크린/오프스크린 창에 그려진 화면을 MATLAB RGB 행렬(uint8)로 복사해 논문 그림(Figure) 저장에 씁니다.',
-      when: '실험 패러다임 도식이나 논문용 자극 스크린샷을 코드로 깔끔하게 PNG 저장할 때 사용합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-GetImage',
-      tags: ['스크린샷', '화면 캡처', '논문 그림', 'imwrite', 'GetImage', '느림'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('GetImage', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'imgArray', role: 'ret', type: 'H×W×3 uint8', def: '반환값', val: 'img', desc: '캡처된 RGB 이미지 행렬입니다. imwrite(img, \'fig.png\')로 바로 저장할 수 있습니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '캡처할 창 또는 텍스처 핸들입니다.' },
-        { name: 'rect', role: 'opt', type: '[L T R B] or []', def: '[] (창 전체)', val: '[]', desc: '화면의 특정 영역만 잘라서 캡처하고 싶을 때 지정합니다.' },
-        { name: 'bufferName', role: 'opt', type: "'frontBuffer' / 'backBuffer'", def: "'frontBuffer'", val: "'frontBuffer'", desc: 'Flip 직후 현재 보이는 화면은 frontBuffer, Flip 전에 그린 내용이면 backBuffer를 지정합니다.' }
-      ],
-      beforeTitle: '실시간 타이밍 실험 루프 안에서 GetImage 호출',
-      beforeCode: "for t = 1:100\n    Screen('Flip', win);\n    img = Screen('GetImage', win); % 매우 느림 → 타이밍 붕괴!\nend",
-      beforeWhy: 'GPU에서 CPU RAM으로 픽셀을 복사(readback)하는 작업은 매우 느려 실시간 실험 타이밍을 망가뜨립니다.',
-      afterTitle: '스크린샷 전용 실행 또는 데모 캡처 시에만 호출',
-      afterCode: "Screen('Flip', win);\nif saveScreenshotMode\n    img = Screen('GetImage', win);\n    imwrite(img, 'trial_paradigm.png');\nend",
-      afterWhy: '실제 참가자 측정 중에는 끄고, 논문/발표용 그림을 뽑을 때만 켜면 타이밍에 전혀 영향이 없습니다.',
-      snippet: "Screen('Flip', win);\nimg = Screen('GetImage', win);\nimwrite(img, 'stimulus_preview.png');",
-      mistakes: [
-        'Flip을 부르기 전에 기본값(frontBuffer)으로 GetImage를 부르면 방금 그린 자극이 아니라 직전 화면(빈 화면)이 찍힙니다.'
-      ],
-      tips: [
-        '일부 자극 영역만 따내고 싶으면 rect 인자에 CenterRectOnPointd([0 0 600 600], cx, cy)를 넘겨 여백 없는 그림을 저장하세요.'
-      ],
-      related: ['flip', 'open-offscreen', 'make-texture']
-    },
-
-    /* ══════════ 4. 텍스트·안내 (6) ══════════ */
-    {
-      id: 'draw-formatted-text',
-      cat: 'text',
-      name: 'DrawFormattedText',
-      shortKo: '줄바꿈·중앙정렬 안내문 그리기',
-      tldr: '줄바꿈(\\n), 화면 중앙 정렬(\'center\'), 자동 줄 넘김을 지원하는 PTB-3 표준 텍스트 표시 함수입니다.',
-      when: '실험 안내문, 휴식 화면, 피드백 메시지, Stroop 단어 자극을 화면 중앙에 깔끔하게 띄울 때 가장 먼저 씁니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/DrawFormattedText',
-      tags: ['텍스트', '글자', '중앙', '중앙정렬', '안내문', '줄바꿈', '한글', 'Stroop', 'DrawFormattedText'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = DrawFormattedText(' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 5 }, { t: 'p', v: ', ' }, { t: 'a', i: 6 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[nx, ny, bounds]', role: 'ret', type: '좌표 & 경계 rect', def: '반환값', val: '[nx, ny, tBounds]', desc: '텍스트를 그린 뒤의 끝 좌표와 전체 경계 사각형입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '글자를 그릴 대상 창입니다.' },
-        { name: 'tstring', role: 'warn', type: 'char/double(유니코드)', def: '필수', val: "double('실험을 시작합니다.\\n스페이스바를 누르세요.')", desc: '표시할 문자열입니다. \\n으로 줄바꿈하며, 한글이 깨질 때는 double(\'한글\')로 변환해 넘기면 안정적입니다.' },
-        { name: 'sx', role: 'opt', type: "'center' 또는 픽셀", def: '현재 x', val: "'center'", desc: '가로 정렬 위치입니다. \'center\', \'left\', \'right\', \'justifytomax\' 또는 픽셀 숫자를 받습니다.' },
-        { name: 'sy', role: 'opt', type: "'center' 또는 픽셀", def: '현재 y', val: "'center'", desc: '세로 정렬 위치입니다. \'center\'를 쓰면 여러 줄 안내문도 세로 정중앙에 맞춰집니다.' },
-        { name: 'color', role: 'opt', type: '[R G B]', def: '현재 TextColor', val: '[255 255 255]', desc: '글자 색상입니다.' },
-        { name: 'wrapat', role: 'opt', type: '줄당 글자 수', def: '자동 줄바꿈 없음', val: '45', desc: '한 줄에 들어갈 최대 문자 수를 지정하면 긴 안내문을 자동으로 줄바꿈합니다.' }
-      ],
-      beforeTitle: 'Screen(\'DrawText\')로 안내문 출력 → 줄바꿈 무시·치우침',
-      beforeCode: "% DrawText는 'center'와 \\n 줄바꿈을 지원하지 않음!\nScreen('DrawText', win, '실험 안내\\n스페이스바를 누르세요', cx, cy, 255);",
-      beforeWhy: '저수준 DrawText는 \\n이 네모 깨짐 문자로 나오고 시작점이 중앙이 아니라 글자 왼쪽 끝이라 오른쪽으로 쏠립니다.',
-      afterTitle: 'DrawFormattedText + double()로 한글·중앙정렬 완벽 처리',
-      afterCode: "Screen('TextFont', win, 'Apple SD Gothic Neo'); % Win: 'Malgun Gothic'\nScreen('TextSize', win, 32);\nmsg = double(['실험에 참여해 주셔서 감사합니다.\n\n' '준비되면 스페이스바를 누르세요.']);\nDrawFormattedText(win, msg, 'center', 'center', [255 255 255]);\nScreen('Flip', win);",
-      afterWhy: '중앙 정렬과 여러 줄 레이아웃이 자동 계산되고, double() 인코딩 변환과 한글 폰트로 깨짐을 막습니다.',
-      snippet: "Screen('TextSize', win, 36);\nDrawFormattedText(win, double('잠시 쉬어가세요\n\n계속하려면 아무 키나 누르세요'), ...\n    'center', 'center', [255 255 255], [], [], [], 1.5);\nScreen('Flip', win);",
-      mistakes: [
-        '한글이 네모(□□)나 물음표로 깨진다면 ① 한글 지원 폰트(Malgun Gothic / Apple SD Gothic Neo / Noto Sans KR) 설정 ② 문자열을 double(\'한글\')로 변환 ③ sprintf 사용 시 \\n이 실제 개행 문자인지 확인하세요.',
-        '글자 크기는 DrawFormattedText 인자가 아니라 사전에 Screen(\'TextSize\', win, 36)으로 설정해야 합니다.'
-      ],
-      tips: [
-        '줄 간격(행간)은 9번째 인자 vSpacing(예: 1.5)으로, 특정 사각형 내부 정렬은 11번째 인자 winRect에 원하는 박스 rect를 넣어 조절합니다.'
-      ],
-      related: ['text-size', 'text-font', 'draw-text', 'text-bounds']
-    },
-    {
-      id: 'draw-text',
-      cat: 'text',
-      name: "Screen('DrawText')",
-      shortKo: '고속 단일 줄 텍스트 그리기',
-      tldr: '정확한 (x, y) 픽셀 좌표에 한 줄 문자열을 최소 오버헤드로 그리는 저수준 텍스트 함수입니다.',
-      when: '실시간 FPS 카운터, 좌상단 디버그 표시, TextBounds로 미리 계산한 정밀 위치에 한 줄 단어를 빠르게 찍을 때 씁니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-DrawText',
-      tags: ['한 줄 텍스트', '글자', 'DrawText', '좌표', '배경색', '디버그 텍스트'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('DrawText', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 5 }, { t: 'p', v: ', ' }, { t: 'a', i: 6 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[newX, newY]', role: 'ret', type: '끝 좌표', def: '반환값', val: '[nx, ny]', desc: '문자열을 그린 뒤 다음 글자가 이어질 좌표입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '글자를 그릴 대상 창입니다.' },
-        { name: 'text', role: 'req', type: '문자열/double', def: '필수', val: "'Trial 1 / 40'", desc: '한 줄 텍스트입니다. 줄바꿈(\\n) 레이아웃은 지원하지 않습니다.' },
-        { name: 'x', role: 'opt', type: '픽셀 좌표', def: '현재 펜 x', val: '30', desc: '텍스트 시작 왼쪽 x 좌표입니다.' },
-        { name: 'y', role: 'opt', type: '픽셀 좌표', def: '현재 펜 y', val: '30', desc: '텍스트 시작 y 좌표(기본은 상단 기준)입니다.' },
-        { name: 'color', role: 'opt', type: '[R G B]', def: 'TextColor', val: '[255 255 255]', desc: '글자 색상입니다.' },
-        { name: 'backgroundColor', role: 'warn', type: '[R G B A]', def: '투명', val: '생략 (보통 안 씀)', desc: '6번째 인자는 글자 크기가 아니라 텍스트 배경 박스 색입니다! 글자 크기는 Screen(\'TextSize\')로 바꿔야 합니다.' }
-      ],
-      beforeTitle: '6번째 인자에 글자 크기를 넣으려다 글자 배경이 하얗게 칠해짐',
-      beforeCode: "% 40을 글자 크기로 착각 → 회색 배경 박스가 생김!\nScreen('DrawText', win, 'RED', cx, cy, [255 0 0], 40);",
-      beforeWhy: 'DrawText의 6번째 인자는 backgroundColor이므로 숫자 40을 넣으면 어두운 회색 사각 배경이 깔리고 글자 크기는 변하지 않습니다.',
-      afterTitle: 'TextSize로 크기 지정 후 DrawText 호출',
-      afterCode: "Screen('TextSize', win, 40);\nScreen('DrawText', win, 'Trial 1/40', 30, 30, [255 255 255]);",
-      afterWhy: '상태 함수(TextSize)로 크기를 명확히 설정하고, DrawText는 위치와 글자색만 깔끔히 전달합니다.',
-      snippet: "Screen('TextSize', win, 24);\nScreen('DrawText', win, sprintf('Trial %d / %d', t, nTrials), 24, 24, [220 220 220]);",
-      mistakes: [
-        '가운데 정렬이나 여러 줄 안내문이 필요하다면 DrawText로 고생하지 말고 바로 DrawFormattedText를 쓰세요.'
-      ],
-      tips: [
-        '정확한 중앙 배치가 필요한 단일 단어에 DrawText를 쓰려면 Screen(\'TextBounds\', win, str)로 폭/높이를 먼저 재야 합니다.'
-      ],
-      related: ['draw-formatted-text', 'text-size', 'text-bounds', 'text-font']
-    },
-    {
-      id: 'text-size',
-      cat: 'text',
-      name: "Screen('TextSize')",
-      shortKo: '글자 크기(포인트) 설정',
-      tldr: '지정한 창에서 앞으로 그릴 모든 텍스트(DrawFormattedText·DrawText)의 글자 크기를 설정하거나 조회합니다.',
-      when: '안내문(28~36pt), Stroop 단어(60~80pt), 작은 상태 표시(18pt)처럼 용도별로 글자 크기를 바꿀 때 씁니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-TextSize',
-      tags: ['글자 크기', '폰트 크기', '텍스트 크기', 'TextSize', '작은 글씨'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('TextSize', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'oldTextSize', role: 'ret', type: '정수', def: '반환값', val: 'oldSize', desc: '변경 전 글자 크기입니다. 잠깐 크기를 바꿨다 원래대로 되돌릴 때 유용합니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '글자 크기를 적용할 창입니다.' },
-        { name: 'textSize', role: 'opt', type: '양의 정수', def: '생략 시 조회만', val: '36', desc: '새 글자 크기입니다. OS별 기본 크기가 작으므로(12~24) 실험 시작 시 명시적으로 지정하세요.' }
-      ],
-      beforeTitle: '제목용 큰 크기를 바꾼 뒤 다음 안내문에서 되돌리지 않음',
-      beforeCode: "Screen('TextSize', win, 90);\nDrawFormattedText(win, 'RED', 'center', 'center', [255 0 0]);\n% 다음 화면의 긴 안내문이 90pt로 화면 밖을 뚫고 나감!\nDrawFormattedText(win, longInstructions, 'center', 'center', 255);",
-      beforeWhy: 'TextSize는 창에 유지되는 상태(state)이므로 다시 바꾸지 않으면 이후 모든 텍스트에 계속 적용됩니다.',
-      afterTitle: 'oldSize를 받아 두거나 각 블록 전 명시적 지정',
-      afterCode: "oldSize = Screen('TextSize', win, 84);\nDrawFormattedText(win, 'RED', 'center', 'center', [255 0 0]);\nScreen('TextSize', win, oldSize); % 원래 크기 복원",
-      afterWhy: '이전 크기를 저장해 복원하면 단어 자극과 안내문의 크기가 서로 꼬이지 않습니다.',
-      snippet: "Screen('TextSize', win, 32); % 안내문 크기\nDrawFormattedText(win, '안내문입니다.', 'center', 'center', 255);",
-      mistakes: [
-        'OpenWindow 전에 TextSize를 호출할 수는 없습니다. 반드시 창을 연 뒤 win 핸들을 넘겨야 합니다.'
-      ],
-      tips: [
-        '모니터 해상도(winH)에 비례해 round(winH * 0.04)처럼 지정하면 노트북과 대형 모니터에서 시각 크기가 비슷하게 유지됩니다.'
-      ],
-      related: ['draw-formatted-text', 'text-font', 'text-style', 'text-bounds']
-    },
-    {
-      id: 'text-font',
-      cat: 'text',
-      name: "Screen('TextFont')",
-      shortKo: '글꼴(한글 폰트 포함) 설정',
-      tldr: '창에서 사용할 텍스트 글꼴을 지정합니다. 한글 자극·안내문 표시 시 OS별 한글 폰트 지정이 필수입니다.',
-      when: '한글이 네모(□□)로 깨지는 것을 고치거나, 고정폭 폰트·산세리프 폰트로 자극 외형을 통일할 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Screen-TextFont',
-      tags: ['한글 깨짐', '폰트', '글꼴', '네모 글자', 'TextFont', '맑은 고딕', '산돌고딕'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('TextFont', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'oldFontName', role: 'ret', type: '문자열', def: '반환값', val: 'oldFont', desc: '이전에 설정되어 있던 글꼴 이름입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '글꼴을 설정할 창입니다.' },
-        { name: 'fontName', role: 'warn', type: '글꼴 이름 문자열', def: '시스템 기본', val: "'Malgun Gothic' / 'Apple SD Gothic Neo'", desc: 'OS에 실제로 설치된 폰트 이름이어야 합니다. Windows와 macOS의 기본 한글 폰트 이름이 다릅니다.' }
-      ],
-      beforeTitle: '영문 기본 폰트(Helvetica/Arial)로 한글 출력',
-      beforeCode: "Screen('TextFont', win, 'Arial');\nDrawFormattedText(win, '빨강', 'center', 'center', [255 0 0]); % 네모(□□) 깨짐!",
-      beforeWhy: 'Arial 같은 영문 전용 글꼴에는 한글 글리프가 없어 글자가 깨지거나 빈칸으로 나옵니다.',
-      afterTitle: 'OS 분기(ismac/ispc)로 한글 폰트 자동 선택',
-      afterCode: "if ismac\n    Screen('TextFont', win, 'Apple SD Gothic Neo');\nelseif ispc\n    Screen('TextFont', win, 'Malgun Gothic');\nelse\n    Screen('TextFont', win, 'Noto Sans CJK KR');\nend\nDrawFormattedText(win, double('빨강'), 'center', 'center', [255 0 0]);",
-      afterWhy: 'macOS, Windows, Linux 어디서 돌려도 설치된 표준 한글 글꼴이 선택되어 한글이 선명하게 표시됩니다.',
-      snippet: "if ismac, font = 'Apple SD Gothic Neo'; else, font = 'Malgun Gothic'; end\nScreen('TextFont', win, font);\nScreen('TextSize', win, 36);",
-      mistakes: [
-        '폰트 이름에 오타가 있거나 시스템에 미설치된 폰트를 넣으면 에러 없이 기본 영문 폰트로 폴백되어 한글이 깨집니다.'
-      ],
-      tips: [
-        '글자 너비가 모두 같은 자극(예: 숫자·문자열 탐색)에는 Courier New나 Menlo 같은 고정폭(monospace) 폰트를 지정하세요.'
-      ],
-      related: ['draw-formatted-text', 'text-size', 'text-style']
-    },
-    {
-      id: 'text-style',
-      cat: 'text',
-      name: "Screen('TextStyle')",
-      shortKo: '글꼴 굵게·기울임·밑줄 설정',
-      tldr: '텍스트의 스타일(보통, 굵게, 기울임, 밑줄 등)을 비트 플래그 합산 방식으로 설정합니다.',
-      when: '안내문 제목이나 핵심 키 안내(예: 스페이스바)를 굵게(bold) 강조할 때 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-TextStyle',
-      tags: ['굵게', '볼드', '기울임', '밑줄', 'TextStyle', '스타일'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('TextStyle', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'oldStyle', role: 'ret', type: '정수 비트마스크', def: '반환값', val: 'oldStyle', desc: '이전 텍스트 스타일 값입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '대상 창 핸들입니다.' },
-        { name: 'style', role: 'opt', type: '정수 (합산 가능)', def: '0 (보통)', val: '1 (Bold) / 1+2 (Bold+Italic)', desc: '0=보통, 1=굵게(bold), 2=기울임(italic), 4=밑줄(underline), 8=외곽선. 여러 개를 합쳐 쓸 수 있습니다(예: 1+2=3).' }
-      ],
-      beforeTitle: '문자열 \'bold\'를 넘겨 오류 발생',
-      beforeCode: "% TextStyle은 문자열이 아니라 정수 코드를 받음!\nScreen('TextStyle', win, 'bold');",
-      beforeWhy: 'TextStyle은 CSS처럼 문자열을 받지 않고 0, 1, 2, 4 같은 숫자 플래그만 허용합니다.',
-      afterTitle: '정수 플래그(0=보통, 1=굵게, 2=기울임) 사용',
-      afterCode: "Screen('TextStyle', win, 1); % Bold\nDrawFormattedText(win, 'STAGE 1', 'center', cy - 80, [255 255 255]);\nScreen('TextStyle', win, 0); % 일반으로 복원",
-      afterWhy: '숫자 플래그로 깔끔히 스타일을 전환하고, 직후 0으로 복원해 본문까지 굵어지지 않게 관리합니다.',
-      snippet: "Screen('TextStyle', win, 1); % 1=Bold, 2=Italic, 3=Bold+Italic, 0=Normal",
-      mistakes: [
-        'TextStyle을 1(Bold)로 바꾼 뒤 0으로 되돌리지 않으면 이후 모든 본문 텍스트가 굵게 출력됩니다.'
-      ],
-      tips: [
-        '일부 글꼴은 Italic이나 Bold 글리프가 없어 시각 변화가 없을 수 있으니 실제 실행 화면으로 꼭 확인하세요.'
-      ],
-      related: ['text-font', 'text-size', 'draw-formatted-text']
-    },
-    {
-      id: 'text-bounds',
-      cat: 'text',
-      name: "Screen('TextBounds')",
-      shortKo: '문자열의 실제 픽셀 크기 측정',
-      tldr: '텍스트를 화면에 그리기 전에 해당 문자열이 차지할 픽셀 경계 사각형(bounding box)을 정확히 계산합니다.',
-      when: '글자 뒤에 딱 맞는 배경 박스(버튼)를 깔거나, 여러 단어를 가로로 겹치지 않게 정밀 배치할 때 사용합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-TextBounds',
-      tags: ['텍스트 크기 측정', '글자 폭', '버튼 배경', 'TextBounds', '경계 상자'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('TextBounds', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'normBoundsRect', role: 'ret', type: '[0 0 W H]', def: '반환값', val: 'tb', desc: '(0, 0) 기준으로 정규화된 텍스트의 너비와 높이 사각형입니다. RectWidth(tb)로 정확한 픽셀 폭을 얻습니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '현재 설정된 TextFont·TextSize 기준으로 계산할 대상 창입니다.' },
-        { name: 'text', role: 'req', type: '문자열/double', def: '필수', val: "'START'", desc: '픽셀 크기를 측정할 한 줄 문자열입니다.' }
-      ],
-      beforeTitle: '글자 수 × 고정 픽셀로 배경 박스 크기를 대충 어림짐작',
-      beforeCode: "% 글자마다 폭(i vs W)이 달라 박스가 삐져나가거나 남음\nboxW = length(word) * 20;\nboxRect = CenterRectOnPointd([0 0 boxW 50], cx, cy);",
-      beforeWhy: '비례 폰트에서는 문자별 폭이 다르고 한글·영문 크기도 달라 수동 추정은 쉽게 어긋납니다.',
-      afterTitle: 'TextBounds로 정확한 폭을 재고 여백(padding) 추가',
-      afterCode: "tb = Screen('TextBounds', win, word);\npad = 20;\nbtnRect = CenterRectOnPointd([0 0 RectWidth(tb)+2*pad RectHeight(tb)+2*pad], cx, cy);\nScreen('FillRect', win, [50 90 180], btnRect);\nDrawFormattedText(win, word, 'center', 'center', [255 255 255], [], [], [], [], [], btnRect);",
-      afterWhy: '실제 렌더링될 픽셀 폭과 높이에 여백만 더해 어떤 단어가 들어와도 완벽한 버튼 박스가 만들어집니다.',
-      snippet: "tb = Screen('TextBounds', win, 'CONTINUE');\nw = RectWidth(tb); h = RectHeight(tb);\nbtn = CenterRectOnPointd([0 0 w+40 h+24], cx, cy);",
-      mistakes: [
-        'TextSize나 TextFont를 바꾸기 전에 TextBounds를 호출하면 예전 글꼴 크기로 계산됩니다. 반드시 폰트·크기 설정 후에 부르세요.'
-      ],
-      tips: [
-        '두 번째 반환값 offsetBoundsRect는 (x, y) 위치를 넘겼을 때 실제 화면상의 절대 경계 사각형을 돌려줍니다.'
-      ],
-      related: ['draw-text', 'draw-formatted-text', 'text-size', 'fill-rect']
-    },
-    /* ══════════ 5. 타이밍·VBL (6) ══════════ */
-    {
-      id: 'flip',
-      cat: 'timing',
-      name: "Screen('Flip')",
-      shortKo: '화면 송출 & 자극 시작 시각 기록',
-      tldr: '백버퍼에 그린 자극을 모니터 수직 귀선(VBL)에 맞춰 화면에 내보내고, 정확한 자극 시작 시각을 반환합니다.',
-      when: '모든 시각 자극을 실제로 참가자 눈에 보여줄 때, 그리고 반응시간(RT)의 0초 기준점(tOnset)을 잡을 때 호출합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'http://psychtoolbox.org/docs/Screen-Flip',
-      tags: ['화면 출력', '안 보임', '타이밍', 'VBL', '깜빡임', '찢어짐', 'Flip', '반응시간 기준', 'when', '예약'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('Flip', " }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 4 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[vbl, onset, flipT, missed]', role: 'ret', type: '초(sec) & 상태값', def: '반환값', val: 'vbl 또는 [vbl, tOnset]', desc: 'vbl은 수직 귀선 시작 시각, onset은 자극 제시 시각 추정치입니다. missed > 0이면 목표 프레임을 놓쳤다는 경고 신호입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '화면 버퍼를 교체할 온스크린 창 핸들입니다.' },
-        { name: 'when', role: 'warn', type: 'GetSecs 목표 시각', def: '즉시(다음 VBL)', val: 'tFix + 0.5 - 0.5 * ifi', desc: '자극을 띄울 목표 시각입니다. 반 프레임(0.5*ifi) 일찍 예약해야 정확히 다음 VBL에 맞춰 깔끔하게 전환됩니다.' },
-        { name: 'dontclear', role: 'opt', type: '0, 1, 2', def: '0 (자동 지움)', val: '0 (기본 예시)', desc: '0이면 Flip 후 백버퍼가 배경색으로 깨끗이 비워집니다. 1은 이전 그림을 남겨 덧그릴 때 씁니다.' },
-        { name: 'dontsync', role: 'opt', type: '0, 1, 2', def: '0 (VBL 동기)', val: '0 (절대 변경 주의)', desc: '0은 수직 귀선에 동기화합니다. 2로 끄면 화면 찢어짐과 타이밍 붕괴가 일어나므로 일반 실험에선 건드리지 마세요.' }
-      ],
-      beforeTitle: 'WaitSecs로 기다린 뒤 즉시 Flip → 프레임 오차 누적',
-      beforeCode: "tFix = Screen('Flip', win);\nWaitSecs(0.5); % OS 스케줄링 오차 + 다음 VBL 대기 추가!\nScreen('DrawTexture', win, stimTex);\ntStim = Screen('Flip', win); % 실제 516~533ms로 밀림!",
-      beforeWhy: 'WaitSecs(0.5) 뒤에는 이미 VBL을 지나쳐 다음 주사 주기까지 한 프레임 더 기다리게 되어 제시 시간이 계속 밀립니다.',
-      afterTitle: 'when = tFix + 0.5 - 0.5*ifi 예약 Flip',
-      afterCode: "tFix = Screen('Flip', win);\nScreen('DrawTexture', win, stimTex); % 미리 백버퍼에 그려 둠\n[vbl, tStim, ~, missed] = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);",
-      afterWhy: '먼저 백버퍼에 그려 두고 반 프레임 여유(-0.5*ifi)를 준 목표 시각으로 예약하면 1프레임 오차 없이 정확히 전환됩니다.',
-      snippet: "ifi = Screen('GetFlipInterval', win);\ntFix = Screen('Flip', win);\n% 자극 그리기\nScreen('FillOval', win, [255 255 255], targetRect);\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);",
-      mistakes: [
-        '그리기 명령(FillRect, DrawTexture 등)은 백버퍼에만 그립니다. Flip을 호출하지 않으면 화면엔 아무 변화도 없습니다.',
-        'Flip 직후 백버퍼는 기본(dontclear=0)으로 배경색 초기화됩니다. 고정점을 자극과 함께 유지하려면 자극 프레임에서도 고정점을 다시 그려야 합니다.'
-      ],
-      tips: [
-        'missed 반환값이 양수(> 0)로 찍힌 시행 수를 로그에 남겨 두면 나중에 프레임 드롭이 없었는지 객관적으로 검증할 수 있습니다.'
-      ],
-      related: ['get-flip-interval', 'wait-secs', 'drawing-finished', 'sync-trouble']
-    },
-    {
-      id: 'get-flip-interval',
-      cat: 'timing',
-      name: "Screen('GetFlipInterval')",
-      shortKo: '1프레임 길이(IFI, 초) 측정',
-      tldr: '현재 모니터의 실제 1프레임 간격(Inter-Frame Interval, 예: 60Hz ≈ 0.01667초)을 초 단위로 반환합니다.',
-      when: '예약 Flip(when - 0.5*ifi) 계산과 애니메이션 프레임 수 환산(round(0.5 / ifi))을 위해 OpenWindow 직후 1회 호출합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-GetFlipInterval',
-      tags: ['주사율', '프레임 간격', 'ifi', '60Hz', '120Hz', 'GetFlipInterval', '프레임 수'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: " = Screen('GetFlipInterval', " }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[ifi, nSamples, stddev]', role: 'ret', type: '초(sec), 개수, 표준편차', def: '반환값', val: 'ifi', desc: 'ifi는 1프레임 길이(초)입니다. 60Hz는 약 0.01667, 120Hz는 약 0.00833이며, 실제 Hz는 1/ifi입니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '주사 간격을 조회할 온스크린 창 핸들입니다.' }
-      ],
-      beforeTitle: '모든 모니터가 60Hz라고 가정하고 1/60 하드코딩',
-      beforeCode: "ifi = 1 / 60; % 120Hz/144Hz 모니터에서 2배 빠르게 돌아감!\nnFrames = round(0.5 / ifi);",
-      beforeWhy: '실제 주사율이 120Hz나 59.94Hz인 모니터에서는 1/60 가정이 완전히 어긋나 자극 제시 시간이 틀어집니다.',
-      afterTitle: 'GetFlipInterval로 실제 하드웨어 IFI 동적 조회',
-      afterCode: "ifi = Screen('GetFlipInterval', win);\nactualHz = round(1 / ifi);\nnFrames = round(0.5 / ifi); % 어떤 주사율에서도 정확히 0.5초",
-      afterWhy: 'OpenWindow가 캘리브레이션한 실제 모니터 간격을 받아 오므로 60/120/144/240Hz 어디서나 동일한 물리 시간을 유지합니다.',
-      snippet: "[win, winRect] = Screen('OpenWindow', screenNum, 128);\nifi = Screen('GetFlipInterval', win);\ndurFrames = round(0.200 / ifi); % 200ms에 해당하는 프레임 수",
-      mistakes: [
-        'GetFlipInterval은 OpenWindow 시 측정한 값을 돌려주므로 빠르게 반환됩니다. 단, 창을 열기 전에는 호출할 수 없습니다.'
-      ],
-      tips: [
-        'Screen(\'FrameRate\', win)은 드라이버 공칭 값(예: 60 또는 0)을 돌려주지만, 타이밍 계산에는 반드시 실측치인 GetFlipInterval을 쓰세요.'
-      ],
-      related: ['flip', 'open-window', 'sync-trouble', 'wait-secs']
-    },
-    {
-      id: 'get-secs',
-      cat: 'timing',
-      name: 'GetSecs',
-      shortKo: '고정밀 시스템 시각(초) 읽기',
-      tldr: 'OS가 제공하는 최고 정밀도(서브밀리초) 실시간 시계에서 현재 시각을 초(second) 단위로 읽어 옵니다.',
-      when: '반응시간 계산(rt = keySecs - tStim), 응답 제한시간(timeout) 루프, 전체 실험 소요 시간 측정에 사용합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/GetSecs',
-      tags: ['현재 시각', '시간 측정', '반응시간', 'RT', 'timeout', 'GetSecs', 'tic toc'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = GetSecs;' }
-      ],
-      args: [
-        { name: 'secs', role: 'ret', type: 'double (초)', def: '반환값', val: 'tNow', desc: '부팅 이후 등 시스템 기준점으로부터 경과한 초 단위 시각입니다. 단독 절대값보다 두 시각의 차이(t2 - t1)로 씁니다.' }
-      ],
-      beforeTitle: 'MATLAB now/clock이나 tic/toc을 Flip 시각과 혼용',
-      beforeCode: "tStim = Screen('Flip', win);\ntic;\n% Flip 기준점과 tic/toc은 서로 다른 시계!\nrt = toc;",
-      beforeWhy: 'Flip과 KbCheck은 모두 GetSecs 시계를 쓰는데 tic/toc을 섞으면 시계 기준점이 다르고 오버헤드가 겹칩니다.',
-      afterTitle: 'Flip · KbCheck · GetSecs 단일 시계 축으로 통일',
-      afterCode: "tStim = Screen('Flip', win);\ndeadline = tStim + 2.0;\nwhile GetSecs < deadline\n    [down, keySecs, kc] = KbCheck;\n    if down && kc(respKey), rt = keySecs - tStim; break; end\nend",
-      afterWhy: 'Flip(tStim), GetSecs, KbCheck(keySecs)가 모두 같은 고정밀 시계 기준을 공유하므로 뺄셈 한 번으로 정확한 RT가 나옵니다.',
-      snippet: "tStart = GetSecs;\n% ... 작업 수행 ...\nelapsedMs = (GetSecs - tStart) * 1000;",
-      mistakes: [
-        'GetSecs를 처음 호출할 때 MEX 로딩으로 수 ms 걸릴 수 있으므로, 본 실험 시작 전에 GetSecs;를 한 번 미리 호출(워밍업)해 두세요.'
-      ],
-      tips: [
-        '데이터 파일에는 반응시간(rt)뿐 아니라 tStim과 keySecs 원본 타임스탬프를 함께 저장해 두면 사후 검증이 쉬워집니다.'
-      ],
-      related: ['flip', 'wait-secs', 'kb-check']
-    },
-    {
-      id: 'wait-secs',
-      cat: 'timing',
-      name: 'WaitSecs',
-      shortKo: '고정밀 시간 대기(드리프트 방지 지원)',
-      tldr: '지정한 초 동안 또는 특정 목표 시각(UntilTime)까지 MATLAB pause보다 훨씬 정밀하게 대기합니다.',
-      when: '자극이 없는 짧은 대기, 키보드 테스트 전 여운(0.2초) 대기, 오디오·트리거 펄스 간격 유지에 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/WaitSecs',
-      tags: ['대기', '기다리기', 'pause', 'UntilTime', '드리프트', 'WaitSecs', '지연'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = WaitSecs(' }, { t: 'a', i: 1 }, { t: 'p', v: ');   % 또는   WaitSecs(' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'realWakeupTime', role: 'ret', type: 'GetSecs 시각', def: '선택 반환값', val: 'tWake', desc: '대기가 실제로 끝난 GetSecs 시각입니다. 직후 GetSecs를 또 부를 필요가 없어 오버헤드가 줄어듭니다.' },
-        { name: 'waitPeriodSecs', role: 'req', type: '초(양수)', def: '필수(상대 대기)', val: '0.2', desc: '기다릴 상대 시간(초)입니다. MATLAB 내장 pause() 대신 반드시 WaitSecs를 쓰세요.' },
-        { name: "'UntilTime'", role: 'opt', type: '모드 문자열', def: '선택', val: "'UntilTime'", desc: '지정한 절대 시각(whenSecs)까지 기다리는 무드리프트 모드입니다. CPU 양보가 필요하면 \'YieldSecs\'를 씁니다.' },
-        { name: 'whenSecs', role: 'opt', type: 'GetSecs 목표 시각', def: '선택', val: 't0 + 1.5', desc: 'UntilTime 모드에서 깨어날 절대 목표 시각입니다.' }
-      ],
-      beforeTitle: 'WaitSecs(1.0) 동안 ESC나 참가자 키 입력을 전혀 못 받음',
-      beforeCode: "% 2초 동안 화면이 완전히 얼어 ESC 탈출도, 반응 수집도 불가!\nScreen('Flip', win);\nWaitSecs(2.0);",
-      beforeWhy: 'WaitSecs는 그 시간 동안 CPU를 점유해 멈춰 있으므로 참가자가 도중에 키를 눌러도 무시됩니다.',
-      afterTitle: '시각 전환은 예약 Flip, 응답 대기는 GetSecs 루프 사용',
-      afterCode: "tStim = Screen('Flip', win);\nwhile GetSecs < tStim + 2.0\n    [down, secs, kc] = KbCheck;\n    if down && kc(escKey), error('UserExit'); end\n    WaitSecs(0.001); % 1ms 짧은 양보로 CPU 과열 방지\nend",
-      afterWhy: '짧은 폴링 루프나 예약 Flip을 쓰면 정밀한 시간 제한과 즉각적인 ESC/응답 감지를 동시에 만족합니다.',
-      snippet: "t0 = GetSecs;\n% 오차 누적 없는 절대 시각 대기\ntWake = WaitSecs('UntilTime', t0 + 0.500);",
-      mistakes: [
-        '시각 자극 제시 시간(예: 500ms)을 맞출 때는 WaitSecs(0.5) + Flip 대신 Screen(\'Flip\', win, t0 + 0.5 - 0.5*ifi)를 쓰는 것이 표준입니다.',
-        'while 루프에서 대기할 때 pause(0.001)는 OS에 따라 15ms 이상 지연될 수 있으니 WaitSecs(0.001)를 쓰세요.'
-      ],
-      tips: [
-        'WaitSecs도 GetSecs처럼 본 실험 시작 전 WaitSecs(0.001)로 한 번 워밍업해 두면 첫 호출 지연을 없앨 수 있습니다.'
-      ],
-      related: ['get-secs', 'flip', 'kb-check']
-    },
-    {
-      id: 'drawing-finished',
-      cat: 'timing',
-      name: "Screen('DrawingFinished')",
-      shortKo: 'GPU 그리기 완료 힌트(성능 최적화)',
-      tldr: '다음 Flip 전까지 더 이상 그리기 명령이 없음을 GPU에 미리 알려, 남은 시간 동안 CPU 연산과 GPU 렌더링을 겹쳐 실행합니다.',
-      when: 'Flip 예약 시각까지 여유 시간이 있고, 그 사이에 키보드 확인·데이터 기록·다음 프레임 계산을 병행하고 싶을 때 씁니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/Screen-DrawingFinished',
-      tags: ['최적화', '프레임 드롭', 'GPU 파이프라인', 'DrawingFinished', '성능'],
-      sigParts: [
-        { t: 'f', v: "Screen('DrawingFinished', " }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'win', role: 'req', type: '창 핸들', def: '필수', val: 'win', desc: '그리기를 마친 온스크린 창 핸들입니다.' },
-        { name: 'dontclear', role: 'opt', type: '0, 1, 2', def: '0', val: '0 (다음 Flip과 동일하게)', desc: '뒤이어 호출할 Screen(\'Flip\')에 넘길 dontclear 값과 반드시 일치시켜야 합니다.' }
-      ],
-      beforeTitle: '무거운 계산을 다 끝낸 뒤에야 Flip으로 GPU 작업 시작',
-      beforeCode: "Screen('DrawTextures', win, tex, [], rects);\ncomputeNextTrialMatrix(); % GPU가 놀고 있는 동안 CPU만 바쁨\nScreen('Flip', win, vbl + ifi*0.5);",
-      beforeWhy: 'Flip이 불리기 전까지 GPU가 명령을 미뤄 둘 수 있어, CPU 계산이 끝난 뒤 뒤늦게 렌더링하다 프레임을 놓칠 수 있습니다.',
-      afterTitle: '그리기 직후 DrawingFinished → CPU 계산 → Flip',
-      afterCode: "Screen('DrawTextures', win, tex, [], rects);\nScreen('DrawingFinished', win); % GPU에 즉시 렌더링 시작 신호!\ncomputeNextTrialMatrix(); % GPU와 병렬 실행\nScreen('Flip', win, vbl + ifi*0.5);",
-      afterWhy: 'GPU가 화면을 그리는 동안 MATLAB CPU가 동시에 다음 계산이나 키보드 체크를 처리해 프레임 드롭을 줄입니다.',
-      snippet: "Screen('FillOval', win, [255 255 255], dotRect);\nScreen('DrawingFinished', win);\n% 이 구간에서 KbCheck 등 가벼운 작업 수행\nvbl = Screen('Flip', win, vbl + 0.5*ifi);",
-      mistakes: [
-        'DrawingFinished를 호출한 뒤 Flip 전에 또 다른 그리기 명령을 넣으면 힌트가 무효가 되고 성능이 오히려 떨어집니다.'
-      ],
-      tips: [
-        'DrawingFinished의 반환값은 sync=1 옵션을 줄 때만 벤치마크용으로 의미가 있으며, 일반 실험에서는 생략합니다.'
-      ],
-      related: ['flip', 'preload-textures', 'priority']
-    },
-    {
-      id: 'priority',
-      cat: 'timing',
-      name: 'Priority / MaxPriority',
-      shortKo: '실시간(Realtime) 실행 우선순위 설정',
-      tldr: 'MATLAB 스크립트의 OS 스케줄링 우선순위를 높여 백그라운드 앱 간섭으로 인한 프레임 드롭과 RT 지연을 줄입니다.',
-      when: '밀리초 단위 정확도가 중요한 본 실험 구간에 들어갈 때 켜고, 실험 종료·catch 시 반드시 Priority(0)으로 복원합니다.',
-      level: '중급',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/Priority',
-      tags: ['우선순위', '실시간', '프레임 드롭', '렉', 'Priority', 'MaxPriority', '복구'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = MaxPriority(' }, { t: 'a', i: 1 }, { t: 'p', v: ');   Priority(' }, { t: 'a', i: 0 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'topPriority', role: 'ret', type: '정수 레벨', def: 'OS별 상이', val: 'MaxPriority(win)', desc: '현재 OS에서 안전하게 쓸 수 있는 최대 실시간 우선순위 값입니다. Windows는 보통 1~2, macOS는 9 등 OS마다 다릅니다.' },
-        { name: 'win', role: 'req', type: '창 핸들', def: '선택', val: 'win', desc: '실험 창 핸들을 넘겨 현재 시스템에 맞는 안전 최대 우선순위를 계산합니다.' }
-      ],
-      beforeTitle: 'OS별 숫자를 임의로 하드코딩하고 종료 시 복원 누락',
-      beforeCode: "% 숫자 9는 Windows에서 과도/무효하며, 종료 후 복원 안 함!\nPriority(9);\n% ... 실험 종료 ... (Priority(0) 누락)",
-      beforeWhy: 'OS마다 허용 레벨 체계가 다르고, 실험 후 Priority(0)으로 내리지 않으면 OS 전체 UI 반응이 느려지거나 불안정해집니다.',
-      afterTitle: 'MaxPriority(win) 조회 + 종료·catch에서 Priority(0) 복원',
-      afterCode: "topPriority = MaxPriority(win);\nPriority(topPriority);\ntry\n    % ... 정밀 타이밍 실험 ...\n    Priority(0);\ncatch err\n    Priority(0); sca;\n    rethrow(err);\nend",
-      afterWhy: 'OS에 맞는 적정 우선순위를 안전하게 적용하고, 정상·에러 어떤 경로로 끝나도 일반 우선순위(0)로 되돌립니다.',
-      snippet: "Priority(MaxPriority(win));\n% ... 본 실험 루프 ...\nPriority(0); % 종료 시 반드시 0으로 복원",
-      mistakes: [
-        '디버깅 중 무한 루프에 빠졌을 때 높은 Priority가 걸려 있으면 Ctrl+C가 늦게 먹을 수 있으므로 개발 단계에선 꺼 두고 본 실험에서만 켜세요.'
-      ],
-      tips: [
-        'Priority(0)은 sca 안에서도 기본적으로 호출되지만, catch 블록에 명시적으로 적어 두는 습관이 가장 안전합니다.'
-      ],
-      related: ['flip', 'try-catch-sca', 'drawing-finished']
-    },
-
-    /* ══════════ 6. 키보드·마우스 (7) ══════════ */
-    {
-      id: 'kb-check',
-      cat: 'input',
-      name: 'KbCheck',
-      shortKo: '현재 눌린 키 실시간 감지 & RT 측정',
-      tldr: '지금 이 순간 키보드에 눌려 있는 키 상태(256개 논리 벡터)와 정확한 확인 시각(GetSecs)을 즉시 돌려줍니다.',
-      when: '인지실험 반응시간(RT) 수집, 애니메이션 도중 실시간 키 감지, 언제든 ESC 키로 실험을 중단할 때 핵심으로 사용합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'http://psychtoolbox.org/docs/KbCheck',
-      tags: ['키보드', '반응시간', 'RT', 'ESC', '탈출', '키 입력', 'KbCheck', 'keyCode', '무한 반복'],
-      sigParts: [
-        { t: 'p', v: '[' }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: '] = KbCheck(' }, { t: 'a', i: 4 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'keyIsDown', role: 'ret', type: '0 또는 1', def: '반환값', val: 'keyIsDown', desc: '아무 키나 하나라도 눌려 있으면 1, 아니면 0입니다. 먼저 이 값을 확인해 분기합니다.' },
-        { name: 'secs', role: 'ret', type: 'GetSecs 시각(초)', def: '반환값', val: 'secs', desc: '키 상태를 읽은 시각입니다. 반응시간은 rt = secs - tStim으로 계산합니다.' },
-        { name: 'keyCode', role: 'ret', type: '1×256 논리 배열', def: '반환값', val: 'keyCode(leftKey)', desc: '각 키코드 위치가 1(눌림) 또는 0(안 눌림)입니다. KbName(\'LeftArrow\') 등으로 인덱싱해 특정 키를 판별합니다.' },
-        { name: 'deltaSecs', role: 'ret', type: '초(sec)', def: '반환값', val: 'deltaSecs', desc: '직전 조회와 이번 조회 사이의 간격입니다. 측정된 RT 불확실성의 하한선(lower bound) 역할을 합니다.' },
-        { name: 'deviceNumber', role: 'opt', type: '정수 (-1, -3 등)', def: '기본 키보드', val: '-1 (모든 키보드 병합)', desc: 'macOS/Linux에서 여러 키보드가 연결됐을 때 -1을 주면 모든 키보드 입력을 합쳐 받습니다.' }
-      ],
-      beforeTitle: '루프 탈출 후 다음 시행에서 눌려 있던 키가 즉시 재인식됨',
-      beforeCode: "while true\n    [down, secs, kc] = KbCheck;\n    if down && kc(spaceKey), break; end\nend\n% 사용자가 손을 떼기도 전에 다음 시행 KbCheck가 바로 반응!",
-      beforeWhy: '사람이 키를 누르고 떼는 데 80~150ms가 걸리므로, 바로 다음 시행을 시작하면 같은 키 입력이 연속 처리됩니다.',
-      afterTitle: '타임아웃 + 특정 키 판별 + KbReleaseWait로 중복 방지',
-      afterCode: "rt = NaN; resp = '';\nwhile GetSecs - tStim < 2.0\n    [down, secs, kc] = KbCheck(-1);\n    if down\n        if kc(escKey), error('UserExit'); end\n        if kc(leftKey),  rt = secs - tStim; resp = 'L'; break; end\n        if kc(rightKey), rt = secs - tStim; resp = 'R'; break; end\n    end\n    WaitSecs(0.001);\nend\nKbReleaseWait(-1); % 손을 뗀 뒤 다음 시행 진행",
-      afterWhy: '제한시간, ESC 안전 탈출, 다중 응답 판별, 그리고 다음 시행 중복 입력 방지까지 실전 표준 구조를 갖춥니다.',
-      snippet: "escKey = KbName('ESCAPE');\nrespKey = KbName('space');\nwhile GetSecs - tStim < 2.0\n    [down, secs, kc] = KbCheck(-1);\n    if down && kc(escKey), error('UserExit'); end\n    if down && kc(respKey), rt = secs - tStim; break; end\n    WaitSecs(0.001);\nend",
-      mistakes: [
-        '일반 USB 키보드 자체에 최대 ~50ms 수준의 하드웨어 지연/지터가 있을 수 있습니다(공식 문서 명시).',
-        '매우 짧게 눌렀다 뗀 키(예: fMRI 트리거 펄스)는 KbCheck 폴링 사이를 빠져나갈 수 있으니 그럴 땐 KbQueue 계열을 쓰세요.',
-        '노트북의 특수 키가 항상 눌린 것처럼 보고되는 "stuck key"가 있다면 RestrictKeysForKbCheck로 검사할 키만 허용하세요.'
-      ],
-      tips: [
-        '참가자가 누른 키가 MATLAB 명령창에 마구 찍히는 것을 막으려면 실험 시작에 ListenChar(2), 종료·catch에 ListenChar(0)을 짝지어 넣으세요.'
-      ],
-      related: ['kb-name', 'kb-release-wait', 'restrict-keys', 'kb-queue', 'listen-char']
-    },
-    {
-      id: 'kb-name',
-      cat: 'input',
-      name: 'KbName',
-      shortKo: '키 이름 ↔ 키코드 변환 & OS 통일',
-      tldr: '사람이 읽기 쉬운 키 이름(\'ESCAPE\', \'space\', \'LeftArrow\')과 OS별 숫자 키코드를 서로 변환합니다.',
-      when: 'Windows와 macOS 어디서나 같은 키 이름으로 코드를 작성하기 위해 스크립트 맨 앞에서 UnifyKeyNames를 호출합니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/KbName',
-      tags: ['키 이름', '키코드', 'UnifyKeyNames', 'ESCAPE', 'space', '화살표', 'KbName', 'OS 호환'],
-      sigParts: [
-        { t: 'f', v: "KbName('UnifyKeyNames');   " }, { t: 'a', i: 0 }, { t: 'p', v: ' = KbName(' }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'result', role: 'ret', type: '정수(또는 벡터) / 문자열', def: '반환값', val: 'escKey', desc: '문자열을 넣으면 키코드 숫자를, keyCode 벡터를 넣으면 눌린 키 이름(문자열 또는 셀 배열)을 돌려줍니다.' },
-        { name: 'arg', role: 'warn', type: '키 이름 / keyCode / 명령', def: '생략 시 1초 후 입력 감지', val: "'ESCAPE', 'space', 'f', 'j', 'LeftArrow'", desc: 'US 키보드 기준 라벨을 씁니다. 숫자열 상단 키는 \'1!\', \'2@\'처럼 Shift 기호와 함께 적어야 하는 경우가 많습니다.' }
-      ],
-      beforeTitle: 'UnifyKeyNames 없이 숫자 키코드(27, 41) 직접 작성',
-      beforeCode: "% Windows와 macOS의 ESC 키코드가 달라 다른 PC에서 먹통!\nif keyCode(27), break; end\n% 또 '1' 대신 '1!'을 안 써서 인식 실패!",
-      beforeWhy: 'OS마다 키코드 숫자가 완전히 다르고, 숫자 1~0 키도 US 배열 이름 규칙(\'1!\')을 따릅니다.',
-      afterTitle: 'UnifyKeyNames 후 키 이름으로 변수 정의',
-      afterCode: "KbName('UnifyKeyNames'); % PsychDefaultSetup(1)에도 포함됨\nescKey   = KbName('ESCAPE');\nspaceKey = KbName('space');\nleftKey  = KbName('LeftArrow');\nrightKey = KbName('RightArrow');\nkey1     = KbName('1!');",
-      afterWhy: 'macOS 통일 명명 체계로 고정해 두면 Windows·macOS·Linux 간 코드를 그대로 옮겨도 키 매핑이 깨지지 않습니다.',
-      snippet: "KbName('UnifyKeyNames');\nkeyF = KbName('f');\nkeyJ = KbName('j');\nesc  = KbName('ESCAPE');\n% 눌린 키 이름 역조회:\npressedName = KbName(find(keyCode, 1));",
-      mistakes: [
-        '두 키가 동시에 눌렸을 때 KbName(keyCode)는 문자열이 아니라 셀 배열(cell array)을 반환합니다. strcmp 전 iscell 체크나 find(keyCode, 1)을 쓰세요.',
-        'KbName은 항상 US 키보드 배열을 가정합니다. 특수 키 이름이 헷갈릴 때는 명령창에서 KbName을 인자 없이 실행하고 1초 내 그 키를 눌러 확인하세요.'
-      ],
-      tips: [
-        'PsychDefaultSetup(1) 또는 PsychDefaultSetup(2)를 호출하면 내부에서 KbName(\'UnifyKeyNames\')를 자동으로 실행해 줍니다.'
-      ],
-      related: ['kb-check', 'psych-default-setup', 'restrict-keys', 'kb-wait']
-    },
-    {
-      id: 'kb-wait',
-      cat: 'input',
-      name: 'KbWait / KbStrokeWait',
-      shortKo: '안내 화면에서 아무 키 눌림 대기',
-      tldr: '참가자가 키를 누를 때까지 기다립니다. KbStrokeWait는 먼저 키를 떼고 새로 누른 뒤 뗄 때까지 안전하게 1회 입력을 기다립니다.',
-      when: '실험 안내문, 휴식 화면("계속하려면 아무 키나 누르세요")처럼 밀리초 RT가 필요 없는 화면 넘김에 사용합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/KbWait',
-      tags: ['키 대기', '안내 화면 넘김', 'KbWait', 'KbStrokeWait', '5ms 오차', '바로 넘어감'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = KbStrokeWait(' }, { t: 'a', i: 1 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[secs, keyCode]', role: 'ret', type: '시각 & 1×256 논리배열', def: '반환값', val: '[secs, kc]', desc: '키가 눌린 시각과 눌린 키코드입니다.' },
-        { name: 'deviceNumber', role: 'opt', type: '정수', def: '기본 키보드', val: '-1', desc: '모든 키보드를 함께 받으려면 -1을 지정합니다.' },
-        { name: 'untilTime', role: 'opt', type: 'GetSecs 마감 시각', def: 'inf (무한 대기)', val: 'GetSecs + 30', desc: '지정 시각까지만 기다리고 타임아웃 복귀합니다. 원격/디버깅 시 무한 대기를 막는 데 유용합니다.' }
-      ],
-      beforeTitle: '안내 화면을 연달아 KbWait로 넘기거나, RT 측정에 KbWait 사용',
-      beforeCode: "% 1) 안내 화면 1→2가 키 한 번에 두 장 다 넘어가 버림!\nDrawFormattedText(win, page1, 'center', 'center', 255); Screen('Flip', win);\nKbWait;\nDrawFormattedText(win, page2, 'center', 'center', 255); Screen('Flip', win);\nKbWait; % 앞 화면 키가 아직 눌려 있어 즉시 통과!",
-      beforeWhy: 'KbWait 기본값(forWhat=0)은 이미 눌려 있는 키에도 즉시 반환되며, 내부 5ms sleep 때문에 정밀 RT 측정에도 부적합합니다.',
-      afterTitle: '안내 화면 넘김은 KbStrokeWait, RT 측정은 KbCheck',
-      afterCode: "DrawFormattedText(win, page1, 'center', 'center', 255); Screen('Flip', win);\nKbStrokeWait(-1); % 떼어짐 → 새로 눌림 → 떼어짐까지 깔끔히 1회!\nDrawFormattedText(win, page2, 'center', 'center', 255); Screen('Flip', win);\nKbStrokeWait(-1);",
-      afterWhy: 'KbStrokeWait(=KbWait(..., 3))는 완전한 한 번의 키 스트로크만 받으므로 안내 페이지가 두 장씩 넘어가는 사고가 없습니다.',
-      snippet: "DrawFormattedText(win, '준비되면 아무 키나 누르세요.', 'center', 'center', 255);\nScreen('Flip', win);\n[~, kc] = KbStrokeWait(-1);\nif kc(KbName('ESCAPE')), sca; return; end",
-      mistakes: [
-        '공식 문서 경고: KbWait는 CPU 절약을 위해 매 확인 사이 5ms씩 쉬므로 모든 RT에 최대 5ms 불확실성이 더해집니다. 본 실험 RT는 KbCheck 루프나 KbQueue를 쓰세요.',
-        'MATLAB 명령창에서 KbWait를 바로 테스트하면 실행하려고 친 Enter 키에 즉시 반환됩니다. WaitSecs(0.2); KbWait;처럼 쓰세요.'
-      ],
-      tips: [
-        'KbWait의 두 번째 인자 forWhat: 0=눌림 대기, 1=모두 떼어짐(KbReleaseWait), 2=떼어진 뒤 눌림(KbPressWait), 3=떼어짐→눌림→떼어짐(KbStrokeWait).'
-      ],
-      related: ['kb-release-wait', 'kb-check', 'kb-name', 'restrict-keys']
-    },
-    {
-      id: 'kb-release-wait',
-      cat: 'input',
-      name: 'KbReleaseWait',
-      shortKo: '모든 키에서 손을 뗄 때까지 대기',
-      tldr: '참가자가 누르고 있는 모든 키에서 손을 완전히 떼거나 마감 시각(untilTime)에 도달할 때까지 기다립니다.',
-      when: 'KbCheck로 응답을 받은 직후, 다음 시행의 자극 제시·반응 수집이 이전 키 누름에 오염되지 않게 보장할 때 호출합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/KbReleaseWait',
-      tags: ['키 떼기', '중복 입력 방지', '연속 입력', 'KbReleaseWait', '시행 전환'],
-      sigParts: [
-        { t: 'f', v: 'KbReleaseWait(' }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'deviceNumber', role: 'opt', type: '정수', def: '기본 키보드', val: '-1', desc: '검사할 키보드 장치 번호입니다.' },
-        { name: 'untilTime', role: 'opt', type: 'GetSecs 시각', def: 'inf', val: 'GetSecs + 5', desc: '참가자가 키를 계속 누르고 있어도 지정 시각에 빠져나오게 할 마감 시각입니다.' }
-      ],
-      beforeTitle: '응답 직후 쉬지 않고 다음 시행 KbCheck 진입',
-      beforeCode: "if down && kc(keyF)\n    rt(t) = secs - tStim; break;\nend\n% 다음 시행 시작 직후 손가락이 아직 F키 위에 있어 rt≈0.001s 기록!",
-      beforeWhy: '손가락이 키에서 떨어지기 전에 다음 시행이 시작되면 비정상적으로 짧은 가짜 RT(0~10ms)가 기록됩니다.',
-      afterTitle: '시행 끝 또는 새 시행 직전에 KbReleaseWait 배치',
-      afterCode: "KbReleaseWait(-1, GetSecs + 3); % 최대 3초 내 키 떼기 확인\n% 이제 안전하게 다음 시행 고정점 제시",
-      afterWhy: '모든 키가 중립 상태임을 확인한 뒤 다음 시행을 시작하므로 유령 응답(ghost response)을 원천 차단합니다.',
-      snippet: "% 응답 수집 완료 후 다음 시행 전\nKbReleaseWait(-1);",
-      mistakes: [
-        '노트북에 고장·고정된 특수 키(stuck key)가 있으면 KbReleaseWait가 영원히 풀리지 않을 수 있습니다. RestrictKeysForKbCheck와 untilTime을 함께 쓰세요.'
-      ],
-      tips: [
-        'KbReleaseWait는 내부적으로 KbWait(deviceNumber, 1, untilTime)을 호출하는 편의 래퍼입니다.'
-      ],
-      related: ['kb-check', 'kb-wait', 'restrict-keys']
-    },
-    {
-      id: 'restrict-keys',
-      cat: 'input',
-      name: 'RestrictKeysForKbCheck',
-      shortKo: '응답 허용 키 목록만 활성화',
-      tldr: 'KbCheck·KbWait가 지정한 키코드 목록만 감지하도록 제한해 엉뚱한 키 입력과 stuck key 문제를 한 번에 막습니다.',
-      when: '실험에서 쓰는 응답 키가 정해져 있을 때(예: F, J, ESC) 시작 시 설정하고 종료 시 빈 배열 []로 해제합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/RestrictKeysForKbCheck',
-      tags: ['키 제한', 'stuck key', '허용 키', '오입력 방지', 'RestrictKeysForKbCheck'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = RestrictKeysForKbCheck(' }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'oldEnableKeys', role: 'ret', type: '키코드 벡터', def: '반환값', val: 'oldKeys', desc: '이전에 활성화되어 있던 키 목록입니다.' },
-        { name: 'enableKeys', role: 'warn', type: '키코드 벡터 또는 []', def: '[] (전체 키 허용)', val: '[keyF, keyJ, escKey]', desc: '허용할 키코드 벡터입니다. 실험 종료 시 반드시 RestrictKeysForKbCheck([])로 전체 키를 되살려야 합니다!' }
-      ],
-      beforeTitle: 'Caps Lock·실수 키·stuck key 때문에 KbWait가 오동작',
-      beforeCode: "% 참가자가 실수로 Shift나 볼륨키를 건드려도 KbWait가 통과됨!\n[~, kc] = KbWait;",
-      beforeWhy: '기본 상태에서는 모든 256개 키를 감시하므로 수정 키나 노트북 특수 키에도 의도치 않게 반응합니다.',
-      afterTitle: '필요한 키(예: F, J, ESC)만 허용하고 종료 시 []로 해제',
-      afterCode: "RestrictKeysForKbCheck([KbName('f'), KbName('j'), KbName('ESCAPE')]);\ntry\n    % 이제 F, J, ESC 외의 키는 모두 무시됨!\n    [~, kc] = KbStrokeWait(-1);\n    RestrictKeysForKbCheck([]);\ncatch err\n    RestrictKeysForKbCheck([]); sca; rethrow(err);\nend",
-      afterWhy: '오입력과 stuck key를 깔끔하게 차단하고, catch 블록에서도 []로 복원해 다음 스크립트에 영향을 남기지 않습니다.',
-      snippet: "RestrictKeysForKbCheck([KbName('LeftArrow'), KbName('RightArrow'), KbName('ESCAPE')]);\n% ... 실험 종료 시 반드시 해제:\nRestrictKeysForKbCheck([]);",
-      mistakes: [
-        'ESC 키를 enableKeys 목록에 빼먹으면 실험 중 ESC로 탈출할 수 없게 됩니다! 항상 escKey를 포함하세요.',
-        '전역 설정이므로 스크립트 끝과 catch에서 RestrictKeysForKbCheck([])로 꼭 초기화하세요.'
-      ],
-      tips: [
-        '특정 고장 키 1~2개만 제외하고 나머지 키를 다 쓰고 싶을 때는 DisableKeysForKbCheck를 사용합니다.'
-      ],
-      related: ['kb-check', 'kb-name', 'kb-wait', 'try-catch-sca']
-    },
-    {
-      id: 'kb-queue',
-      cat: 'input',
-      name: 'KbQueueCreate / KbQueueCheck',
-      shortKo: '백그라운드 키 이벤트 큐(무손실 RT)',
-      tldr: '애니메이션·자극 제시 중에도 별도 백그라운드 스레드에서 키 눌림·뗌 시각을 놓치지 않고 기록하는 고정밀 입력 시스템입니다.',
-      when: '매 프레임 바쁜 애니메이션 중 RT를 재거나, 아주 짧은 fMRI 트리거 펄스, 다중 연속 키 입력을 손실 없이 수집할 때 씁니다.',
-      level: '중급',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/KbQueueCreate',
-      tags: ['KbQueue', '무손실', 'fMRI 트리거', '고정밀 RT', '애니메이션 응답', '백그라운드'],
-      sigParts: [
-        { t: 'f', v: 'KbQueueCreate(' }, { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ');   KbQueueStart;   [' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: '] = KbQueueCheck;' }
-      ],
-      args: [
-        { name: 'deviceNumber', role: 'opt', type: '정수 또는 []', def: '[] (기본 장치)', val: '[]', desc: '큐를 연결할 HID 장치 번호입니다.' },
-        { name: 'keyList', role: 'opt', type: '1×256 0/1 벡터', def: '[] (모든 키)', val: 'keyList', desc: '감시할 키 위치만 1로 채운 256 길이 벡터입니다. 필요한 키만 켜면 노이즈를 줄일 수 있습니다.' },
-        { name: 'pressed', role: 'ret', type: '0 또는 1', def: '반환값', val: 'pressed', desc: '직전 Flush/Start/Check 이후 허용된 키가 한 번이라도 눌렸으면 1입니다.' },
-        { name: 'firstPress', role: 'ret', type: '1×256 시각 배열', def: '반환값', val: 'firstPress(respKey)', desc: '0이 아닌 원소가 해당 키가 처음 눌린 정확한 GetSecs 시각입니다! RT = firstPress(key) - tStim으로 구합니다.' }
-      ],
-      beforeTitle: 'KbQueueFlush 없이 이전 시행 키 기록이 다음 시행에 섞임',
-      beforeCode: "KbQueueStart;\nfor t = 1:20\n    tStim = Screen('Flip', win);\n    WaitSecs(1.0);\n    [pressed, firstPress] = KbQueueCheck; % 이전 시행 중 누른 키가 남아있음!\nend",
-      beforeWhy: '자극 제시 전에 눌렸던 키 이벤트가 큐에 쌓여 있으면 이번 시행의 반응으로 오인되어 음수 RT가 나옵니다.',
-      afterTitle: 'Create → Start → 시행 시작마다 Flush → Check → 종료 시 Release',
-      afterCode: "KbQueueCreate();\nKbQueueStart();\nfor t = 1:20\n    KbQueueFlush(); % 시행 직전 큐 비우기\n    tStim = Screen('Flip', win);\n    WaitSecs(1.0);\n    [pressed, firstPress] = KbQueueCheck();\n    if pressed && firstPress(respKey) > 0\n        rt(t) = firstPress(respKey) - tStim;\n    end\nend\nKbQueueStop(); KbQueueRelease();",
-      afterWhy: '시행 시작 시 Flush로 과거 이벤트를 비우고, 종료 시 Release로 시스템 리소스를 깔끔히 반납합니다.',
-      snippet: "keyList = zeros(1, 256); keyList([KbName('f') KbName('j')]) = 1;\nKbQueueCreate([], keyList);\nKbQueueStart();\nKbQueueFlush();\n% ... 자극 제시 후 ...\n[pressed, firstPress] = KbQueueCheck();\nKbQueueRelease();",
-      mistakes: [
-        'KbQueueCreate만 부르고 KbQueueStart를 빠뜨리면 이벤트가 전혀 수집되지 않습니다.',
-        '실험이 끝날 때(그리고 catch에서) KbQueueRelease()를 호출하지 않으면 다음 실행에서 충돌할 수 있습니다.'
-      ],
-      tips: [
-        '같은 키를 여러 번 누른 순서까지 전부 시간순으로 꺼내려면 KbEventAvail / KbEventGet과 함께 사용합니다.'
-      ],
-      related: ['kb-check', 'kb-name', 'listen-char', 'try-catch-sca']
-    },
-    {
-      id: 'mouse-cursor',
-      cat: 'input',
-      name: 'GetMouse / SetMouse / HideCursor',
-      shortKo: '마우스 좌표·클릭 수집 & 커서 숨김',
-      tldr: '현재 마우스 위치 (x, y)와 버튼 클릭 상태를 읽고, 커서를 특정 좌표로 옮기거나 실험 중 숨기고 다시 표시합니다.',
-      when: '클릭 과제(예: 선택지 클릭, 시각적 아날로그 척도 VAS)에서는 ShowCursor+GetMouse를, 키보드 전용 실험에서는 HideCursor를 씁니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/GetMouse',
-      tags: ['마우스', '클릭', '커서 숨기기', 'GetMouse', 'SetMouse', 'HideCursor', 'ShowCursor', 'IsInRect'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = GetMouse(' }, { t: 'a', i: 1 }, { t: 'p', v: ');   SetMouse(' },
-        { t: 'a', i: 2 }, { t: 'p', v: ', ' }, { t: 'a', i: 3 }, { t: 'p', v: ', ' }, { t: 'a', i: 1 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: '[mx, my, buttons]', role: 'ret', type: '좌표 & 버튼 논리배열', def: '반환값', val: '[mx, my, btns]', desc: '창 기준 로컬 (x, y) 좌표와 버튼 상태(btns(1)=좌클릭)입니다. IsInRect(mx, my, btnRect)와 짝지어 씁니다.' },
-        { name: 'win', role: 'warn', type: '창 핸들', def: '생략 시 메인화면 전역', val: 'win', desc: '항상 온스크린 창 핸들(win)을 넘겨야 듀얼 모니터·Retina 환경에서도 창 로컬 좌표가 정확히 맞습니다.' },
-        { name: 'x', role: 'req', type: '픽셀 좌표', def: '필수(SetMouse)', val: 'cx', desc: '커서를 이동시킬 목표 x 좌표입니다. 매 시행 시작 전 화면 중앙으로 리셋할 때 씁니다.' },
-        { name: 'y', role: 'req', type: '픽셀 좌표', def: '필수(SetMouse)', val: 'cy', desc: '커서를 이동시킬 목표 y 좌표입니다.' }
-      ],
-      beforeTitle: 'HideCursor만 부르고 종료·catch에서 ShowCursor 누락',
-      beforeCode: "HideCursor;\n[mx, my, btns] = GetMouse; % win 생략 → 보조모니터에서 좌표 어긋남!\n% catch에서 ShowCursor 안 부르면 커서가 사라진 채 남음",
-      beforeWhy: '창 핸들을 생략하면 전역 좌표로 반환되어 자극 rect와 어긋나고, ShowCursor 복원을 빼먹으면 실험 후 커서가 안 보입니다.',
-      afterTitle: 'win 기준 GetMouse + IsInRect + catch에 ShowCursor',
-      afterCode: "ShowCursor('Arrow', win);\nSetMouse(cx, cy, win);\nwhile true\n    [mx, my, btns] = GetMouse(win);\n    if btns(1) && IsInRect(mx, my, okBtnRect), break; end\n    WaitSecs(0.005);\nend",
-      afterWhy: '창 로컬 좌표로 정확히 버튼 클릭 영역을 판정하고, 매 시행 시작 위치를 중앙으로 초기화해 이동 편향을 없앱니다.',
-      snippet: "HideCursor(win); % 키보드 과제 시작 시 커서 숨김\n% ... 실험 진행 ...\nShowCursor('Arrow', win); % 종료·catch 시 반드시 복원",
-      mistakes: [
-        '클릭이 끝나기 전에 다음 화면으로 넘어가면 버튼이 눌린 채로 인식됩니다. while any(btns), [~,~,btns] = GetMouse(win); end로 버튼 떼기를 기다리세요.'
-      ],
-      tips: [
-        'ShowCursor(\'CrossHair\', win)이나 \'Hand\'처럼 커서 모양을 과제 성격에 맞게 바꿀 수도 있습니다.'
-      ],
-      related: ['fill-rect', 'rect-geometry', 'try-catch-sca']
-    },
-
-    /* ══════════ 7. 데이터·안전종료 (6) ══════════ */
-    {
-      id: 'psych-default-setup',
-      cat: 'safety',
-      name: 'PsychDefaultSetup',
-      shortKo: 'PTB-3 표준 초기 설정 원클릭',
-      tldr: 'AssertOpenGL, KbName(\'UnifyKeyNames\'), 그리고 선택적으로 색상 0~1 정규화까지 한 줄로 초기화합니다.',
-      when: '모든 새 PTB-3 실험 스크립트의 맨 첫 줄(sca/close all/clear 다음)에 고정으로 넣는 표준 보일러플레이트입니다.',
-      level: '입문',
-      top15: true,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/PsychDefaultSetup',
-      tags: ['초기화', '시작 코드', 'PsychDefaultSetup', '색상 범위', '흰 화면', '0~255', '0~1'],
-      sigParts: [
-        { t: 'f', v: 'PsychDefaultSetup(' }, { t: 'a', i: 0 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'featureLevel', role: 'warn', type: '0, 1, 또는 2', def: '필수', val: '1 (0~255 색) 또는 2 (0~1 색)', desc: '0=AssertOpenGL만, 1=0 + KbName(\'UnifyKeyNames\')(색상 0~255 유지), 2=1 + 색상 0~1 정규화. 숫자 하나 차이로 색상 체계가 완전히 바뀝니다!' }
-      ],
-      beforeTitle: 'PsychDefaultSetup(2)를 써 놓고 색상은 [255 0 0]으로 작성',
-      beforeCode: "PsychDefaultSetup(2); % 색상 0~1 모드 켜짐!\n[win, rect] = PsychImaging('OpenWindow', 0, 128); % 128→1.0 흰 화면!\nScreen('FillRect', win, [128 128 128], box); % 흰 사각형!",
-      beforeWhy: 'featureLevel=2는 0~1 범위를 쓰므로 0~255 숫자를 넣으면 전부 최대 밝기(흰색)로 날아가 버립니다.',
-      afterTitle: '초보 입문은 Setup(1)+0~255, 고급 파이프라인은 Setup(2)+0~1로 통일',
-      afterCode: "% 입문·일반 과제 기본 예시: 0~255 직관 색상 유지\nsca; close all; clear;\nPsychDefaultSetup(1);\n[win, winRect] = Screen('OpenWindow', max(Screen('Screens')), [128 128 128]);",
-      afterWhy: 'featureLevel=1은 OpenGL 검증과 키 이름 OS 통일은 챙기면서 익숙한 0~255 색상 체계를 그대로 유지합니다.',
-      snippet: "sca; close all; clear;\nPsychDefaultSetup(1); % AssertOpenGL + UnifyKeyNames (색상 0~255)",
-      mistakes: [
-        '인터넷 예제 코드를 합칠 때 앞부분의 PsychDefaultSetup(1)과 PsychDefaultSetup(2) 차이를 반드시 먼저 확인하세요.'
-      ],
-      tips: [
-        'PsychDefaultSetup(1)을 쓰면 별도로 AssertOpenGL이나 KbName(\'UnifyKeyNames\')를 중복 호출하지 않아도 됩니다.'
-      ],
-      related: ['color-range', 'assert-opengl', 'kb-name', 'psych-imaging']
-    },
-    {
-      id: 'listen-char',
-      cat: 'safety',
-      name: 'ListenChar',
-      shortKo: 'MATLAB 명령창 키 입력 새어 나감 차단',
-      tldr: '실험 중 참가자가 누르는 키가 뒤쪽 MATLAB 명령창이나 편집기 코드에 마구 타이핑되지 않도록 억제하거나 해제합니다.',
-      when: '키보드 반응 실험 시작 시 ListenChar(2)로 켜고, 종료 및 catch 블록에서 반드시 ListenChar(0)으로 끕니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/ListenChar',
-      tags: ['먹통', '키먹통', '명령창 타이핑', 'Ctrl+C', 'ListenChar', '코드 망가짐'],
-      sigParts: [
-        { t: 'f', v: 'ListenChar(' }, { t: 'a', i: 0 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'listenFlag', role: 'warn', type: '0, 1, 2, -1', def: '1', val: '2 (실험 중 차단) → 0 (종료 시 복원)', desc: '2는 명령창 출력을 막고, 0은 차단을 풀고 버퍼를 비웁니다. KbQueue와 함께 쓸 때는 -1로 막고 0으로 풉니다.' }
-      ],
-      beforeTitle: 'ListenChar(2)만 켜고 catch 복원을 안 해 MATLAB 키보드 먹통',
-      beforeCode: "ListenChar(2);\n% 중간에 에러 발생 → MATLAB 명령창에 아무 글자도 안 쳐짐!",
-      beforeWhy: '스크립트가 중단되면 ListenChar(0)이 실행되지 않아 MATLAB 편집기·명령창 입력이 막힌 상태로 남습니다.',
-      afterTitle: 'try/catch에 ListenChar(0) 고정 + 먹통 시 Ctrl+C 복구법 숙지',
-      afterCode: "ListenChar(2);\ntry\n    % ... 실험 진행 ...\n    ListenChar(0);\ncatch err\n    ListenChar(0); ShowCursor; sca;\n    rethrow(err);\nend",
-      afterWhy: '오류가 나도 catch가 자동으로 키 입력을 되살려 주며, 혹시 먹통이 돼도 명령창에서 Ctrl+C를 누르면 즉시 풀립니다.',
-      snippet: "ListenChar(2); % 참가자 키가 MATLAB 코드에 찍히는 것 방지\n% ... 실험 ...\nListenChar(0); % 종료 시 반드시 복원 (비상 탈출: Ctrl+C)",
-      mistakes: [
-        '실험 중 오류가 나서 MATLAB에 타자가 전혀 안 쳐질 때는 당황하지 말고 명령창을 클릭한 뒤 Ctrl+C를 누르면 바로 복구됩니다.',
-        'KbQueue 계열과 병행할 때는 ListenChar(2) 대신 ListenChar(-1)로 억제하고 ListenChar(0)으로 푸는 것이 충돌이 적습니다.'
-      ],
-      tips: [
-        '단순 디버깅 중에는 ListenChar(2)를 주석 처리해 두고, 본 실험 배포 전에 켜는 것도 편리한 워크플로우입니다.'
-      ],
-      related: ['try-catch-sca', 'kb-check', 'kb-queue', 'close-all']
-    },
-    {
-      id: 'assert-opengl',
-      cat: 'safety',
-      name: 'AssertOpenGL',
-      shortKo: 'PTB-3 OpenGL 설치 환경 검증',
-      tldr: '현재 MATLAB에 OpenGL 기반 Psychtoolbox-3가 올바르게 설치·경로 등록되어 있는지 시작 시점에 즉시 확인합니다.',
-      when: '실험실 PC나 새 노트북에서 스크립트를 돌릴 때, 중간에 알 수 없는 Screen 오류가 터지기 전에 첫 줄에서 검증합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: false,
-      url: 'https://psychtoolbox.org/docs/AssertOpenGL',
-      tags: ['설치 확인', 'OpenGL', '환경 검증', 'AssertOpenGL', '경로 오류'],
-      sigParts: [
-        { t: 'f', v: 'AssertOpenGL;' }
-      ],
-      args: [
-        { name: '(인자 없음)', role: 'opt', type: '명령문', def: '인자 없음', val: 'AssertOpenGL;', desc: '정상 설치된 PTB-3 환경이면 조용히 통과하고, Screen이 없거나 구버전이면 명확한 안내 오류를 내며 중단합니다.' }
-      ],
-      beforeTitle: 'PTB 경로 확인 없이 실행하다 중간에 모호한 에러 발생',
-      beforeCode: "% 참가자 정보 다 입력받고 창 열 때 뒤늦게 Screen 미설치 오류\nsubId = input('ID: ', 's');\n[win, rect] = Screen('OpenWindow', 0);",
-      beforeWhy: '참가자 정보를 입력하고 준비를 마친 뒤에야 설치·경로 문제를 발견해 시간을 낭비합니다.',
-      afterTitle: '스크립트 최상단에 PsychDefaultSetup(1) 또는 AssertOpenGL 배치',
-      afterCode: "AssertOpenGL; % 또는 PsychDefaultSetup(1);\nsubId = input('참가자 ID: ', 's');",
-      afterWhy: '실행 0.1초 만에 PTB-3 설치 상태를 검증해 문제 환경을 즉시 걸러냅니다.',
-      snippet: "AssertOpenGL;\nfprintf('PTB 버전: %s\\n', PsychtoolboxVersion);",
-      mistakes: [
-        'PsychDefaultSetup(1)이나 (2)를 이미 호출했다면 내부에서 AssertOpenGL을 실행하므로 또 적을 필요는 없습니다.'
-      ],
-      tips: [
-        '실험 로그 파일에 PsychtoolboxVersion 문자열을 같이 기록해 두면 논문 Methods 작성과 재현성 확보에 매우 좋습니다.'
-      ],
-      related: ['psych-default-setup', 'open-window', 'sync-trouble']
-    },
-    {
-      id: 'try-catch-sca',
-      cat: 'safety',
-      name: 'try / catch + sca + psychrethrow',
-      shortKo: '오류 시 화면·커서·키보드 안전 복구 패턴',
-      tldr: '실험 중간에 오타나 에러가 발생해도 전체화면 창을 닫고 커서·키보드·우선순위를 자동 복원한 뒤 에러 원인을 출력합니다.',
-      when: '예외 없이 모든 PTB-3 스크립트의 뼈대로 반드시 감싸야 하는 생존 필수 패턴입니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://psychtoolbox.org/docs/psychrethrow',
-      tags: ['안전종료', 'try catch', '오류 복구', '탈출', '화면 멈춤', 'psychrethrow', 'rethrow'],
-      sigParts: [
-        { t: 'f', v: 'try ... catch err; ' }, { t: 'a', i: 0 }, { t: 'p', v: '; ' }, { t: 'a', i: 1 }, { t: 'p', v: '; ' },
-        { t: 'a', i: 2 }, { t: 'p', v: '; ' }, { t: 'a', i: 3 }, { t: 'p', v: '; end' }
-      ],
-      args: [
-        { name: 'ListenChar(0)', role: 'req', type: '키보드 복구', def: '필수 정리', val: 'ListenChar(0)', desc: '억제했던 MATLAB 명령창 키 입력을 즉시 되살립니다.' },
-        { name: 'ShowCursor; Priority(0)', role: 'req', type: '커서·우선순위 복구', def: '필수 정리', val: 'ShowCursor; Priority(0)', desc: '숨긴 마우스 커서와 실시간 우선순위를 기본값으로 복원합니다.' },
-        { name: 'sca', role: 'req', type: '모든 창 닫기', def: '필수 정리', val: 'sca', desc: '열려 있던 전체화면 창과 모든 텍스처를 강제 해제해 바탕화면으로 돌아옵니다.' },
-        { name: 'rethrow(err)', role: 'warn', type: '오류 재출력', def: '기본 예시', val: 'rethrow(err) / psychrethrow(psychlasterror)', desc: '창을 닫은 뒤 원래 어느 줄에서 왜 에러가 났는지 명령창에 빨간 스택 트레이스로 보여 줍니다.' }
-      ],
-      beforeTitle: 'try/catch 없이 실행 → 에러 순간 전체화면 고정 & 원인 미확인',
-      beforeCode: "[win, rect] = Screen('OpenWindow', 0, 128);\nHideCursor; ListenChar(2);\n% 여기서 오타 에러 발생 → 화면 갇힘 + 커서 없음 + 키보드 먹통!\nScreen('FilRect', win, 255);",
-      beforeWhy: '예외 처리가 없으면 에러가 난 순간 전체화면이 화면을 덮은 채 멈춰 디버깅조차 힘들어집니다.',
-      afterTitle: '표준 try/catch 안전 껍데기 + 부분 데이터 임시 저장',
-      afterCode: "try\n    [win, rect] = Screen('OpenWindow', 0, 128);\n    HideCursor; ListenChar(2);\n    % ... 실험 본문 ...\n    ListenChar(0); ShowCursor; Priority(0); sca;\ncatch err\n    ListenChar(0); ShowCursor; Priority(0); sca;\n    RestrictKeysForKbCheck([]);\n    if exist('results', 'var'), save('emergency_backup.mat', 'results'); end\n    rethrow(err);\nend",
-      afterWhy: '어디서 에러가 터지든 0.1초 만에 데스크톱으로 복귀하고, 그때까지 모은 데이터까지 비상 저장한 뒤 정확한 오류 줄 번호를 알려 줍니다.',
-      snippet: "try\n    % 1. 창 열기 & 실험 실행\n    [win, winRect] = Screen('OpenWindow', max(Screen('Screens')), 128);\n    % ... 본문 ...\n    ListenChar(0); ShowCursor; Priority(0); sca;\ncatch err\n    ListenChar(0); ShowCursor; Priority(0); sca;\n    RestrictKeysForKbCheck([]);\n    rethrow(err);\nend",
-      mistakes: [
-        'catch 안에서 rethrow(err)를 빼먹고 조용히 끝나 버리면 코드에 버그가 있어도 아무 메시지가 안 떠 원인을 못 찾습니다.'
-      ],
-      tips: [
-        'MATLAB R2008b 이후 최신 버전에서는 catch err + rethrow(err)가 표준이며, 구형 호환 데모에서는 psychrethrow(psychlasterror)를 씁니다.'
-      ],
-      related: ['close-all', 'listen-char', 'priority', 'save-data']
-    },
-    {
-      id: 'sync-trouble',
-      cat: 'safety',
-      name: 'SyncTrouble (동기화 오류 진단)',
-      shortKo: 'SYNCHRONIZATION FAILURE 원인·체크리스트',
-      tldr: 'OpenWindow 시 발생하는 VBL 동기화 실패의 검사 기준(50샘플, 표준편차 < 200μs)과 OS·드라이버 해결 체크리스트입니다.',
-      when: '창을 열 때 빨간 글씨로 "SYNCHRONIZATION FAILURE"가 뜨며 중단될 때 원인을 진단하고 해결하기 위해 확인합니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'http://psychtoolbox.org/docs/SyncTrouble',
-      tags: ['동기화 실패', 'SYNCHRONIZATION FAILURE', '깜빡임', '찢어짐', 'VBL', 'SyncTrouble', '에러'],
-      sigParts: [
-        { t: 'f', v: "help SyncTrouble   % 기준: " }, { t: 'a', i: 0 }, { t: 'p', v: ' · ' }, { t: 'a', i: 1 }, { t: 'p', v: ' · ' }, { t: 'a', i: 2 }
-      ],
-      args: [
-        { name: '유효 샘플 ≥ 50개', role: 'req', type: '검사 기준', def: '4~40ms (25~250Hz)', val: '공칭 주사율 ±20% 이내', desc: 'OpenWindow 직후 Flip 간격을 반복 측정해 유효 샘플 50개 이상을 모아야 통과합니다.' },
-        { name: '표준편차 < 200μs', role: 'warn', type: '정밀도 기준', def: '0.2ms 미만', val: '최대 3회(각 5초) 재시도', desc: '평균 프레임 간격의 표준편차가 0.2ms 미만이어야 VBL 동기화가 신뢰할 수 있다고 판정합니다.' },
-        { name: '체크리스트 4원칙', role: 'opt', type: '해결 절차', def: '본 실험 필수', val: '전체화면·주 모니터·앱 제어', desc: '① 불투명 전체화면 ② 자극 모니터를 주 디스플레이로 ③ 드라이버 수직동기 "애플리케이션 제어" ④ 트리플 버퍼링 끄기.' }
-      ],
-      beforeTitle: '원인 확인 없이 SkipSyncTests=1로 영구 우회',
-      beforeCode: "% 동기화 실패가 뜰 때마다 무조건 끄고 실험 진행\nScreen('Preference', 'SkipSyncTests', 1);",
-      beforeWhy: '동기화가 깨진 시스템에서 강제로 실행하면 자극 시작 시각이 불확실해지고 화면 찢어짐이 생깁니다.',
-      afterTitle: '드라이버·모니터 설정 점검 + 필요 시 재부팅 후 정상 통과',
-      afterCode: "% 1) 백그라운드 앱(화면 녹화, 알림, 절전) 종료\n% 2) 외부 자극 모니터를 주 디스플레이·불투명 전체화면으로 설정\n% 3) Windows GPU 설정: 수직동기=응용프로그램 제어, 삼중 버퍼링=끔\nScreen('Preference', 'SkipSyncTests', 0); % 본 실험 정상 검증!",
-      afterWhy: '하드웨어/드라이버 설정을 바로잡아 200μs 이내로 통과시켜야 논문 수준의 자극 제시 타이밍을 보장받습니다.',
-      snippet: "% 동기화 진단 테스트 (공식 내장 테스트 스크립트)\nVBLSyncTest;",
-      mistakes: [
-        'Windows에서 알림 팝업이나 Alt+Tab으로 실험 창이 키보드 포커스를 잃으면 타이밍이 크게 무너집니다.',
-        '듀얼 모니터 미러링(복제) 모드나 서로 다른 주사율(예: 60Hz+144Hz) 혼합 구성은 동기화 실패의 흔한 원인입니다.'
-      ],
-      tips: [
-        '노트북에서 코드 로직만 급히 테스트할 때만 임시로 SkipSyncTests=1을 쓰고, 실제 실험실 측정 PC에서는 반드시 0으로 통과시키세요.'
-      ],
-      related: ['preference', 'open-window', 'flip', 'get-flip-interval']
-    },
-    {
-      id: 'save-data',
-      cat: 'safety',
-      name: 'writetable / save (실험 데이터 저장)',
-      shortKo: '시행별 RT·정확도 CSV·MAT 안전 기록',
-      tldr: '참가자 ID와 타임스탬프가 포함된 고유 파일명으로 시행별 조건·반응·RT·정확도를 CSV와 MAT로 안전하게 저장합니다.',
-      when: '실험 데이터를 R/Python/JASP/SPSS로 바로 분석할 수 있게 저장하고, 중간 강제 종료에도 데이터 유실을 막을 때 씁니다.',
-      level: '입문',
-      top15: false,
-      pitfall: true,
-      url: 'https://www.mathworks.com/help/matlab/ref/writetable.html',
-      tags: ['데이터 저장', 'CSV', '엑셀', '로그', '덮어쓰기', 'writetable', 'table', 'save', 'RT 저장'],
-      sigParts: [
-        { t: 'a', i: 0 }, { t: 'p', v: ' = table(' }, { t: 'a', i: 1 }, { t: 'p', v: ');   writetable(' },
-        { t: 'a', i: 0 }, { t: 'p', v: ', ' }, { t: 'a', i: 2 }, { t: 'p', v: ');' }
-      ],
-      args: [
-        { name: 'T', role: 'ret', type: 'MATLAB table', def: '열 벡터 조합', val: 'table(trial, cond, key, rt, acc)', desc: '모든 열이 같은 행 길이의 열 벡터(nTrials×1)로 이루어진 표입니다. 헤더 이름이 CSV 첫 줄이 됩니다.' },
-        { name: 'columns...', role: 'req', type: 'nTrials×1 열 벡터', def: '필수', val: 'zeros(nTrials, 1)', desc: '시행 번호, 조건, 자극, 응답키, 반응시간(rt), 정확도(acc), 시작시각(tOnset)을 사전 할당(preallocation)해 채웁니다.' },
-        { name: 'filename', role: 'warn', type: '고유 경로 문자열', def: '필수', val: "sprintf('data/sub%s_%s.csv', subId, stamp)", desc: '반드시 참가자 ID와 날짜·시각(yyyyMMdd_HHmmss)을 넣어 이전 참가자 파일 덮어쓰기를 원천 차단하세요.' }
-      ],
-      beforeTitle: '고정 파일명 result.csv에 마지막 한 번만 저장',
-      beforeCode: "% 1) 다음 참가자 실행 시 이전 데이터 덮어쓰기!\n% 2) 중간에 에러 나면 30분 모은 데이터 전부 증발!\nwritetable(T, 'result.csv');",
-      beforeWhy: '고정 파일명은 실수로 이전 참가자 데이터를 영구 덮어쓰며, 끝에만 저장하면 크래시 시 모든 시행을 잃습니다.',
-      afterTitle: 'data/ 폴더 + ID·타임스탬프 고유명 + 블록/catch 백업',
-      afterCode: "if ~exist('data', 'dir'), mkdir('data'); end\nstamp = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));\noutCsv = fullfile('data', sprintf('sub_%s_%s.csv', subId, stamp));\noutMat = fullfile('data', sprintf('sub_%s_%s.mat', subId, stamp));\n% 블록 끝마다 & 실험 종료 시 저장\nwritetable(T, outCsv);\nsave(outMat, 'T', 'cfg');",
-      afterWhy: '고유 타임스탬프로 덮어쓰기를 원천 차단하고, CSV(분석용)와 MAT(설정·메타데이터 포함)를 이중 백업합니다.',
-      snippet: "nTrials = 40;\ntrial = (1:nTrials)'; rt = nan(nTrials, 1); acc = nan(nTrials, 1);\n% ... 루프에서 기록 후 ...\nT = table(trial, rt, acc);\nstamp = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));\nwritetable(T, sprintf('sub_%s_%s.csv', subId, stamp));",
-      mistakes: [
-        '행 벡터(1×N)로 변수를 만들면 table 생성 시 1행짜리 이상한 표가 됩니다. 반드시 열 벡터(N×1, 예: nan(nTrials, 1))로 사전 할당하세요.',
-        '무응답 시행을 0으로 채우면 평균 RT가 왜곡됩니다. 반드시 NaN으로 초기화하세요.'
-      ],
-      tips: [
-        'MATLAB에서 한글이 들어간 CSV를 엑셀에서 열 때 깨지지 않게 하려면 writetable(T, outCsv, \'Encoding\', \'UTF-8\') 옵션을 활용하세요.'
-      ],
-      related: ['try-catch-sca', 'get-secs', 'kb-check']
+  let DOCS = [];
+  try {
+    const res = await fetch('./data/reference-docs.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    DOCS = await res.json();
+  } catch (err) {
+    const isFile = window.location.protocol === 'file:';
+    const root = document.getElementById('studio-root');
+    if (root) {
+      root.innerHTML = `<div class="data-error-banner"><h2>핵심 함수 사전 데이터를 불러올 수 없습니다</h2><p>${isFile ? 'HTML 파일을 <code>file://</code>로 직접 열면 브라우저 보안 정책으로 <code>./data/reference-docs.json</code>을 읽을 수 없습니다.' : '데이터 파일(<code>./data/reference-docs.json</code>) 요청에 실패했습니다.'}</p><p>터미널에서 <code>python3 -m http.server 8000</code> 실행 후 <code>http://localhost:8000/d-reference.html</code>로 열어 주세요.</p></div>`;
     }
-  ];
+    return;
+  }
 
   /* ══════════════════ State & Storage ══════════════════ */
   const STORAGE_KEY = 'ptb3_docs_studio_bookmarks_v1';

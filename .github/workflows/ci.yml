@@ -173,11 +173,22 @@ jobs:
               else:
                   print(f"PASS: node --check {rel}")
 
+          external_json_files = iter_files({".json"})
+          for json_path in external_json_files:
+              rel = json_path.relative_to(REPO_ROOT).as_posix()
+              try:
+                  json.loads(json_path.read_text(encoding="utf-8"))
+                  print(f"PASS: JSON file {rel}")
+              except json.JSONDecodeError as exc:
+                  failures += 1
+                  print(f"FAIL: JSON file {rel}: {exc}", file=sys.stderr)
+
           print(
               f"Summary: {len(html_files)} HTML file(s), "
               f"{inline_js_checked} inline JS block(s), "
               f"{inline_json_checked} inline JSON block(s), "
               f"{len(external_js_files)} external JS file(s), "
+              f"{len(external_json_files)} external JSON file(s), "
               f"{failures} failure(s)"
           )
           if failures:

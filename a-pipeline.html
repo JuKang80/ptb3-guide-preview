@@ -6,43 +6,15 @@
   <meta name="color-scheme" content="light dark" />
   <title>A. 조립실 · PTB-3 비주얼 실험 빌더</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/theme.css" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-
     :root {
-      color-scheme: light dark;
-      --paper: #faf9f6;
-      --dot: #d6d3cb;
-      --surface: #ffffff;
-      --subtle: #f2f0ea;
-      --subtle-hover: #eae7df;
-      --ink: #18181b;
-      --ink-2: #52525b;
-      --ink-3: #71717a;
-      --line: #e4e2dc;
-      --line-strong: #cfcbb8;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #eff4ff;
-      --accent-ring: rgba(29, 78, 216, 0.18);
-      --accent-ink: #ffffff;
-      --ok: #15803d;
-      --ok-soft: #f0fdf4;
-      --warn: #b45309;
-      --warn-soft: #fffbeb;
-      --danger: #b91c1c;
-      --danger-soft: #fef2f2;
       --edge: #b4b0a4;
       --edge-hover: #71717a;
       --edge-active: #1d4ed8;
-      --shadow-card: 0 2px 6px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.04);
-      --shadow-card-hover: 0 6px 16px rgba(24, 24, 27, 0.09), 0 2px 4px rgba(24, 24, 27, 0.05);
-      --shadow-float: 0 10px 30px rgba(24, 24, 27, 0.13), 0 2px 8px rgba(24, 24, 27, 0.06);
       --code-bg: #141720;
       --code-fg: #e5e7eb;
       --code-border: #262b38;
-      --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
       /* 10 Node Category Accents */
       --cat-instruction: #0369a1;
@@ -69,33 +41,9 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #0f1115;
-        --dot: #262b36;
-        --surface: #161920;
-        --subtle: #1d212b;
-        --subtle-hover: #262b38;
-        --ink: #f4f4f5;
-        --ink-2: #a1a1aa;
-        --ink-3: #71717a;
-        --line: #272b36;
-        --line-strong: #3a4052;
-        --accent: #60a5fa;
-        --accent-hover: #93c5fd;
-        --accent-soft: #172554;
-        --accent-ring: rgba(96, 165, 250, 0.26);
-        --accent-ink: #0b1120;
-        --ok: #4ade80;
-        --ok-soft: #0f2419;
-        --warn: #fbbf24;
-        --warn-soft: #2b200a;
-        --danger: #f87171;
-        --danger-soft: #2a1416;
         --edge: #4b5266;
         --edge-hover: #94a3b8;
         --edge-active: #60a5fa;
-        --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.36);
-        --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.5);
-        --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
         --code-bg: #0c0e14;
         --code-fg: #e2e8f0;
         --code-border: #232836;
@@ -124,28 +72,16 @@
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       height: 100%;
       width: 100%;
       overflow: hidden;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
       font-size: 13px;
       line-height: 1.45;
-      accent-color: var(--accent);
-      -webkit-font-smoothing: antialiased;
     }
 
     button, input, select, textarea {
       font: inherit;
       color: inherit;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
     }
 
     .app-layout {
@@ -154,122 +90,6 @@
       height: 100dvh;
       width: 100%;
       overflow: hidden;
-    }
-
-    /* 1. Sticky Top Navbar (matches index.html 3-track dropdown menus) */
-    .nav {
-      flex-shrink: 0;
-      position: relative;
-      z-index: 45;
-      background: color-mix(in srgb, var(--paper) 94%, transparent);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 7px 16px;
-      min-height: 42px;
-    }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--ink);
-      text-decoration: none;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-    .brand:hover { color: var(--accent); }
-
-    .page-crumb {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-3);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .nav-groups {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-
-    details.nav-dd {
-      position: relative;
-    }
-
-    details.nav-dd summary {
-      list-style: none;
-      cursor: pointer;
-      color: var(--ink-2);
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      transition: background 140ms ease, color 140ms ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    details.nav-dd summary::-webkit-details-marker { display: none; }
-    details.nav-dd summary::after { content: "▾"; font-size: 11px; opacity: 0.72; }
-    details.nav-dd[open] summary,
-    details.nav-dd summary:hover {
-      color: var(--ink);
-      background: var(--subtle);
-    }
-
-    .nav-menu {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 6px);
-      min-width: 215px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 6px;
-      box-shadow: var(--shadow-float);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 60;
-    }
-
-    .nav-menu a {
-      display: block;
-      padding: 7px 10px;
-      border-radius: 7px;
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 500;
-    }
-
-    .nav-menu a:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .nav-menu a[aria-current="page"] {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
     }
 
     /* 2. Builder Toolbar */
@@ -1427,7 +1247,7 @@
 <body>
   <div class="app-layout">
     <!-- 1. Top Navbar with 3-Track Dropdown Menus (consistent with index.html) -->
-    <nav class="nav" aria-label="가이드북 탐색">
+    <nav class="nav nav--app" aria-label="가이드북 탐색">
       <div class="nav-inner">
         <div class="nav-left">
           <a class="brand" href="./index.html">PTB-3 인지실험 입문</a>
@@ -1438,7 +1258,7 @@
             <summary>1. 간단하게 보기</summary>
             <div class="nav-menu">
               <a href="./index.html#quickstart">1분 Quickstart 뼈대</a>
-              <a href="./index.html#lego">1시행 레고 5단계</a>
+              <a href="./index.html#lego">1시행 핵심 5단계</a>
               <a href="./index.html#ontology">목적별 온톨로지</a>
               <a href="./index.html#sim">대표 과제 1시행 체험</a>
             </div>
@@ -1618,6 +1438,9 @@
       document.addEventListener("click", (e) => {
         if (!e.target.closest("details.nav-dd")) navDds.forEach(o => { o.open = false; });
       });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") navDds.forEach(o => { o.open = false; });
+      });
 
       /* =====================================================================
        * 2. 10 Node Type Definitions (Pure PTB-3)
@@ -1660,14 +1483,14 @@
         },
         fixation: {
           type: "fixation",
-          label: "고정점 (+)",
-          catLabel: "고정점 · DrawLines / DrawDots + Flip",
+          label: "Fixation (+)",
+          catLabel: "Fixation · DrawLines / DrawDots + Flip",
           colorVar: "--cat-fixation",
           bgVar: "--cat-fixation-bg",
           docFn: "Screen('DrawLines')",
           docUrl: "https://psychtoolbox.org/docs/Screen-DrawLines",
           defaults: {
-            title: "고정점 (+)",
+            title: "Fixation (+)",
             style: "cross",
             durationMs: 500,
             sizePx: 24,
@@ -1844,113 +1667,9 @@
       };
 
       /* =====================================================================
-       * 3. 4 Editable Experiment Presets (SRT, Stroop, 2AFC, Visual Search)
+       * 3. 4 Editable Experiment Presets (loaded from ./data/pipeline-presets.json)
        * ===================================================================== */
-      const PRESETS = {
-        srt: {
-          id: "srt",
-          label: "SRT",
-          fileStem: "exp_srt",
-          bgGray: 128,
-          nodes: [
-            { id: "n1", type: "instruction", x: 0, y: 120, params: { ...NODE_TYPES.instruction.defaults, title: "안내 화면", text: "흰색 원이 보이면 스페이스바를 누르세요.\\n스페이스바로 시작합니다.", continueKey: "space" } },
-            { id: "n2", type: "fixation", x: 240, y: 120, params: { ...NODE_TYPES.fixation.defaults, durationMs: 500 } },
-            { id: "n3", type: "visual", x: 480, y: 120, params: { ...NODE_TYPES.visual.defaults, title: "시각 자극 (원)", stimKind: "oval", durationMs: 200, sizePx: 110, color: "#ffffff" } },
-            { id: "n4", type: "keyboard", x: 720, y: 120, params: { ...NODE_TYPES.keyboard.defaults, title: "키보드 응답", allowedKeys: "space", correctKey: "space", maxDurationMs: 1200 } },
-            { id: "n5", type: "iti", x: 960, y: 120, params: { ...NODE_TYPES.iti.defaults, durationMs: 600, jitterMinMs: 0, jitterMaxMs: 250 } },
-            { id: "n6", type: "loop", x: 1200, y: 120, params: { ...NODE_TYPES.loop.defaults, title: "시행 반복 · 저장", nTrials: 20, nBlocks: 1, csvFilename: "srt_results_sub01.csv", bgGray: 128 } }
-          ],
-          edges: [
-            { id: "e1", from: "n1", to: "n2", condition: "sequential", conditionKey: "" },
-            { id: "e2", from: "n2", to: "n3", condition: "sequential", conditionKey: "" },
-            { id: "e3", from: "n3", to: "n4", condition: "sequential", conditionKey: "" },
-            { id: "e4", from: "n4", to: "n5", condition: "sequential", conditionKey: "" },
-            { id: "e5", from: "n5", to: "n6", condition: "sequential", conditionKey: "" }
-          ]
-        },
-
-        stroop: {
-          id: "stroop",
-          label: "Stroop",
-          fileStem: "exp_stroop",
-          bgGray: 40,
-          nodes: [
-            { id: "n1", type: "conditions", x: 0, y: 140, params: { ...NODE_TYPES.conditions.defaults, title: "Stroop 조건 섞기", levels: "congruent, incongruent", orderMode: "Shuffle", repeatsPerCond: 15 } },
-            { id: "n2", type: "fixation", x: 218, y: 140, params: { ...NODE_TYPES.fixation.defaults, durationMs: 500, color: "#e4e4e7" } },
-            { id: "n3", type: "visual", x: 436, y: 140, params: { ...NODE_TYPES.visual.defaults, title: "Stroop 단어", stimKind: "text", word: "파랑", color: "#ef4444", fontSize: 68, durationMs: 1000 } },
-            { id: "n4", type: "keyboard", x: 654, y: 140, params: { ...NODE_TYPES.keyboard.defaults, title: "색상 키 응답", allowedKeys: "f, j", correctKey: "f", maxDurationMs: 1500 } },
-            { id: "n5", type: "feedback", x: 896, y: 56, params: { ...NODE_TYPES.feedback.defaults, title: "정답 피드백", text: "정답!", color: "#4ade80", durationMs: 450, useBeep: false } },
-            { id: "n6", type: "feedback", x: 896, y: 224, params: { ...NODE_TYPES.feedback.defaults, title: "오답 피드백", text: "오답", color: "#f87171", durationMs: 450, useBeep: true, beepFreqHz: 320 } },
-            { id: "n7", type: "iti", x: 1126, y: 140, params: { ...NODE_TYPES.iti.defaults, durationMs: 500, jitterMinMs: 0, jitterMaxMs: 150, bgColor: "#282828" } },
-            { id: "n8", type: "loop", x: 1344, y: 140, params: { ...NODE_TYPES.loop.defaults, title: "시행 반복 · 저장", nTrials: 30, nBlocks: 2, breakBetweenBlocks: true, csvFilename: "stroop_results_sub01.csv", bgGray: 40 } }
-          ],
-          edges: [
-            { id: "e1", from: "n1", to: "n2", condition: "sequential", conditionKey: "" },
-            { id: "e2", from: "n2", to: "n3", condition: "sequential", conditionKey: "" },
-            { id: "e3", from: "n3", to: "n4", condition: "sequential", conditionKey: "" },
-            { id: "e4", from: "n4", to: "n5", condition: "correct", conditionKey: "" },
-            { id: "e5", from: "n4", to: "n6", condition: "incorrect", conditionKey: "" },
-            { id: "e6", from: "n5", to: "n7", condition: "sequential", conditionKey: "" },
-            { id: "e7", from: "n6", to: "n7", condition: "sequential", conditionKey: "" },
-            { id: "e8", from: "n7", to: "n8", condition: "sequential", conditionKey: "" }
-          ]
-        },
-
-        twoafc: {
-          id: "twoafc",
-          label: "2AFC",
-          fileStem: "exp_2afc",
-          bgGray: 128,
-          nodes: [
-            { id: "n1", type: "conditions", x: 0, y: 140, params: { ...NODE_TYPES.conditions.defaults, title: "기울기 조건", levels: "left_tilt, right_tilt", orderMode: "counterbalanced", repeatsPerCond: 20 } },
-            { id: "n2", type: "fixation", x: 240, y: 140, params: { ...NODE_TYPES.fixation.defaults, durationMs: 500, color: "#18181b" } },
-            { id: "n3", type: "visual", x: 480, y: 140, params: { ...NODE_TYPES.visual.defaults, title: "가보 격자 자극", stimKind: "gabor", angleDeg: 15, sizePx: 160, durationMs: 250 } },
-            { id: "n4", type: "keyboard", x: 720, y: 140, params: { ...NODE_TYPES.keyboard.defaults, title: "2AFC 키 응답", allowedKeys: "f, j", correctKey: "j", maxDurationMs: 1800 } },
-            { id: "n5", type: "feedback", x: 980, y: 40, params: { ...NODE_TYPES.feedback.defaults, title: "정답 피드백", text: "정답", color: "#4ade80", durationMs: 400 } },
-            { id: "n6", type: "feedback", x: 980, y: 140, params: { ...NODE_TYPES.feedback.defaults, title: "오답 피드백", text: "오답", color: "#f87171", durationMs: 400 } },
-            { id: "n7", type: "feedback", x: 980, y: 240, params: { ...NODE_TYPES.feedback.defaults, title: "시간 초과 안내", text: "더 빠르게!", color: "#fbbf24", durationMs: 450 } },
-            { id: "n8", type: "iti", x: 1240, y: 140, params: { ...NODE_TYPES.iti.defaults, durationMs: 700, jitterMinMs: 100, jitterMaxMs: 300 } },
-            { id: "n9", type: "loop", x: 1480, y: 140, params: { ...NODE_TYPES.loop.defaults, title: "시행 반복 · 저장", nTrials: 40, nBlocks: 2, csvFilename: "twoafc_results_sub01.csv", bgGray: 128 } }
-          ],
-          edges: [
-            { id: "e1", from: "n1", to: "n2", condition: "sequential", conditionKey: "" },
-            { id: "e2", from: "n2", to: "n3", condition: "sequential", conditionKey: "" },
-            { id: "e3", from: "n3", to: "n4", condition: "sequential", conditionKey: "" },
-            { id: "e4", from: "n4", to: "n5", condition: "correct", conditionKey: "" },
-            { id: "e5", from: "n4", to: "n6", condition: "incorrect", conditionKey: "" },
-            { id: "e6", from: "n4", to: "n7", condition: "timeout", conditionKey: "" },
-            { id: "e7", from: "n5", to: "n8", condition: "sequential", conditionKey: "" },
-            { id: "e8", from: "n6", to: "n8", condition: "sequential", conditionKey: "" },
-            { id: "e9", from: "n7", to: "n8", condition: "sequential", conditionKey: "" },
-            { id: "e10", from: "n8", to: "n9", condition: "sequential", conditionKey: "" }
-          ]
-        },
-
-        vissearch: {
-          id: "vissearch",
-          label: "Visual Search",
-          fileStem: "exp_visual_search",
-          bgGray: 32,
-          nodes: [
-            { id: "n1", type: "fixation", x: 0, y: 140, params: { ...NODE_TYPES.fixation.defaults, durationMs: 500, color: "#e2e8f0" } },
-            { id: "n2", type: "visual", x: 240, y: 140, params: { ...NODE_TYPES.visual.defaults, title: "L/T 탐색 배열", stimKind: "search", setSize: 12, sizePx: 28, color: "#f8fafc", durationMs: 1800 } },
-            { id: "n3", type: "keyboard", x: 480, y: 140, params: { ...NODE_TYPES.keyboard.defaults, title: "목표 유무 응답", allowedKeys: "f, j", correctKey: "f", maxDurationMs: 2000 } },
-            { id: "n4", type: "feedback", x: 740, y: 50, params: { ...NODE_TYPES.feedback.defaults, title: "정답 피드백", text: "정답!", color: "#4ade80", durationMs: 400 } },
-            { id: "n5", type: "feedback", x: 740, y: 230, params: { ...NODE_TYPES.feedback.defaults, title: "오답 피드백", text: "오답", color: "#f87171", durationMs: 400, useBeep: true } },
-            { id: "n6", type: "iti", x: 990, y: 140, params: { ...NODE_TYPES.iti.defaults, durationMs: 700, jitterMinMs: 0, jitterMaxMs: 200, bgColor: "#202020" } },
-            { id: "n7", type: "loop", x: 1230, y: 140, params: { ...NODE_TYPES.loop.defaults, title: "시행 반복 · 저장", nTrials: 32, nBlocks: 1, csvFilename: "vissearch_sub01.csv", bgGray: 32 } }
-          ],
-          edges: [
-            { id: "e1", from: "n1", to: "n2", condition: "sequential", conditionKey: "" },
-            { id: "e2", from: "n2", to: "n3", condition: "sequential", conditionKey: "" },
-            { id: "e3", from: "n3", to: "n4", condition: "correct", conditionKey: "" },
-            { id: "e4", from: "n3", to: "n5", condition: "incorrect", conditionKey: "" },
-            { id: "e5", from: "n4", to: "n6", condition: "sequential", conditionKey: "" },
-            { id: "e6", from: "n5", to: "n6", condition: "sequential", conditionKey: "" },
-            { id: "e7", from: "n6", to: "n7", condition: "sequential", conditionKey: "" }
-          ]
-        }
-      };
+      let PRESETS = {};
 
       /* =====================================================================
        * 4. Application State
@@ -2231,7 +1950,7 @@
           const ox = Number(p.offsetX || 0);
           const oy = Number(p.offsetY || 0);
           const posExpr = (ox === 0 && oy === 0) ? "[centerX centerY]" : `[centerX + (${ox}), centerY + (${oy})]`;
-          lines.push(`${pad}% [${p.title}] 고정점을 ${p.durationMs}ms 동안 제시합니다`);
+          lines.push(`${pad}% [${p.title}] 응시점 (Fixation)을 ${p.durationMs}ms 동안 제시합니다`);
           if (p.style === "dot") {
             lines.push(`${pad}fixationCoords = [0; 0];`);
             lines.push(`${pad}Screen('DrawDots', window, fixationCoords, ${Number(p.sizePx || 24)}, ${col}, ${posExpr}, 2);`);
@@ -2302,7 +2021,7 @@
           const vol = Math.max(0, Math.min(1, Number(p.volume ?? 0.5))).toFixed(2);
           const sr = Number(p.sampleRate || 44100);
           const ch = Number(p.channels || 1);
-          lines.push(`${pad}% [${p.title}] PsychPortAudio로 ${freq}Hz 순음을 ${p.durationMs}ms 동안 재생합니다`);
+          lines.push(`${pad}% [${p.title}] PsychPortAudio로 ${freq}Hz 순음 톤(Pure Tone)을 ${p.durationMs}ms 동안 재생합니다`);
           lines.push(`${pad}stimDuration = ${sec};`);
           lines.push(`${pad}toneSamples = linspace(0, stimDuration, max(1, round(${sr} * stimDuration)));`);
           lines.push(`${pad}toneWave = ${vol} * sin(2 * pi * ${freq} * toneSamples);`);
@@ -2507,7 +2226,7 @@
 
         if (hasGabor) {
           lines.push("");
-          lines.push("    % 가보 격자 텍스처 사전 생성");
+          lines.push("    % Gabor 패치 텍스처 사전 생성");
           lines.push("    [gx, gy] = meshgrid(linspace(-1, 1, 200));");
           lines.push("    gaborImg = cos(2 * pi * 6 * gx) .* exp(-(gx.^2 + gy.^2) / (2 * 0.36^2));");
           lines.push(`    gaborTexture = Screen('MakeTexture', window, uint8(${bgGray} + 120 * gaborImg));`);
@@ -3387,7 +3106,7 @@
               ["oval", "원형 (FillOval)"],
               ["rect", "사각형 (FillRect)"],
               ["text", "단어 + 색상 (DrawFormattedText)"],
-              ["gabor", "가보 격자 (DrawTexture)"],
+              ["gabor", "Gabor 패치 (DrawTexture)"],
               ["search", "L/T 탐색 배열 (DrawLines)"]
             ], true);
             coreHtml += fNum("durationMs", "제시 시간 (ms)", 50, 10000, 50);
@@ -3447,7 +3166,7 @@
             coreHtml += fColor("color", "글자 색상");
             advHtml += fNum("fontSize", "글자 크기 (px)", 18, 120, 2);
             advHtml += fNum("beepFreqHz", "비프 주파수 (Hz)", 150, 2000, 20);
-            advHtml += fCheck("useBeep", "보조 비프음(Beeper) 재생");
+            advHtml += fCheck("useBeep", "보조 Beep 톤(Beeper) 재생");
             advHtml += fCheck("frameAligned", "0.5 * ifi 프레임 정렬");
             break;
 
@@ -4101,12 +3820,25 @@
       }
 
       /* =====================================================================
-       * 15. Boot
+       * 15. Boot (fetch ./data/pipeline-presets.json)
        * ===================================================================== */
-      initAddNodePopover();
-      initEvents();
-      const urlPreset = new URLSearchParams(window.location.search).get("preset");
-      loadPreset(urlPreset && (PRESETS[urlPreset] || urlPreset === "weather") ? urlPreset : "stroop");
+      async function boot() {
+        initAddNodePopover();
+        initEvents();
+        try {
+          const res = await fetch("./data/pipeline-presets.json");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          PRESETS = await res.json();
+          const urlPreset = new URLSearchParams(window.location.search).get("preset");
+          loadPreset(urlPreset && (PRESETS[urlPreset] || urlPreset === "weather") ? urlPreset : "stroop");
+        } catch (err) {
+          const isFile = window.location.protocol === "file:";
+          els.canvasEmpty.innerHTML = `<div class="data-error-banner"><h2>프리셋 데이터를 불러올 수 없습니다</h2><p>${isFile ? "HTML 파일을 <code>file://</code>로 직접 열면 브라우저 보안 정책으로 <code>./data/pipeline-presets.json</code>을 읽을 수 없습니다." : "데이터 파일(<code>./data/pipeline-presets.json</code>) 요청에 실패했습니다."}</p><p>터미널에서 <code>python3 -m http.server 8000</code> 실행 후 <code>http://localhost:8000/a-pipeline.html</code>로 열어 주세요.</p></div>`;
+          els.canvasEmpty.classList.add("visible");
+          updateLiveCodePanel();
+        }
+      }
+      boot();
     })();
   </script>
 </body>
