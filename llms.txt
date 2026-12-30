@@ -10,10 +10,10 @@
 ## 인터랙티브 웹 페이지 (GitHub Pages)
 
 - [입문 홈 — PTB-3 인지실험 입문 가이드북](https://jukang80.github.io/ptb3-guide-preview/index.html): 3-Track 진입 안내, 1분 Quickstart(22줄), 1시행 5단계 레고, 16개 핵심 함수 온톨로지, Stroop/Visual Search 미니 체험, 자주 겪는 
-- [시안 A — PTB-3 노드 플로우 캔버스](https://jukang80.github.io/ptb3-guide-preview/a-pipeline.html): n8n 스타일 도트 그리드 캔버스에서 SRT · Stroop 분기 · Weather Prediction · Visual Search L/T 시행 흐름을 편집하고 순수 PTB-3 `.m` 스크립트를 생성
-- [시안 B — PTB Atlas 온톨로지 맵](https://jukang80.github.io/ptb3-guide-preview/b-ontology.html): `ontology-core.json` 기반 90개 노드·753개 관계 그래프 탐색 및 목적별 함수 경로 확인
-- [시안 C — CogExp Studio 대표 인지과제 역설계실](https://jukang80.github.io/ptb3-guide-preview/c-paradigms.html): Stroop, Posner 단서 과제, Visual Search (L/T) 3종 인지실험의 실시간 자극 시뮬레이션 및 단계별 PTB-3 코드 해부
-- [시안 D — PTB-3 Docs Studio 핵심 함수 사전](https://jukang80.github.io/ptb3-guide-preview/d-reference.html): 핵심 48개 PTB-3 함수의 인자 해부, 자주 쓰는 값, Before/After 비교 및 공식 문서 링크
+- [A. PTB-3 노드 플로우 캔버스](https://jukang80.github.io/ptb3-guide-preview/a-pipeline.html): n8n 스타일 도트 그리드 캔버스에서 SRT · Stroop 분기 · Weather Prediction · Visual Search L/T 시행 흐름을 편집하고 순수 PTB-3 `.m` 스크립트를 생성
+- [B. PTB-3 인지실험 입문 가이드북 온톨로지 맵](https://jukang80.github.io/ptb3-guide-preview/b-ontology.html): `ontology-core.json` 기반 90개 노드·753개 관계 그래프 탐색 및 목적별 함수 경로 확인
+- [C. PTB-3 인지실험 입문 가이드북 대표 인지과제 역설계실](https://jukang80.github.io/ptb3-guide-preview/c-paradigms.html): Stroop, Posner 단서 과제, Visual Search (L/T) 3종 인지실험의 실시간 자극 시뮬레이션 및 단계별 PTB-3 코드 해부
+- [D. PTB-3 인지실험 입문 가이드북 핵심 함수 사전](https://jukang80.github.io/ptb3-guide-preview/d-reference.html): 핵심 48개 PTB-3 함수의 인자 해부, 자주 쓰는 값, Before/After 비교 및 공식 문서 링크
 
 ## SSoT 저장소 구조 (`JuKang80/ptb3-demos-ko`)
 
