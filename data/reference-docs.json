@@ -3,8 +3,8 @@
     "id": "open-window",
     "cat": "window",
     "name": "Screen('OpenWindow')",
-    "shortKo": "온스크린 창 열기",
-    "tldr": "실험 자극을 표시할 온스크린 창을 열고, 창 핸들(win)과 화면 좌표(winRect)를 돌려받습니다.",
+    "shortKo": "Onscreen 창 열기",
+    "tldr": "실험 자극을 표시할 Onscreen 창 (Onscreen Window)을 열고, 창 핸들(win)과 화면 좌표(winRect)를 돌려받습니다.",
     "when": "모든 시각 실험의 출발점입니다. 본 실험은 전체화면(rect 생략)으로, 디버깅할 때만 작은 창(rect 지정)으로 엽니다.",
     "level": "입문",
     "top15": true,
@@ -81,7 +81,7 @@
         "type": "정수 핸들",
         "def": "반환값",
         "val": "win",
-        "desc": "열린 온스크린 창을 가리키는 포인터입니다. 이후 모든 Screen 그리기·Flip 호출의 첫 인자로 넘깁니다."
+        "desc": "열린 Onscreen 창을 가리키는 포인터입니다. 이후 모든 Screen 그리기·Flip 호출의 첫 인자로 넘깁니다."
       },
       {
         "name": "winRect",
@@ -152,7 +152,7 @@
     "cat": "window",
     "name": "Screen('CloseAll') / sca",
     "shortKo": "모든 창·텍스처 일괄 닫기",
-    "tldr": "열려 있는 모든 온스크린·오프스크린 창과 텍스처를 한꺼번에 닫고 화면을 복구합니다.",
+    "tldr": "열려 있는 모든 Onscreen/Offscreen 창과 텍스처를 한꺼번에 닫고 화면을 복구합니다.",
     "when": "실험이 정상 종료될 때, 또는 catch 블록에서 오류 복구 시 호출합니다. sca는 CloseAll에 커서·우선순위 복구를 더한 편의 명령입니다.",
     "level": "입문",
     "top15": true,
@@ -291,7 +291,7 @@
     "cat": "window",
     "name": "Screen('Close')",
     "shortKo": "특정 텍스처·창만 해제",
-    "tldr": "실험 창은 유지한 채 다 쓴 텍스처나 오프스크린 창만 골라 GPU 메모리(VRAM)에서 해제합니다.",
+    "tldr": "실험 창은 유지한 채 다 쓴 텍스처나 Offscreen 창만 골라 GPU 메모리(VRAM)에서 해제합니다.",
     "when": "수백 장의 사진 자극을 쓰는 실험에서 매 시행/블록마다 이전 텍스처를 비워 메모리 누수를 막을 때 사용합니다.",
     "level": "입문",
     "top15": false,
@@ -324,9 +324,9 @@
         "name": "texOrWin",
         "role": "opt",
         "type": "핸들 또는 핸들 벡터",
-        "def": "생략 시 모든 텍스처·오프스크린",
+        "def": "생략 시 모든 텍스처·Offscreen 창",
         "val": "tex 또는 [tex1 tex2]",
-        "desc": "닫을 텍스처·창 핸들입니다. 인자를 아예 생략하면 열려 있는 온스크린 창은 남기고 모든 텍스처와 오프스크린 창만 일괄 해제합니다."
+        "desc": "닫을 텍스처·창 핸들입니다. 인자를 아예 생략하면 열려 있는 Onscreen 창은 남기고 모든 텍스처와 Offscreen 창만 일괄 해제합니다."
       }
     ],
     "beforeTitle": "루프 안에서 MakeTexture만 계속 호출",
@@ -335,7 +335,7 @@
     "afterTitle": "표시 후 즉시 Close(tex)로 VRAM 회수",
     "afterCode": "for t = 1:500\n    tex = Screen('MakeTexture', win, imgs{t});\n    Screen('DrawTexture', win, tex);\n    Screen('Flip', win);\n    Screen('Close', tex); % 다음 시행 전 해제\nend",
     "afterWhy": "사용이 끝난 텍스처를 곧바로 비워 수천 시행을 돌려도 VRAM 사용량이 일정하게 유지됩니다.",
-    "snippet": "tex = Screen('MakeTexture', win, img);\nScreen('DrawTexture', win, tex);\nScreen('Flip', win);\nWaitSecs(0.5);\nScreen('Close', tex); % 온스크린 창(win)은 유지",
+    "snippet": "tex = Screen('MakeTexture', win, img);\nScreen('DrawTexture', win, tex);\nScreen('Flip', win);\nWaitSecs(0.5);\nScreen('Close', tex); % Onscreen 창(win)은 유지",
     "mistakes": [
       "Screen('Close', tex)를 부른 직후에 같은 tex로 DrawTexture를 다시 부르면 무효 핸들 오류가 납니다.",
       "Screen('Close')에 인자를 생략하면 모든 텍스처가 닫히므로, 아직 써야 할 공용 텍스처가 있다면 지우려는 ID 벡터만 명시하세요."
@@ -424,7 +424,7 @@
     ],
     "beforeTitle": "본 실험 스크립트에 SkipSyncTests=1 방치",
     "beforeCode": "% 디버깅할 때 넣어둔 줄을 본 실험에도 그대로 둠!\nScreen('Preference', 'SkipSyncTests', 1);\n[win, rect] = Screen('OpenWindow', 0, 128);",
-    "beforeWhy": "동기화 검사를 꺼버리면 화면 찢어짐과 수십 ms 타이밍 오차가 숨겨진 채 데이터가 수집됩니다.",
+    "beforeWhy": "동기화 검사를 꺼버리면 Screen Tearing (화면 찢어짐)과 수십 ms 타이밍 오차가 숨겨진 채 데이터가 수집됩니다.",
     "afterTitle": "개발 모드 플래그로 엄격히 분리",
     "afterCode": "isDebug = false; % 본 실험에서는 반드시 false\nScreen('Preference', 'SkipSyncTests', double(isDebug));\nScreen('Preference', 'VisualDebugLevel', 3);\n[win, rect] = Screen('OpenWindow', 0, 128);",
     "afterWhy": "개발용과 본 실험 설정을 변수 하나로 명확히 분리해 실수로 동기화 검사를 끄는 사고를 막습니다.",
@@ -513,7 +513,7 @@
         "type": "창 핸들",
         "def": "필수",
         "val": "win",
-        "desc": "알파 블렌딩을 활성화할 온스크린/오프스크린 창 핸들입니다."
+        "desc": "알파 블렌딩을 활성화할 Onscreen/Offscreen 창 핸들입니다."
       },
       {
         "name": "sourceFactorNew",
@@ -666,7 +666,7 @@
     "cat": "window",
     "name": "PsychImaging",
     "shortKo": "GPU 이미지 파이프라인 창 열기",
-    "tldr": "Retina 해상도, 정규화 색상(0~1), 감마 보정, 스테레오 등 GPU 처리 파이프라인을 구성해 창을 엽니다.",
+    "tldr": "Retina 해상도, 정규화 색 범위 (0~1 ColorRange), Gamma 보정 (Gamma Correction), 스테레오 등 GPU 처리 파이프라인을 구성해 창을 엽니다.",
     "when": "PsychDefaultSetup(2) 기반의 최신 데모나 macOS Retina 해상도·색 보정이 필요한 실험에서 OpenWindow 대신 사용합니다.",
     "level": "중급",
     "top15": false,
@@ -714,7 +714,7 @@
         "type": "창 핸들 & 영역",
         "def": "OpenWindow 시 반환",
         "val": "[win, winRect]",
-        "desc": "설정이 적용된 온스크린 창 핸들과 픽셀 영역입니다."
+        "desc": "설정이 적용된 Onscreen 창 핸들과 픽셀 영역입니다."
       },
       {
         "name": "subcommand",
@@ -963,7 +963,7 @@
         "type": "창/텍스처 핸들 또는 화면번호",
         "def": "필수",
         "val": "win 또는 tex",
-        "desc": "크기를 조회할 온스크린 창, 오프스크린 창, 텍스처 또는 화면 번호입니다."
+        "desc": "크기를 조회할 Onscreen 창, Offscreen 창, 텍스처 또는 화면 번호입니다."
       },
       {
         "name": "w, h",
@@ -1209,7 +1209,7 @@
     "name": "Screen('FillOval')",
     "shortKo": "색이 채워진 원·타원 그리기",
     "tldr": "지정한 사각형 영역(rect)에 딱 맞게 내접하는 원 또는 타원 내부를 색으로 채웁니다.",
-    "when": "원형 표적, 시각탐색 방해자, 시선 고정점(원형), 신호등/피드백 원 자극을 그릴 때 사용합니다.",
+    "when": "원형 표적, 시각탐색 방해자, 원형 응시점 (Fixation), 신호등/피드백 원 자극을 그릴 때 사용합니다.",
     "level": "입문",
     "top15": false,
     "pitfall": false,
@@ -1410,7 +1410,7 @@
     "beforeWhy": "안쪽을 단색으로 덮는 방식은 배경이나 아래 자극을 지워버립니다.",
     "afterTitle": "FrameOval로 속이 투명한 원형 고리 직접 그리기",
     "afterCode": "ringRect = CenterRectOnPointd([0 0 120 120], cx, cy);\nScreen('FrameOval', win, [255 255 255], ringRect, 5);",
-    "afterWhy": "내부가 비어 있어 아래에 있는 고정점이나 이미지 자극을 가리지 않고 깔끔한 고리를 그립니다.",
+    "afterWhy": "내부가 비어 있어 아래에 있는 응시점 (Fixation)이나 이미지 자극을 가리지 않고 깔끔한 고리를 그립니다.",
     "snippet": "ringRect = CenterRectOnPointd([0 0 160 160], cx, cy);\nScreen('FrameOval', win, [80 200 255], ringRect, 4);\nScreen('Flip', win);",
     "mistakes": [
       "penWidth가 너무 크거나 납작한 타원일 때는 하드웨어에 따라 선 두께가 고르지 않을 수 있으니 정원 위주로 쓰세요."
@@ -1428,16 +1428,16 @@
     "id": "draw-lines",
     "cat": "shapes",
     "name": "Screen('DrawLines')",
-    "shortKo": "여러 선분·고정점(+) 한 번에 그리기",
-    "tldr": "시작점과 끝점 열 쌍(2행 × 2N열)으로 여러 선분을 고속으로 그립니다. 십자 고정점(+) 그리기의 표준입니다.",
-    "when": "화면 중앙의 십자(+) 고정점, 화살표, 시계 바늘, 시각탐색의 기울어진 막대(T/L, orientation bars)를 그릴 때 씁니다.",
+    "shortKo": "여러 선분·Fixation (+) 한 번에 그리기",
+    "tldr": "시작점과 끝점 열 쌍(2행 × 2N열)으로 여러 선분을 고속으로 그립니다. 십자 응시점 (Fixation) 그리기의 표준입니다.",
+    "when": "화면 중앙의 십자 응시점 (Fixation), 화살표, 시계 바늘, 시각탐색의 기울어진 막대(T/L, orientation bars)를 그릴 때 씁니다.",
     "level": "입문",
     "top15": true,
     "pitfall": true,
     "url": "https://psychtoolbox.org/docs/Screen-DrawLines",
     "tags": [
       "선분",
-      "고정점",
+      "응시점", "Fixation",
       "십자가",
       "+",
       "중앙",
@@ -1552,16 +1552,16 @@
     "beforeTitle": "center를 빼먹어 화면 좌상단 모서리에 그려짐",
     "beforeCode": "fixXY = [-15 15 0 0; 0 0 -15 15];\n% center 생략 → (0,0) 좌상단에 잘려서 보임!\nScreen('DrawLines', win, fixXY, 3, [255 255 255]);",
     "beforeWhy": "center 기본값이 [0 0]이므로 음수~양수 상대 좌표가 화면 맨 왼쪽 위 모서리에 걸쳐 버립니다.",
-    "afterTitle": "center에 [cx cy]를 넘겨 정중앙 고정점 완성",
+    "afterTitle": "center에 [cx cy]를 넘겨 정중앙 Fixation (+) 완성",
     "afterCode": "fixXY = [-15 15 0 0; 0 0 -15 15];\nScreen('DrawLines', win, fixXY, 3, [255 255 255], [cx cy], 2);\nScreen('Flip', win);",
     "afterWhy": "상대 좌표([-15 15])와 화면 중심([cx cy])을 분리해 어느 해상도에서도 완벽한 대칭 십자가가 그려집니다.",
-    "snippet": "% 가장 많이 쓰는 십자(+) 고정점 3줄 패턴\nfixLen = 16;\nfixXY = [-fixLen fixLen 0 0; 0 0 -fixLen fixLen];\nScreen('DrawLines', win, fixXY, 3, [255 255 255], [cx cy], 2);",
+    "snippet": "% 가장 많이 쓰는 십자 Fixation (+) 3줄 패턴\nfixLen = 16;\nfixXY = [-fixLen fixLen 0 0; 0 0 -fixLen fixLen];\nScreen('DrawLines', win, fixXY, 3, [255 255 255], [cx cy], 2);",
     "mistakes": [
       "xy 행렬을 2N행 × 2열로 잘못 만들면 오류가 납니다. 반드시 2행(x, y) × 2N열(짝수 열)이어야 합니다.",
       "그래픽 드라이버에 따라 smooth 선의 최대 두께가 제한됩니다. 한계는 [minS, maxS] = Screen('DrawLines', win)으로 조회 가능합니다."
     ],
     "tips": [
-      "Screen('DrawLine')(단수)을 두 번 부르는 것보다 DrawLines 한 번으로 고정점을 그리는 게 빠르고 정확합니다."
+      "Screen('DrawLine')(단수)을 두 번 부르는 것보다 DrawLines 한 번으로 응시점 (Fixation)을 그리는 게 빠르고 정확합니다."
     ],
     "related": [
       "blend-function",
@@ -1896,7 +1896,7 @@
         "type": "창 핸들",
         "def": "필수",
         "val": "win",
-        "desc": "텍스처가 소속될 온스크린 창 핸들입니다."
+        "desc": "텍스처가 소속될 Onscreen 창 핸들입니다."
       },
       {
         "name": "imageMatrix",
@@ -2227,7 +2227,7 @@
     "id": "open-offscreen",
     "cat": "textures",
     "name": "Screen('OpenOffscreenWindow')",
-    "shortKo": "보이지 않는 캔버스(오프스크린) 만들기",
+    "shortKo": "보이지 않는 Offscreen 창 (Offscreen Window) 만들기",
     "tldr": "화면에 직접 보이지 않는 임시 그리기 캔버스를 열어 복잡한 도형·텍스트를 미리 합쳐 두고 텍스처처럼 재사용합니다.",
     "when": "매 프레임 다시 그리기엔 무거운 복합 자극(예: 수십 개 도형으로 만든 배경·격자)을 한 번만 그려 두고 통째로 옮길 때 씁니다.",
     "level": "중급",
@@ -2235,7 +2235,7 @@
     "pitfall": false,
     "url": "https://psychtoolbox.org/docs/Screen-OpenOffscreenWindow",
     "tags": [
-      "오프스크린",
+      "Offscreen",
       "캔버스",
       "합성",
       "미리 그리기",
@@ -2288,10 +2288,10 @@
       {
         "name": "win",
         "role": "req",
-        "type": "부모 온스크린 창",
+        "type": "부모 Onscreen 창",
         "def": "필수",
         "val": "win",
-        "desc": "연결할 온스크린 창 핸들입니다."
+        "desc": "연결할 Onscreen 창 핸들입니다."
       },
       {
         "name": "color",
@@ -2307,21 +2307,21 @@
         "type": "[0 0 W H]",
         "def": "부모 창과 동일",
         "val": "[0 0 300 300]",
-        "desc": "오프스크린 캔버스의 크기입니다."
+        "desc": "Offscreen 창의 크기입니다."
       }
     ],
     "beforeTitle": "복잡한 다중 도형을 매 애니메이션 프레임마다 다시 그림",
     "beforeCode": "for f = 1:180\n    % 매 프레임 200개 선과 도형을 다시 계산해 그림\n    drawComplexGrid(win, f);\n    Screen('Flip', win);\nend",
     "beforeWhy": "정적인 복합 배경까지 매 프레임 다시 그리면 CPU/GPU 시간을 낭비해 프레임이 떨어집니다.",
-    "afterTitle": "오프스크린 창에 1회 그린 뒤 DrawTexture로 복사",
+    "afterTitle": "Offscreen 창에 1회 그린 뒤 DrawTexture로 복사",
     "afterCode": "[offWin, offRect] = Screen('OpenOffscreenWindow', win, [128 128 128 0], [0 0 400 400]);\ndrawComplexGrid(offWin); % 딱 1번만 그림\nfor f = 1:180\n    Screen('DrawTexture', win, offWin, [], dstRect, f*2); % 회전까지 가능!\n    Screen('Flip', win);\nend\nScreen('Close', offWin);",
-    "afterWhy": "오프스크린 창은 본질적으로 그릴 수 있는 텍스처라 DrawTexture로 회전·이동·투명 합성까지 고속 처리됩니다.",
+    "afterWhy": "Offscreen 창은 본질적으로 그릴 수 있는 텍스처라 DrawTexture로 회전·이동·투명 합성까지 고속 처리됩니다.",
     "snippet": "[offWin, offRect] = Screen('OpenOffscreenWindow', win, [128 128 128 0], [0 0 200 200]);\nScreen('FrameOval', offWin, [255 255 255], [20 20 180 180], 6);\nScreen('DrawTexture', win, offWin, [], CenterRectOnPointd(offRect, cx, cy));\nScreen('Flip', win);",
     "mistakes": [
-      "오프스크린 창에는 Screen('Flip', offWin)을 부르지 않습니다! 다 그린 뒤 온스크린 창(win)에 DrawTexture하고 win을 Flip하세요."
+      "Offscreen 창에는 Screen('Flip', offWin)을 부르지 않습니다! 다 그린 뒤 Onscreen 창(win)에 DrawTexture하고 win을 Flip하세요."
     ],
     "tips": [
-      "다 쓴 오프스크린 창도 텍스처와 마찬가지로 Screen('Close', offWin)으로 해제해야 메모리가 남지 않습니다."
+      "다 쓴 Offscreen 창도 텍스처와 마찬가지로 Screen('Close', offWin)으로 해제해야 메모리가 남지 않습니다."
     ],
     "related": [
       "make-texture",
@@ -2389,7 +2389,7 @@
         "type": "창 핸들",
         "def": "필수",
         "val": "win",
-        "desc": "대상 온스크린 창입니다."
+        "desc": "대상 Onscreen 창입니다."
       },
       {
         "name": "texids",
@@ -2404,7 +2404,7 @@
     "beforeCode": "% 시행 시작 직후 첫 Flip에서 VRAM 전송 지연 발생 가능\nScreen('DrawTexture', win, hiResTex);\ntOnset = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);",
     "beforeWhy": "큰 텍스처가 시스템 RAM에만 있다가 그리는 순간 VRAM으로 옮겨지면 목표 Flip 시점을 1~2프레임 놓칠 수 있습니다.",
     "afterTitle": "ITI(시행 간 간격) 동안 PreloadTextures로 사전 업로드",
-    "afterCode": "% 고정점/휴식 구간에 미리 VRAM 적재\nScreen('PreloadTextures', win, hiResTex);\nScreen('DrawTexture', win, hiResTex);\ntOnset = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);",
+    "afterCode": "% Fixation/휴식 구간에 미리 VRAM 적재\nScreen('PreloadTextures', win, hiResTex);\nScreen('DrawTexture', win, hiResTex);\ntOnset = Screen('Flip', win, tFix + 0.5 - 0.5*ifi);",
     "afterWhy": "자극이 실제로 나가기 전에 GPU 메모리에 준비시켜 정밀 타이밍 시행의 첫 프레임 드롭을 예방합니다.",
     "snippet": "texList = [tex1 tex2 tex3];\nok = Screen('PreloadTextures', win, texList);",
     "mistakes": [
@@ -2425,7 +2425,7 @@
     "cat": "textures",
     "name": "Screen('GetImage')",
     "shortKo": "현재 화면을 이미지 파일로 캡처",
-    "tldr": "온스크린/오프스크린 창에 그려진 화면을 MATLAB RGB 행렬(uint8)로 복사해 논문 그림(Figure) 저장에 씁니다.",
+    "tldr": "Onscreen/Offscreen 창에 그려진 화면을 MATLAB RGB 행렬(uint8)로 복사해 논문 그림(Figure) 저장에 씁니다.",
     "when": "실험 패러다임 도식이나 논문용 자극 스크린샷을 코드로 깔끔하게 PNG 저장할 때 사용합니다.",
     "level": "중급",
     "top15": false,
@@ -2689,7 +2689,7 @@
     "id": "draw-text",
     "cat": "text",
     "name": "Screen('DrawText')",
-    "shortKo": "고속 단일 줄 텍스트 그리기",
+    "shortKo": "고속 한 줄 텍스트 그리기",
     "tldr": "정확한 (x, y) 픽셀 좌표에 한 줄 문자열을 최소 오버헤드로 그리는 저수준 텍스트 함수입니다.",
     "when": "실시간 FPS 카운터, 좌상단 디버그 표시, TextBounds로 미리 계산한 정밀 위치에 한 줄 단어를 빠르게 찍을 때 씁니다.",
     "level": "입문",
@@ -3205,8 +3205,8 @@
     "id": "flip",
     "cat": "timing",
     "name": "Screen('Flip')",
-    "shortKo": "화면 송출 & 자극 시작 시각 기록",
-    "tldr": "백버퍼에 그린 자극을 모니터 수직 귀선(VBL)에 맞춰 화면에 내보내고, 정확한 자극 시작 시각을 반환합니다.",
+    "shortKo": "화면 Flip & 자극 시작 시각 기록",
+    "tldr": "백버퍼에 그린 자극을 모니터 VBL (Vertical Blank)에 맞춰 화면에 Flip하고, 정확한 자극 시작 시각을 반환합니다.",
     "when": "모든 시각 자극을 실제로 참가자 눈에 보여줄 때, 그리고 반응시간(RT)의 0초 기준점(tOnset)을 잡을 때 호출합니다.",
     "level": "입문",
     "top15": true,
@@ -3273,7 +3273,7 @@
         "type": "초(sec) & 상태값",
         "def": "반환값",
         "val": "vbl 또는 [vbl, tOnset]",
-        "desc": "vbl은 수직 귀선 시작 시각, onset은 자극 제시 시각 추정치입니다. missed > 0이면 목표 프레임을 놓쳤다는 경고 신호입니다."
+        "desc": "vbl은 VBL 시작 시각, onset은 자극 제시 시각 추정치입니다. missed > 0이면 목표 프레임을 놓쳤다는 경고 신호입니다."
       },
       {
         "name": "win",
@@ -3281,7 +3281,7 @@
         "type": "창 핸들",
         "def": "필수",
         "val": "win",
-        "desc": "화면 버퍼를 교체할 온스크린 창 핸들입니다."
+        "desc": "화면 버퍼를 교체할 Onscreen 창 핸들입니다."
       },
       {
         "name": "when",
@@ -3289,7 +3289,7 @@
         "type": "GetSecs 목표 시각",
         "def": "즉시(다음 VBL)",
         "val": "tFix + 0.5 - 0.5 * ifi",
-        "desc": "자극을 띄울 목표 시각입니다. 반 프레임(0.5*ifi) 일찍 예약해야 정확히 다음 VBL에 맞춰 깔끔하게 전환됩니다."
+        "desc": "자극을 띄울 목표 시각입니다. 0.5 프레임 (0.5 * ifi) 일찍 예약해야 정확히 다음 VBL에 맞춰 깔끔하게 전환됩니다."
       },
       {
         "name": "dontclear",
@@ -3305,7 +3305,7 @@
         "type": "0, 1, 2",
         "def": "0 (VBL 동기)",
         "val": "0 (절대 변경 주의)",
-        "desc": "0은 수직 귀선에 동기화합니다. 2로 끄면 화면 찢어짐과 타이밍 붕괴가 일어나므로 일반 실험에선 건드리지 마세요."
+        "desc": "0은 VBL에 동기화합니다. 2로 끄면 Screen Tearing (화면 찢어짐)과 타이밍 붕괴가 일어나므로 일반 실험에선 건드리지 마세요."
       }
     ],
     "beforeTitle": "WaitSecs로 기다린 뒤 즉시 Flip → 프레임 오차 누적",
@@ -3313,11 +3313,11 @@
     "beforeWhy": "WaitSecs(0.5) 뒤에는 이미 VBL을 지나쳐 다음 주사 주기까지 한 프레임 더 기다리게 되어 제시 시간이 계속 밀립니다.",
     "afterTitle": "when = tFix + 0.5 - 0.5*ifi 예약 Flip",
     "afterCode": "tFix = Screen('Flip', win);\nScreen('DrawTexture', win, stimTex); % 미리 백버퍼에 그려 둠\n[vbl, tStim, ~, missed] = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);",
-    "afterWhy": "먼저 백버퍼에 그려 두고 반 프레임 여유(-0.5*ifi)를 준 목표 시각으로 예약하면 1프레임 오차 없이 정확히 전환됩니다.",
+    "afterWhy": "먼저 백버퍼에 그려 두고 0.5 프레임 (-0.5 * ifi) 여유를 준 목표 시각으로 예약하면 1프레임 오차 없이 정확히 전환됩니다.",
     "snippet": "ifi = Screen('GetFlipInterval', win);\ntFix = Screen('Flip', win);\n% 자극 그리기\nScreen('FillOval', win, [255 255 255], targetRect);\ntStim = Screen('Flip', win, tFix + 0.5 - 0.5 * ifi);",
     "mistakes": [
       "그리기 명령(FillRect, DrawTexture 등)은 백버퍼에만 그립니다. Flip을 호출하지 않으면 화면엔 아무 변화도 없습니다.",
-      "Flip 직후 백버퍼는 기본(dontclear=0)으로 배경색 초기화됩니다. 고정점을 자극과 함께 유지하려면 자극 프레임에서도 고정점을 다시 그려야 합니다."
+      "Flip 직후 백버퍼는 기본(dontclear=0)으로 배경색 초기화됩니다. 응시점 (Fixation)을 자극과 함께 유지하려면 자극 프레임에서도 응시점 (Fixation)을 다시 그려야 합니다."
     ],
     "tips": [
       "missed 반환값이 양수(> 0)로 찍힌 시행 수를 로그에 남겨 두면 나중에 프레임 드롭이 없었는지 객관적으로 검증할 수 있습니다."
@@ -3382,7 +3382,7 @@
         "type": "창 핸들",
         "def": "필수",
         "val": "win",
-        "desc": "주사 간격을 조회할 온스크린 창 핸들입니다."
+        "desc": "주사 간격을 조회할 Onscreen 창 핸들입니다."
       }
     ],
     "beforeTitle": "모든 모니터가 60Hz라고 가정하고 1/60 하드코딩",
@@ -3410,7 +3410,7 @@
     "cat": "timing",
     "name": "GetSecs",
     "shortKo": "고정밀 시스템 시각(초) 읽기",
-    "tldr": "OS가 제공하는 최고 정밀도(서브밀리초) 실시간 시계에서 현재 시각을 초(second) 단위로 읽어 옵니다.",
+    "tldr": "OS가 제공하는 최고 정밀도(서브밀리초) 시스템 고해상도 타이머 (Realtime Clock)에서 현재 시각을 초(second) 단위로 읽어 옵니다.",
     "when": "반응시간 계산(rt = keySecs - tStim), 응답 제한시간(timeout) 루프, 전체 실험 소요 시간 측정에 사용합니다.",
     "level": "입문",
     "top15": true,
@@ -3619,7 +3619,7 @@
         "type": "창 핸들",
         "def": "필수",
         "val": "win",
-        "desc": "그리기를 마친 온스크린 창 핸들입니다."
+        "desc": "그리기를 마친 Onscreen 창 핸들입니다."
       },
       {
         "name": "dontclear",
@@ -4101,7 +4101,7 @@
     "beforeCode": "if down && kc(keyF)\n    rt(t) = secs - tStim; break;\nend\n% 다음 시행 시작 직후 손가락이 아직 F키 위에 있어 rt≈0.001s 기록!",
     "beforeWhy": "손가락이 키에서 떨어지기 전에 다음 시행이 시작되면 비정상적으로 짧은 가짜 RT(0~10ms)가 기록됩니다.",
     "afterTitle": "시행 끝 또는 새 시행 직전에 KbReleaseWait 배치",
-    "afterCode": "KbReleaseWait(-1, GetSecs + 3); % 최대 3초 내 키 떼기 확인\n% 이제 안전하게 다음 시행 고정점 제시",
+    "afterCode": "KbReleaseWait(-1, GetSecs + 3); % 최대 3초 내 키 떼기 확인\n% 이제 안전하게 다음 시행 Fixation 제시",
     "afterWhy": "모든 키가 중립 상태임을 확인한 뒤 다음 시행을 시작하므로 유령 응답(ghost response)을 원천 차단합니다.",
     "snippet": "% 응답 수집 완료 후 다음 시행 전\nKbReleaseWait(-1);",
     "mistakes": [
@@ -4381,7 +4381,7 @@
         "type": "창 핸들",
         "def": "생략 시 메인화면 전역",
         "val": "win",
-        "desc": "항상 온스크린 창 핸들(win)을 넘겨야 듀얼 모니터·Retina 환경에서도 창 로컬 좌표가 정확히 맞습니다."
+        "desc": "항상 Onscreen 창 핸들(win)을 넘겨야 듀얼 모니터·Retina 환경에서도 창 로컬 좌표가 정확히 맞습니다."
       },
       {
         "name": "x",
@@ -4786,7 +4786,7 @@
     ],
     "beforeTitle": "원인 확인 없이 SkipSyncTests=1로 영구 우회",
     "beforeCode": "% 동기화 실패가 뜰 때마다 무조건 끄고 실험 진행\nScreen('Preference', 'SkipSyncTests', 1);",
-    "beforeWhy": "동기화가 깨진 시스템에서 강제로 실행하면 자극 시작 시각이 불확실해지고 화면 찢어짐이 생깁니다.",
+    "beforeWhy": "동기화가 깨진 시스템에서 강제로 실행하면 자극 시작 시각이 불확실해지고 Screen Tearing (화면 찢어짐)이 생깁니다.",
     "afterTitle": "드라이버·모니터 설정 점검 + 필요 시 재부팅 후 정상 통과",
     "afterCode": "% 1) 백그라운드 앱(화면 녹화, 알림, 절전) 종료\n% 2) 외부 자극 모니터를 주 디스플레이·불투명 전체화면으로 설정\n% 3) Windows GPU 설정: 수직동기=응용프로그램 제어, 삼중 버퍼링=끔\nScreen('Preference', 'SkipSyncTests', 0); % 본 실험 정상 검증!",
     "afterWhy": "하드웨어/드라이버 설정을 바로잡아 200μs 이내로 통과시켜야 논문 수준의 자극 제시 타이밍을 보장받습니다.",

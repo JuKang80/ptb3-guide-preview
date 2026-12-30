@@ -1258,7 +1258,7 @@
             <summary>1. 간단하게 보기</summary>
             <div class="nav-menu">
               <a href="./index.html#quickstart">1분 Quickstart 뼈대</a>
-              <a href="./index.html#lego">1시행 레고 5단계</a>
+              <a href="./index.html#lego">1시행 핵심 5단계</a>
               <a href="./index.html#ontology">목적별 온톨로지</a>
               <a href="./index.html#sim">대표 과제 1시행 체험</a>
             </div>
@@ -1483,14 +1483,14 @@
         },
         fixation: {
           type: "fixation",
-          label: "고정점 (+)",
-          catLabel: "고정점 · DrawLines / DrawDots + Flip",
+          label: "Fixation (+)",
+          catLabel: "Fixation · DrawLines / DrawDots + Flip",
           colorVar: "--cat-fixation",
           bgVar: "--cat-fixation-bg",
           docFn: "Screen('DrawLines')",
           docUrl: "https://psychtoolbox.org/docs/Screen-DrawLines",
           defaults: {
-            title: "고정점 (+)",
+            title: "Fixation (+)",
             style: "cross",
             durationMs: 500,
             sizePx: 24,
@@ -1950,7 +1950,7 @@
           const ox = Number(p.offsetX || 0);
           const oy = Number(p.offsetY || 0);
           const posExpr = (ox === 0 && oy === 0) ? "[centerX centerY]" : `[centerX + (${ox}), centerY + (${oy})]`;
-          lines.push(`${pad}% [${p.title}] 고정점을 ${p.durationMs}ms 동안 제시합니다`);
+          lines.push(`${pad}% [${p.title}] 응시점 (Fixation)을 ${p.durationMs}ms 동안 제시합니다`);
           if (p.style === "dot") {
             lines.push(`${pad}fixationCoords = [0; 0];`);
             lines.push(`${pad}Screen('DrawDots', window, fixationCoords, ${Number(p.sizePx || 24)}, ${col}, ${posExpr}, 2);`);
@@ -2021,7 +2021,7 @@
           const vol = Math.max(0, Math.min(1, Number(p.volume ?? 0.5))).toFixed(2);
           const sr = Number(p.sampleRate || 44100);
           const ch = Number(p.channels || 1);
-          lines.push(`${pad}% [${p.title}] PsychPortAudio로 ${freq}Hz 순음을 ${p.durationMs}ms 동안 재생합니다`);
+          lines.push(`${pad}% [${p.title}] PsychPortAudio로 ${freq}Hz 순음 톤(Pure Tone)을 ${p.durationMs}ms 동안 재생합니다`);
           lines.push(`${pad}stimDuration = ${sec};`);
           lines.push(`${pad}toneSamples = linspace(0, stimDuration, max(1, round(${sr} * stimDuration)));`);
           lines.push(`${pad}toneWave = ${vol} * sin(2 * pi * ${freq} * toneSamples);`);
@@ -2226,7 +2226,7 @@
 
         if (hasGabor) {
           lines.push("");
-          lines.push("    % 가보 격자 텍스처 사전 생성");
+          lines.push("    % Gabor 패치 텍스처 사전 생성");
           lines.push("    [gx, gy] = meshgrid(linspace(-1, 1, 200));");
           lines.push("    gaborImg = cos(2 * pi * 6 * gx) .* exp(-(gx.^2 + gy.^2) / (2 * 0.36^2));");
           lines.push(`    gaborTexture = Screen('MakeTexture', window, uint8(${bgGray} + 120 * gaborImg));`);
@@ -3106,7 +3106,7 @@
               ["oval", "원형 (FillOval)"],
               ["rect", "사각형 (FillRect)"],
               ["text", "단어 + 색상 (DrawFormattedText)"],
-              ["gabor", "가보 격자 (DrawTexture)"],
+              ["gabor", "Gabor 패치 (DrawTexture)"],
               ["search", "L/T 탐색 배열 (DrawLines)"]
             ], true);
             coreHtml += fNum("durationMs", "제시 시간 (ms)", 50, 10000, 50);
@@ -3166,7 +3166,7 @@
             coreHtml += fColor("color", "글자 색상");
             advHtml += fNum("fontSize", "글자 크기 (px)", 18, 120, 2);
             advHtml += fNum("beepFreqHz", "비프 주파수 (Hz)", 150, 2000, 20);
-            advHtml += fCheck("useBeep", "보조 비프음(Beeper) 재생");
+            advHtml += fCheck("useBeep", "보조 Beep 톤(Beeper) 재생");
             advHtml += fCheck("frameAligned", "0.5 * ifi 프레임 정렬");
             break;
 

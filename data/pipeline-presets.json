@@ -26,7 +26,7 @@
         "x": 240,
         "y": 120,
         "params": {
-          "title": "고정점 (+)",
+          "title": "Fixation (+)",
           "style": "cross",
           "durationMs": 500,
           "sizePx": 24,
@@ -167,7 +167,7 @@
         "x": 218,
         "y": 140,
         "params": {
-          "title": "고정점 (+)",
+          "title": "Fixation (+)",
           "style": "cross",
           "durationMs": 500,
           "sizePx": 24,
@@ -361,7 +361,7 @@
         "x": 240,
         "y": 140,
         "params": {
-          "title": "고정점 (+)",
+          "title": "Fixation (+)",
           "style": "cross",
           "durationMs": 500,
           "sizePx": 24,
@@ -378,7 +378,7 @@
         "x": 480,
         "y": 140,
         "params": {
-          "title": "가보 격자 자극",
+          "title": "Gabor 패치 자극",
           "stimKind": "gabor",
           "durationMs": 250,
           "sizePx": 160,
@@ -571,7 +571,7 @@
         "x": 0,
         "y": 140,
         "params": {
-          "title": "고정점 (+)",
+          "title": "Fixation (+)",
           "style": "cross",
           "durationMs": 500,
           "sizePx": 24,

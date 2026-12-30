@@ -1004,7 +1004,7 @@
         <summary>1. 간단하게 보기</summary>
         <div class="nav-menu">
           <a href="./index.html#quickstart">1분 Quickstart 뼈대</a>
-          <a href="./index.html#lego">1시행 레고 5단계</a>
+          <a href="./index.html#lego">1시행 핵심 5단계</a>
           <a href="./index.html#ontology">목적별 온톨로지</a>
           <a href="./index.html#sim">대표 과제 1시행 체험</a>
         </div>
@@ -1189,8 +1189,8 @@
           <span class="panel-caption">실제 논문·과제 수준 설계 기준</span>
         </div>
         <div class="check-tabs" role="tablist" aria-label="설계 체크리스트 항목" id="checkTabs">
-          <button type="button" class="check-tab" role="tab" data-check="counterbalance" aria-selected="true">균형배치</button>
-          <button type="button" class="check-tab" role="tab" data-check="pseudorand" aria-selected="false">의사무작위화</button>
+          <button type="button" class="check-tab" role="tab" data-check="counterbalance" aria-selected="true">Counterbalancing (균형배치)</button>
+          <button type="button" class="check-tab" role="tab" data-check="pseudorand" aria-selected="false">Pseudorandomization (의사무작위화)</button>
           <button type="button" class="check-tab" role="tab" data-check="logging" aria-selected="false">데이터 로깅 컬럼</button>
         </div>
         <div id="checkBody"></div>
@@ -1254,7 +1254,7 @@
       title: 'Stroop 과제',
       fnRefs: ['OpenWindow', 'TextSize', 'DrawLines', 'DrawFormattedText', 'Flip', 'KbName', 'RestrictKeysForKbCheck', 'KbCheck', 'GetSecs'],
       stages: [
-        { id: 'fix',  name: '응시점 (Fixation)', duration: () => 500 },
+        { id: 'fix',  name: 'Fixation (+)', duration: () => 500 },
         { id: 'stim', name: '단어 자극 & 반응',   duration: (p) => p.maxRespMs },
         { id: 'fb',   name: '피드백 (Feedback)',  duration: () => 600 },
         { id: 'iti',  name: '시행 간격 (ITI)',    duration: () => 500 }
@@ -1269,7 +1269,7 @@
 
         if (stageIdx === 0) {
           return commented ? [
-            { t: `% [Stage 1] 화면 초기화 & 중앙 응시점(Fixation) 제시`, hl: true },
+            { t: `% [Stage 1] 화면 초기화 & 중앙 응시점 (Fixation) 제시`, hl: true },
             { t: `KbName('UnifyKeyNames');  % OS별 키 이름을 macOS 표준으로 통일` },
             { t: `respKeys = [KbName('r') KbName('b') KbName('g') KbName('y') KbName('ESCAPE')];` },
             { t: `RestrictKeysForKbCheck(respKeys);  % 불필요한 키·노트북 stuck key 차단` },
@@ -1279,7 +1279,7 @@
             { t: `Screen('BlendFunction', w, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  % 선 스무딩 필수` },
             { t: `crossXY = [-14 14 0 0; 0 0 -14 14];  % 2행x4열(수평선 1개 + 수직선 1개)`, hl: true },
             { t: `Screen('DrawLines', w, crossXY, 3, [255 255 255], [xCenter yCenter], 2);`, hl: true },
-            { t: `vblFix = Screen('Flip', w);  % 수직 귀선에 동기화해 응시점 제시`, hl: true }
+            { t: `vblFix = Screen('Flip', w);  % VBL에 동기화해 응시점 (Fixation) 제시`, hl: true }
           ] : [
             { t: `KbName('UnifyKeyNames');` },
             { t: `RestrictKeysForKbCheck([KbName('r') KbName('b') KbName('g') KbName('y') KbName('ESCAPE')]);` },
@@ -1297,7 +1297,7 @@
             { t: `% [Stage 2] Stroop 자극 제시 (${condStr}: 단어='${wItem.word}', 잉크=${cItem.label})`, hl: true },
             { t: `Screen('TextSize', w, ${fz});  % 현재 슬라이더 글자 크기 적용`, hl: true },
             { t: `DrawFormattedText(w, '${wItem.word}', 'center', 'center', ${cItem.rgb});`, hl: true },
-            { t: `% 응시점 0.5초 후 다음 수직 귀선에 정확히 자극 제시 (0.5*ifi 여유)`, hl: true },
+            { t: `% 응시점 (Fixation) 0.5초 후 다음 VBL에 정확히 자극 제시 (0.5*ifi 여유)`, hl: true },
             { t: `fixFrames = round(0.500 / ifi);` },
             { t: `[~, stimOnset] = Screen('Flip', w, vblFix + (fixFrames - 0.5) * ifi);`, hl: true },
             { t: `` },
@@ -1376,7 +1376,7 @@
       },
       whyByStage: [
         [
-          { code: "Screen('DrawLines', w, crossXY, 3, 255, [xCenter yCenter], 2)", desc: '선분 2개(수평·수직)를 2×4 행렬 한 번으로 전달하고 center를 화면 중심으로 지정해 응시점을 깔끔하게 그립니다. smooth=2를 쓰려면 BlendFunction이 먼저 켜져 있어야 합니다.' },
+          { code: "Screen('DrawLines', w, crossXY, 3, 255, [xCenter yCenter], 2)", desc: '선분 2개(수평·수직)를 2×4 행렬 한 번으로 전달하고 center를 화면 중심으로 지정해 응시점 (Fixation)을 깔끔하게 그립니다. smooth=2를 쓰려면 BlendFunction이 먼저 켜져 있어야 합니다.' },
           { code: 'RestrictKeysForKbCheck(respKeys)', desc: '반응 키(R/B/G/Y)와 ESC만 검사하도록 제한해, 노트북 특수 키의 stuck key 오작동을 막고 macOS에서 KbCheck 속도를 높입니다.' }
         ],
         [
@@ -1400,7 +1400,7 @@
       checklist: {
         counterbalance: [
           '<strong>4 단어 × 4 잉크색 = 16셀 설계</strong>: 완전 교차 시 일치(4셀, 25%) 대 불일치(12셀, 75%)로 비율이 치우칩니다. <strong>50% 일치 / 50% 불일치</strong>를 맞추려면 일치 4셀을 각 3회씩 반복(12시행) + 불일치 12셀 각 1회(12시행) = 24시행/블록으로 균형을 맞춥니다.',
-          '<strong>반응 키 매핑 균형배치</strong>: 참가자 간에 손가락-색상 매핑(예: D-F-J-K에 빨-파-초-노 배정)을 라틴 방격(Latin square)으로 균형배치해 우세손 편향을 통제합니다.',
+          '<strong>반응 키 매핑 Counterbalancing (균형배치)</strong>: 참가자 간에 손가락-색상 매핑(예: D-F-J-K에 빨-파-초-노 배정)을 라틴 방격(Latin square)으로 Counterbalancing해 우세손 편향을 통제합니다.',
           '<strong>연습 블록 분리</strong>: 색상-키 위치 학습용 중립 자극(예: "XXXX" 16시행)을 본 실험 전에 배치해 키 위치 암기 효과를 제거합니다.'
         ],
         pseudorand: [
@@ -1420,7 +1420,7 @@
       title: 'Posner 단서 과제',
       fnRefs: ['OpenWindow', 'FrameRect', 'FillRect', 'DrawLines', 'Flip', 'GetFlipInterval', 'KbCheck', 'RestrictKeysForKbCheck'],
       stages: [
-        { id: 'fix',    name: '응시점 & 박스',     duration: () => 500 },
+        { id: 'fix',    name: 'Fixation (+) & 박스',     duration: () => 500 },
         { id: 'cue',    name: '공간 단서 + SOA',   duration: (p) => p.soaMs },
         { id: 'target', name: '표적 제시 & 반응',  duration: () => 1500 },
         { id: 'fb',     name: '피드백 & ITI',      duration: () => 700 }
@@ -1437,8 +1437,8 @@
 
         if (stageIdx === 0) {
           return commented ? [
-            { t: `% [Stage 1] 좌/우 주변 위치 박스(FrameRect) + 중앙 응시점 배치`, hl: true },
-            { t: `boxSize = 96;  ecc = ${ecc};  % 중심에서 좌우 이심률(${ecc} px)`, hl: true },
+            { t: `% [Stage 1] 좌/우 주변 위치 박스(FrameRect) + 중앙 응시점 (Fixation) 배치`, hl: true },
+            { t: `boxSize = 96;  ecc = ${ecc};  % 중심에서 좌우 Eccentricity (${ecc} px)`, hl: true },
             { t: `baseBox = [0 0 boxSize boxSize];` },
             { t: `leftBox  = CenterRectOnPointd(baseBox, xCenter - ecc, yCenter);` },
             { t: `rightBox = CenterRectOnPointd(baseBox, xCenter + ecc, yCenter);` },
@@ -1556,7 +1556,7 @@
         ]
       ],
       traps: [
-        { title: '1. SOA를 WaitSecs(0.2) + Flip()으로 구현하는 함정', desc: 'WaitSecs는 모니터 수직 귀선과 동기화되지 않으므로, 대기 직후 Flip을 부르면 다음 귀선까지 0~16.7ms 랜덤 지연이 덧붙어 SOA가 흔들립니다.', fix: '해결: 반드시 vblCue + (round(soaSec / ifi) - 0.5) * ifi를 Screen(\'Flip\')의 when 인자에 직접 넘기세요.' },
+        { title: '1. SOA를 WaitSecs(0.2) + Flip()으로 구현하는 함정', desc: 'WaitSecs는 모니터 VBL과 동기화되지 않으므로, 대기 직후 Flip을 부르면 다음 VBL까지 0~16.7ms 랜덤 지연이 덧붙어 SOA가 흔들립니다.', fix: '해결: 반드시 vblCue + (round(soaSec / ifi) - 0.5) * ifi를 Screen(\'Flip\')의 when 인자에 직접 넘기세요.' },
         { title: '2. 단서 제시 전 성급한 예측 반응(Anticipatory Response) 미처리', desc: '참가자가 표적이 뜨기 전 단서만 보고 키를 누르면, 표적 루프 진입 직후 눌린 상태가 감지되어 RT가 0~5ms로 잘못 기록됩니다.', fix: '해결: SOA 동안 키 눌림이 감지되면 "너무 빨랐습니다(False Alarm)" 피드백을 주고 해당 시행을 재시행(recycle)하세요.' },
         { title: '3. 외인성 단서에서 100% 또는 50% 타당도 혼동', desc: '외인성(주변 플래시) 비예측 단서는 보통 50% 타당도로 순수 반사적 주의 이동을 보며, 80% 타당도는 내인성 기대 효과와 혼합됩니다.', fix: '해결: 연구 가설(반사적 주의 vs 자발적 주의)에 맞춰 타당도 비율(50% vs 80%)과 중립(Neutral) 단서 조건을 명시적으로 설계하세요.' }
       ],
@@ -1564,7 +1564,7 @@
         counterbalance: [
           '<strong>타당도 × 방향 × SOA 완전 교차</strong>: 예) 80% Valid / 20% Invalid 비율일 때, 좌·우 단서 각 50%, 좌·우 표적 각 50%, 각 SOA 수준(예: 100, 250, 500ms)마다 동일한 타당도 비율을 유지합니다.',
           '<strong>Catch Trials (표적 미제시 시행, 10~15%)</strong>: 단순 탐지 과제(Space바 누르기)에서는 표적이 안 나오는 시행을 섞어야 예측 누르기를 막을 수 있습니다. 좌/우 변별 과제에서는 오답률로 통제합니다.',
-          '<strong>안구운동 통제</strong>: 이심률(eccentricity)을 시야각(visual angle) 4~8°로 통일하고, 참가자에게 중앙 응시점 고정을 반복 안내합니다.'
+          '<strong>안구운동 통제</strong>: Eccentricity (중심 거리)를 시야각(visual angle) 4~8°로 통일하고, 참가자에게 중앙 응시점 (Fixation) 주시를 반복 안내합니다.'
         ],
         pseudorand: [
           '<strong>단서/표적 위치 연속 제한</strong>: 동일 방향(왼쪽/오른쪽) 표적이 4회 이상 연속 나오지 않도록 제한해 반응 편향을 줄입니다.',
@@ -1582,7 +1582,7 @@
       title: 'Visual Search (L/T)',
       fnRefs: ['OpenWindow', 'MakeTexture', 'DrawTextures', 'FillRect', 'DrawLines', 'Flip', 'KbCheck', 'GetSecs'],
       stages: [
-        { id: 'fix',   name: '응시점 (Fixation)',      duration: () => 500 },
+        { id: 'fix',   name: 'Fixation (+)',      duration: () => 500 },
         { id: 'array', name: 'L/T 탐색 배열 (16개)',    duration: () => 4000 },
         { id: 'fb',    name: '표적 위치 확인 & 피드백', duration: () => 750 },
         { id: 'iti',   name: '시행 간격 (ITI)',        duration: () => 500 }
@@ -1686,13 +1686,13 @@
         ]
       ],
       traps: [
-        { title: '1. 시행 루프 안에서 매번 Screen(\'MakeTexture\') 생성', desc: 'L과 T 이미지를 매 시행마다 MakeTexture로 새로 만들고 Close하지 않으면 수백 시행 뒤 비디오 메모리가 고갈되어 프레임 드롭이나 크래시가 납니다.', fix: '해결: 실험 시작 전 흰색 전경+투명 배경(RGBA)으로 texL, texT 2개만 만든 뒤 DrawTextures의 modulateColor로 White/Black 맥락 색상을 바꾸세요.' },
+        { title: '1. 시행 루프 안에서 매번 Screen(\'MakeTexture\') 생성', desc: 'L과 T 이미지를 매 시행마다 MakeTexture로 새로 만들고 Close하지 않으면 수백 시행 뒤 GPU 메모리 (VRAM)가 고갈되어 프레임 드롭이나 크래시가 납니다.', fix: '해결: 실험 시작 전 흰색 전경+투명 배경(RGBA)으로 texL, texT 2개만 만든 뒤 DrawTextures의 modulateColor로 White/Black 맥락 색상을 바꾸세요.' },
         { title: '2. 지터(Jitter)가 셀 여백을 초과해 자극이 겹치는 버그', desc: '셀 크기가 36px이고 자극 크기가 26px이면 최대 안전 지터는 ±5px 미만입니다. 지터를 ±14px로 키우면 인접 셀의 L과 T가 서로 겹쳐 판독이 불가능해집니다.', fix: '해결: maxJitter = floor((cellSize - stimSize) / 2) - 2 공식으로 겹침 방지 상한을 계산하세요.' },
         { title: '3. DrawTextures 인자 차원 불일치 오류', desc: 'docs/Screen/DrawTextures.md에 명시된 대로 dstRects는 반드시 4행×N열, angles와 texPtrs는 길이 N 벡터여야 합니다. 전치(transpose)를 빼먹으면 N×4가 되어 즉시 에러가 납니다.', fix: '해결: CenterRectOnPointd 결과(N×4)에 반드시 전치(\')를 붙여 4×N으로 넘기세요.' }
       ],
       checklist: {
         counterbalance: [
-          '<strong>맥락 × Rich 사분면 매핑 참가자 간 균형배치</strong>: 참가자 A는 Black=Q1 / White=Q4, 참가자 B는 Black=Q2 / White=Q3 식으로 대각 사분면을 라틴 방격 배정해 시야 편향(좌상단 우세)을 제거합니다.',
+          '<strong>맥락 × Rich 사분면 매핑 참가자 간 Counterbalancing (균형배치)</strong>: 참가자 A는 Black=Q1 / White=Q4, 참가자 B는 Black=Q2 / White=Q3 식으로 대각 사분면을 라틴 방격 배정해 시야 편향(좌상단 우세)을 제거합니다.',
           '<strong>L 방해자극 사분면 균등 분배</strong>: 표적 T는 Rich 50%로 치우치더라도, 전체 16개 항목(T+L)의 사분면 밀도는 각 사분면 4개씩(4-4-4-4) 균일하게 맞춰 저수준 밀도 단서를 차단합니다.',
           '<strong>T 방향 비율 균일화</strong>: T의 회전 각도(0°, 90°, 180°, 270° 또는 좌/우 90°/270°)는 Rich와 Sparse 조건 모두에서 정확히 동수로 배정합니다.'
         ],
@@ -2113,7 +2113,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.65)';
       ctx.font = '500 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Fixation (500 ms) — 중앙에 시선 고정', cx, cy + 44);
+      ctx.fillText('Fixation (+) · 500 ms — 중앙 응시', cx, cy + 44);
     } else if (state.stageIdx === 1) {
       ctx.save();
       ctx.font = `800 ${p.fontSize}px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
@@ -2212,7 +2212,7 @@
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`Fixation (500 ms) · 이심률 ±${ecc} px`, cx, LOGICAL_H - 26);
+      ctx.fillText(`Fixation (+) · 500 ms · Eccentricity ±${ecc} px`, cx, LOGICAL_H - 26);
     } else if (state.stageIdx === 1) {
       const cueActive = state.stageElapsedMs <= Math.min(100, p.soaMs);
       if (p.cueType === 'peripheral') {
@@ -2560,7 +2560,7 @@
       els.controlsContainer.innerHTML = `
         <div class="ctrl-item full">
           <div class="ctrl-label-row">
-            <label for="slPosnerSOA">Cue–Target SOA (프레임 동기 예약)</label>
+            <label for="slPosnerSOA">Cue–Target SOA (VBL Flip 예약)</label>
             <span class="ctrl-val" data-val-for="posner.soaMs">${p.soaMs} ms (${soaFrames} frames @ 60Hz)</span>
           </div>
           <input id="slPosnerSOA" type="range" min="50" max="800" step="17" value="${p.soaMs}" data-range="posner.soaMs" />
@@ -2582,7 +2582,7 @@
           </div>
         </div>
         <div class="ctrl-item full">
-          <div class="ctrl-label-row"><label for="slPosnerEcc">주변 박스 이심률 (Eccentricity)</label><span class="ctrl-val" data-val-for="posner.eccentricity">±${p.eccentricity} px</span></div>
+          <div class="ctrl-label-row"><label for="slPosnerEcc">주변 박스 Eccentricity (중심 거리)</label><span class="ctrl-val" data-val-for="posner.eccentricity">±${p.eccentricity} px</span></div>
           <input id="slPosnerEcc" type="range" min="115" max="230" step="5" value="${p.eccentricity}" data-range="posner.eccentricity" />
         </div>
       `;

@@ -851,7 +851,7 @@
         <summary>1. 간단하게 보기</summary>
         <div class="nav-menu">
           <a href="./index.html#quickstart">1분 Quickstart 뼈대</a>
-          <a href="./index.html#lego">1시행 레고 5단계</a>
+          <a href="./index.html#lego">1시행 핵심 5단계</a>
           <a href="./index.html#ontology">목적별 온톨로지</a>
           <a href="./index.html#sim">대표 과제 1시행 체험</a>
         </div>
@@ -900,7 +900,7 @@
             PTB-3 온톨로지 맵
             <span class="atlas-version-pill" id="atlas-stats-pill">90 노드 · 753 연결</span>
           </h1>
-          <p class="atlas-subtitle">실제 Psychtoolbox-3 온톨로지 데이터 기반 — 목적(6) · 개념(13) · 함수(60) · 함정(11) 및 PsychDemos 공출현 탐색</p>
+          <p class="atlas-subtitle">실제 Psychtoolbox-3 온톨로지 데이터 기반 — 목적(6) · 개념(13) · 함수(60) · 함정(11) 및 PsychDemos 함께 쓰임 (Co-occurrence) 탐색</p>
         </div>
       </div>
 
@@ -1068,10 +1068,10 @@
   const EDGE_FILTERS = [
     { id: 'all',                label: '전체',                  color: '#2563eb' },
     { id: 'requires',           label: '선행 필수 requires',     color: '#d97706' },
-    { id: 'paired_with',        label: '짝꿍 paired_with',      color: '#2563eb' },
+    { id: 'paired_with',        label: '함께 쓰는 함수 paired_with',      color: '#2563eb' },
     { id: 'alternative_to',     label: '대체 alternative_to',   color: '#7c3aed' },
     { id: 'causes_pitfall',     label: '실수 causes_pitfall',   color: '#dc2626' },
-    { id: 'co_occurs_in_demos', label: 'PsychDemos 공출현',     color: '#0d9488' },
+    { id: 'co_occurs_in_demos', label: 'PsychDemos 함께 쓰임 (Co-occurrence)',     color: '#0d9488' },
     { id: 'belongs_to_goal',    label: '목적 소속 belongs_to_goal', color: '#0891b2' },
     { id: 'illustrates_concept',label: '개념 예시 illustrates_concept', color: '#65a30d' },
     { id: 'see_also',           label: '관련 함수 see_also',    color: '#64748b' }
@@ -1185,9 +1185,9 @@
       steps: [
         { id: 'fn:PsychDefaultSetup', why: '1단계: OpenGL 확인과 OS 독립 키 이름(UnifyKeyNames)을 한 줄로 초기화합니다.' },
         { id: 'fn:Screen:Screens',    why: '2단계: 사용 가능한 디스플레이 목록을 조회해 자극용 모니터를 고릅니다.' },
-        { id: 'fn:Screen:OpenWindow', why: '3단계: 온스크린 창을 열고 창 핸들(win)과 화면 크기(rect)를 받습니다.' },
+        { id: 'fn:Screen:OpenWindow', why: '3단계: Onscreen 창 (Onscreen Window)을 열고 창 핸들(win)과 화면 크기(rect)를 받습니다.' },
         { id: 'fn:DrawFormattedText', why: '4단계: 백버퍼 중앙에 지시문이나 안내 텍스트를 그립니다.' },
-        { id: 'fn:Screen:Flip',       why: '5단계: 백버퍼를 수직 귀선(VBL)에 맞춰 실제 화면에 송출합니다.' },
+        { id: 'fn:Screen:Flip',       why: '5단계: 백버퍼를 VBL (Vertical Blank)에 맞춰 화면에 Flip합니다.' },
         { id: 'fn:KbStrokeWait',      why: '6단계: 이전 키 잔존 없이 새 키가 눌렸다 떼어질 때까지 안전하게 기다립니다.' },
         { id: 'fn:sca',               why: '7단계: 열린 창·커서·CLUT를 한 번에 복구하며 실험을 종료합니다.' }
       ]
@@ -1195,12 +1195,12 @@
     {
       id: 'visual',
       label: '시각자극 경로',
-      desc: '좌표 중앙 배치 → 알파 블렌딩 → 고정점·텍스처 렌더링 7단계',
+      desc: '좌표 중앙 배치 → 알파 블렌딩 → 응시점 (Fixation)·텍스처 렌더링 7단계',
       steps: [
         { id: 'fn:Screen:OpenWindow',    why: '1단계: 중간 회색 배경으로 자극 창을 엽니다.' },
         { id: 'fn:RectCenter',           why: '2단계: 창 영역에서 화면 정중앙 좌표(cx, cy)를 구합니다.' },
         { id: 'fn:Screen:BlendFunction', why: '3단계: 알파 블렌딩을 켜서 선 안티앨리어싱과 투명 PNG 합성을 활성화합니다.' },
-        { id: 'fn:Screen:DrawLines',     why: '4단계: 중앙 좌표에 십자 고정점(+)을 그립니다.' },
+        { id: 'fn:Screen:DrawLines',     why: '4단계: 중앙 좌표에 십자 응시점 (Fixation)을 그립니다.' },
         { id: 'fn:Screen:MakeTexture',   why: '5단계: 시행 루프 밖에서 이미지·격자 행렬을 GPU 텍스처로 올려 둡니다.' },
         { id: 'fn:Screen:DrawTexture',   why: '6단계: 텍스처를 원하는 위치·회전각으로 백버퍼에 빠르게 그립니다.' },
         { id: 'fn:Screen:Flip',          why: '7단계: 완성된 프레임을 다음 VBL 경계에 맞춰 찢어짐 없이 제시합니다.' }
@@ -1211,7 +1211,7 @@
       label: '반응시간 측정 경로',
       desc: '프레임 간격·우선순위 → 키 제한 → VBL 기준 RT 측정 8단계',
       steps: [
-        { id: 'fn:Screen:GetFlipInterval', why: '1단계: 실제 1프레임 간격(IFI)을 측정해 반 프레임 여유 예약에 씁니다.' },
+        { id: 'fn:Screen:GetFlipInterval', why: '1단계: 실제 1프레임 간격(IFI)을 측정해 0.5 프레임 (0.5 * ifi) 여유 예약에 씁니다.' },
         { id: 'fn:Priority',               why: '2단계: 실시간 우선순위를 높여 OS 백그라운드 지연을 줄입니다.' },
         { id: 'fn:KbName',                 why: '3단계: OS 독립 키코드를 미리 구해 루프 안의 문자열 변환을 피합니다.' },
         { id: 'fn:RestrictKeysForKbCheck', why: '4단계: 허용 반응 키와 ESC만 감지하도록 제한해 오입력을 차단합니다.' },
@@ -2148,8 +2148,8 @@
     } else if (state.edgeType === 'co_occurs_in_demos') {
       const total = RAW.stats.edges_by_type.co_occurs_in_demos;
       statusCountEl.textContent = focusId && NODE_MAP[focusId]?.type === 'function'
-        ? `[PsychDemos 공출현] ${NODE_MAP[focusId].title}의 공출현 ${drawnCooccur.length}개 표시 (전체 ${total}개)`
-        : `[PsychDemos 공출현] 전체 ${total}개 중 상위 강한 연결 ${drawnCooccur.length}개 표시 — 함수를 클릭하면 해당 공출현 전체를 봅니다.`;
+        ? `[PsychDemos 함께 쓰임] ${NODE_MAP[focusId].title}와 함께 쓰인 함수 ${drawnCooccur.length}개 표시 (전체 ${total}개)`
+        : `[PsychDemos 함께 쓰임] 전체 ${total}개 중 상위 강한 연결 ${drawnCooccur.length}개 표시 — 함수를 클릭하면 함께 쓰인 전체 함수를 봅니다.`;
     } else if (state.edgeType !== 'all') {
       const ef = EDGE_FILTERS.find(x => x.id === state.edgeType);
       const cnt = RAW.stats.edges_by_type[state.edgeType] || 0;
@@ -2316,7 +2316,7 @@
 
       ${pairedEdges.length ? `
         <div class="ins-section">
-          <h3>함께 쓰는 짝꿍 (paired_with) <span>${pairedEdges.length}</span></h3>
+          <h3>함께 쓰는 함수 (paired_with) <span>${pairedEdges.length}</span></h3>
           <div class="rel-list" id="ins-paired"></div>
         </div>
       ` : ''}
@@ -2337,7 +2337,7 @@
 
       ${cooccurEdges.length ? `
         <div class="ins-section">
-          <h3>PsychDemos 실제 공출현 <span>${cooccurEdges.length}개 함수</span></h3>
+          <h3>PsychDemos 함께 쓰임 (Co-occurrence) <span>${cooccurEdges.length}개 함수</span></h3>
           <div class="co-list" id="ins-cooccur"></div>
         </div>
       ` : ''}
@@ -2425,7 +2425,7 @@
     }
 
     populateRelList('#ins-requires', requiresEdges, (isOut) => isOut ? '먼저 필요' : '후행 의존');
-    populateRelList('#ins-paired',   pairedEdges,   () => '짝꿍');
+    populateRelList('#ins-paired',   pairedEdges,   () => '함께 쓰임');
     populateRelList('#ins-alt',      altEdges,      (isOut) => isOut ? '대안 →' : '← 대체 대상');
     populateRelList('#ins-pitfalls', pitfallEdges,  (isOut, peer) => isOut ? (peer.severity === 'high' ? '고위험' : '주의') : '유발 함수');
 
@@ -2446,7 +2446,7 @@
         const cnt = document.createElement('span');
         cnt.className = 'co-count';
         const wStr = typeof e.weight === 'number' ? ` · w=${e.weight.toFixed(2)}` : '';
-        cnt.textContent = `${e.count}편 공출현${wStr}`;
+        cnt.textContent = `${e.count}편 함께 쓰임${wStr}`;
         head.appendChild(cnt);
         card.appendChild(head);
 
@@ -2474,7 +2474,7 @@
         moreBtn.className = 'atlas-btn';
         moreBtn.textContent = state.showAllCooccur
           ? '상위 8개만 접기'
-          : `나머지 ${cooccurEdges.length - 8}개 공출현 함수 더 보기`;
+          : `나머지 ${cooccurEdges.length - 8}개 함께 쓰인 함수 더 보기`;
         moreBtn.addEventListener('click', () => {
           state.showAllCooccur = !state.showAllCooccur;
           renderInspector();

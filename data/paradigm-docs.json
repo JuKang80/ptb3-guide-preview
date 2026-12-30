@@ -3,28 +3,28 @@
     "name": "Screen('OpenWindow')",
     "source": "docs/Screen/OpenWindow.md",
     "sig": "[w, rect] = Screen('OpenWindow', screenNumber [, color] [, rect]);",
-    "summary": "온스크린 실험 창을 엽니다. 0번이 메뉴바가 있는 메인 화면이며, 좌표 원점 (0, 0)은 화면 왼쪽 위입니다. 창을 여닫는 데 1~3초(불안정 시 최대 15초)가 걸리므로 시행마다 열지 말고 실험 시작에 딱 한 번만 열어야 합니다.",
+    "summary": "Onscreen 창 (Onscreen Window)을 엽니다. 0번이 메뉴바가 있는 메인 화면이며, 좌표 원점 (0, 0)은 화면 왼쪽 위입니다. 창을 여닫는 데 1~3초(불안정 시 최대 15초)가 걸리므로 시행마다 열지 말고 실험 시작에 딱 한 번만 열어야 합니다.",
     "caution": "rect를 지정한 부분 창 모드는 디버깅에만 편하며 자극 시작 시점 타이밍과 타임스탬프 정확도를 해치므로, 본 실험에서는 반드시 전체화면으로 엽니다."
   },
   "Flip": {
     "name": "Screen('Flip')",
     "source": "docs/Screen/Flip.md",
     "sig": "[VBLTimestamp, StimulusOnsetTime, FlipTimestamp, Missed] = Screen('Flip', w [, when] [, dontclear]);",
-    "summary": "백버퍼에 그린 자극을 모니터 수직 귀선(vertical retrace)에 동기화해 화면에 제시하고, 완료 타임스탬프(VBLTimestamp, StimulusOnsetTime)를 반환합니다. when > 0이면 그 시각 이후 첫 귀선 경계에 Flip합니다.",
+    "summary": "백버퍼에 그린 자극을 모니터 VBL (Vertical Blank)에 동기화해 화면에 제시하고, 완료 타임스탬프(VBLTimestamp, StimulusOnsetTime)를 반환합니다. when > 0이면 그 시각 이후 첫 VBL 경계에 Flip합니다.",
     "caution": "dontclear 기본값(0)은 Flip 뒤 버퍼를 배경색으로 지웁니다. 정확한 프레임 예약을 위해 vbl + (nFrames - 0.5) * ifi 패턴을 사용하세요."
   },
   "GetFlipInterval": {
     "name": "Screen('GetFlipInterval')",
     "source": "docs/Screen/GetFlipInterval.md",
     "sig": "[ifi, nrValidSamples, stddev] = Screen('GetFlipInterval', w);",
-    "summary": "온스크린 창의 모니터 Flip 간격(IFI, 초 단위)을 1ms 미만 정밀도로 반환합니다. OpenWindow 시 최소 50개 표본(목표 표준편차 < 100us)으로 자동 보정된 캐시 값을 즉시 돌려줍니다.",
+    "summary": "Onscreen 창의 모니터 Flip 간격(IFI, 초 단위)을 1ms 미만 정밀도로 반환합니다. OpenWindow 시 최소 50개 표본(목표 표준편차 < 100us)으로 자동 보정된 캐시 값을 즉시 돌려줍니다.",
     "caution": "고배율 안티앨리어싱이나 프레임 순차 스테레오 모드에서는 Flip 간격이 주사율 역수의 2배가 될 수 있습니다."
   },
   "DrawLines": {
     "name": "Screen('DrawLines')",
     "source": "docs/Screen/DrawLines.md",
     "sig": "Screen('DrawLines', w, xy [, width] [, colors] [, center] [, smooth]);",
-    "summary": "2행 × 2N열 행렬 xy의 연속된 열 쌍(시작점·끝점)으로 여러 선분을 한 번에 빠르게 그립니다. 모든 좌표는 center(기본 [0 0]) 기준 상대 좌표이므로 응시점(+) 그리기에 최적입니다.",
+    "summary": "2행 × 2N열 행렬 xy의 연속된 열 쌍(시작점·끝점)으로 여러 선분을 한 번에 빠르게 그립니다. 모든 좌표는 center(기본 [0 0]) 기준 상대 좌표이므로 응시점 (Fixation) 그리기에 최적입니다.",
     "caution": "smooth를 1(안티앨리어싱) 또는 2(고품질)로 켜려면 반드시 Screen('BlendFunction')으로 알파 블렌딩을 먼저 활성화해야 합니다."
   },
   "BlendFunction": {
@@ -101,7 +101,7 @@
     "name": "GetSecs",
     "source": "docs/PsychBasic/GetSecs.md",
     "sig": "t = GetSecs;",
-    "summary": "운영체제 최고 정밀도 실시간 시계(macOS mach_absolute_time, Windows QueryPerformanceCounter, Linux gettimeofday)로 현재 시각을 초 단위로 반환합니다.",
+    "summary": "운영체제 최고 정밀도 시스템 고해상도 타이머 (Realtime Clock, macOS mach_absolute_time, Windows QueryPerformanceCounter, Linux gettimeofday)로 현재 시각을 초 단위로 반환합니다.",
     "caution": "MEX 함수를 처음 호출할 때 디스크 로딩으로 수백 ms가 걸릴 수 있으므로, 본 시행 전에 GetSecs·KbCheck·WaitSecs를 미리 한 번씩 워밍업 호출해 두세요."
   },
   "WaitSecs": {
