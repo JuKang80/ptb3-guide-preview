@@ -3,212 +3,31 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
 <title>PTB-3 인지실험 입문 가이드북</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./assets/theme.css" />
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
-  :root {
-    --paper: #faf9f6;
-    --surface: #ffffff;
-    --subtle: #f2f0ea;
-    --ink: #18181b;
-    --ink-2: #52525b;
-    --ink-3: #71717a;
-    --line: #e4e2dc;
-    --accent: #1d4ed8;
-    --accent-soft: #eff4ff;
-    --accent-ink: #ffffff;
-    --danger: #b91c1c;
-    --danger-soft: #fef2f2;
-    --ok: #15803d;
-    --ok-soft: #f0fdf4;
-    --code-bg: #f4f3ef;
-    --radius: 10px;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #0f1115;
-      --surface: #161920;
-      --subtle: #1d212b;
-      --ink: #f4f4f5;
-      --ink-2: #a1a1aa;
-      --ink-3: #71717a;
-      --line: #272b36;
-      --accent: #60a5fa;
-      --accent-soft: #172554;
-      --accent-ink: #0b1120;
-      --danger: #f87171;
-      --danger-soft: #2a1416;
-      --ok: #4ade80;
-      --ok-soft: #0f2419;
-      --code-bg: #12151c;
-    }
-  }
-  html { scroll-behavior: smooth; }
   body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--sans);
     font-size: 15.5px;
     line-height: 1.7;
-    -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: var(--accent-soft); color: var(--accent); }
-  a { color: var(--accent); text-underline-offset: 3px; }
-  button { font-family: inherit; }
 
-  /* Sticky minimal navigation */
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav-inner {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .brand {
-    font-weight: 700;
-    font-size: 14.5px;
+  /* Compatibility notice */
+  .compat-banner {
+    margin: 0 0 28px;
+    padding: 13px 16px;
+    border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--line));
+    border-radius: var(--radius);
+    background: var(--warn-soft);
     color: var(--ink);
-    text-decoration: none;
-    letter-spacing: -0.02em;
-  }
-  .nav-links {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
     font-size: 13.5px;
+    line-height: 1.6;
   }
-  .nav-links a {
-    color: var(--ink-2);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .nav-links a:hover { color: var(--ink); }
-  .nav-groups {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    align-items: center;
-    font-size: 13.5px;
-  }
-  details.nav-dd {
-    position: relative;
-  }
-  details.nav-dd summary {
-    list-style: none;
-    cursor: pointer;
-    color: var(--ink-2);
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 999px;
-    transition: background 0.15s, color 0.15s;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  details.nav-dd summary::-webkit-details-marker { display: none; }
-  details.nav-dd summary::after { content: "▾"; font-size: 11px; opacity: 0.7; }
-  details.nav-dd[open] summary, details.nav-dd summary:hover {
-    color: var(--ink);
-    background: var(--subtle);
-  }
-  .nav-menu {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
-    min-width: 210px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 6px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.14);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    z-index: 40;
-  }
-  .nav-menu a {
-    display: block;
-    padding: 7px 10px;
-    border-radius: 7px;
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .nav-menu a:hover {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
+  .compat-banner strong { color: var(--warn); }
+  .compat-banner a { font-weight: 600; white-space: nowrap; }
 
-
-  /* Global trust banner */
-  .trust-banner {
-    background: var(--subtle);
-    border-bottom: 1px solid var(--line);
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-  .trust-banner-inner {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 8px 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .trust-dot {
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: 50%;
-    background: #b45309;
-    flex: 0 0 auto;
-  }
-  @media (prefers-color-scheme: dark) {
-    .trust-dot { background: #fbbf24; }
-  }
-
-  /* Concise verification status badge */
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.4;
-    border: 1px solid color-mix(in srgb, #b45309 35%, var(--line));
-    background: color-mix(in srgb, #f59e0b 12%, var(--surface));
-    color: #92400e;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-  @media (prefers-color-scheme: dark) {
-    .status-badge {
-      border-color: color-mix(in srgb, #fbbf24 35%, var(--line));
-      background: color-mix(in srgb, #fbbf24 14%, var(--surface));
-      color: #fde68a;
-    }
-  }
-
-  /* Chapter heading row with inline badge */
+  /* Chapter heading row */
   .chapter-head {
     display: flex;
     align-items: center;
@@ -232,6 +51,7 @@
     color: var(--ink-2);
   }
   .qs-prereq strong { color: var(--ink); font-weight: 700; }
+  .qs-prereq code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
   .qs-output {
     margin-top: 14px;
     padding-top: 14px;
@@ -294,17 +114,18 @@
   main {
     max-width: 780px;
     margin: 0 auto;
-    padding: 48px 20px 80px;
+    padding: 44px 20px 80px;
   }
   header.hero {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
   header.hero h1 {
     margin: 0 0 14px;
     font-size: clamp(26px, 4vw, 36px);
-    line-height: 1.25;
+    line-height: 1.24;
     letter-spacing: -0.03em;
     font-weight: 800;
+    text-wrap: balance;
   }
   header.hero p {
     margin: 0;
@@ -785,7 +606,7 @@
 </head>
 <body>
 
-<nav class="nav" aria-label="섹션 이동">
+<nav class="nav nav--editorial" aria-label="섹션 이동">
   <div class="nav-inner">
     <a class="brand" href="#">PTB-3 인지실험 입문</a>
     <div class="nav-groups">
@@ -824,7 +645,7 @@
     <h1>함수 외우기 전에,<br />실험 1시행의 흐름부터 잡습니다.</h1>
     <p>Psychtoolbox-3(PTB-3)를 처음 여는 인지심리학 입문자를 위한 가이드입니다. 복잡한 옵션은 덜어내고, 실제로 실험 하나를 완성하는 데 꼭 필요한 흐름과 함수 관계만 순서대로 정리했습니다.</p>
   </header>
-  <aside class="compat-banner" role="note" style="margin:0 auto 24px;max-width:880px;padding:12px 16px;border:1px solid #d97706;border-radius:10px;background:#fffbeb;color:#92400e;font-size:14px;line-height:1.6">
+  <aside class="compat-banner" role="note">
     <strong>시작 전에 확인하세요.</strong> 공식 안내 기준으로 macOS 26 Tahoe와 macOS 27 Golden Gate는 운영체제 버그로 Psychtoolbox 사용이 권장되지 않아요. 또 Psychtoolbox 3.0.20 이후 버전은 macOS·Windows(및 Linux MATLAB)에서 첫 사용 후 14일 무료 체험이 끝나면 유료 라이선스 키가 필요해요.
     <a href="https://psychtoolbox.org/news.html" target="_blank" rel="noopener">공식 안내 보기 ↗</a>
   </aside>
@@ -865,7 +686,7 @@
   <!-- Quickstart: 1-minute runnable 22-line skeleton -->
   <section class="chapter" id="quickstart">
     <div class="chapter-head">
-      <h2>1분 Quickstart — 복사해서 바로 도는 20줄 실험 뼈대</h2>
+      <h2>1분 Quickstart — 복사해서 바로 도는 22줄 실험 뼈대</h2>
     </div>
     <p class="lead">MATLAB 새 스크립트에 그대로 붙여 넣어 실행하면 <strong>창 열기 → 고정점(+) 500ms → 자극 제시 → 스페이스바 RT 측정 → CSV 저장 → 안전 종료</strong>까지 1시행 전체가 동작합니다.</p>
 
@@ -1056,6 +877,9 @@ end</pre>
   });
   document.addEventListener('click', e => {
     if (!e.target.closest('details.nav-dd')) navDds.forEach(o => { o.open = false; });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') navDds.forEach(o => { o.open = false; });
   });
 
   // 1. 5-step Lego data

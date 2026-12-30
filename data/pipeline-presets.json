@@ -1,0 +1,735 @@
+{
+  "srt": {
+    "id": "srt",
+    "label": "SRT",
+    "fileStem": "exp_srt",
+    "bgGray": 128,
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "instruction",
+        "x": 0,
+        "y": 120,
+        "params": {
+          "title": "안내 화면",
+          "text": "흰색 원이 보이면 스페이스바를 누르세요.\\n스페이스바로 시작합니다.",
+          "continueKey": "space",
+          "fontSize": 32,
+          "textColor": "#f4f4f5",
+          "bgColor": "#808080",
+          "wrapAt": 42
+        }
+      },
+      {
+        "id": "n2",
+        "type": "fixation",
+        "x": 240,
+        "y": 120,
+        "params": {
+          "title": "고정점 (+)",
+          "style": "cross",
+          "durationMs": 500,
+          "sizePx": 24,
+          "lineWidth": 3,
+          "color": "#ffffff",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n3",
+        "type": "visual",
+        "x": 480,
+        "y": 120,
+        "params": {
+          "title": "시각 자극 (원)",
+          "stimKind": "oval",
+          "durationMs": 200,
+          "sizePx": 110,
+          "word": "파랑",
+          "fontSize": 64,
+          "angleDeg": 15,
+          "setSize": 12,
+          "color": "#ffffff",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n4",
+        "type": "keyboard",
+        "x": 720,
+        "y": 120,
+        "params": {
+          "title": "키보드 응답",
+          "allowedKeys": "space",
+          "maxDurationMs": 1200,
+          "endOnKey": true,
+          "correctKey": "space",
+          "allowEsc": true,
+          "releaseWait": true
+        }
+      },
+      {
+        "id": "n5",
+        "type": "iti",
+        "x": 960,
+        "y": 120,
+        "params": {
+          "title": "빈 화면 / ITI",
+          "durationMs": 600,
+          "jitterMinMs": 0,
+          "jitterMaxMs": 250,
+          "bgColor": "#808080",
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n6",
+        "type": "loop",
+        "x": 1200,
+        "y": 120,
+        "params": {
+          "title": "시행 반복 · 저장",
+          "nTrials": 20,
+          "nBlocks": 1,
+          "breakBetweenBlocks": true,
+          "csvFilename": "srt_results_sub01.csv",
+          "breakText": "잠시 쉬세요. 스페이스바를 누르면 다음 블록을 시작합니다.",
+          "bgGray": 128,
+          "includeMissed": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "n1",
+        "to": "n2",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "to": "n3",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "to": "n4",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e4",
+        "from": "n4",
+        "to": "n5",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e5",
+        "from": "n5",
+        "to": "n6",
+        "condition": "sequential",
+        "conditionKey": ""
+      }
+    ]
+  },
+  "stroop": {
+    "id": "stroop",
+    "label": "Stroop",
+    "fileStem": "exp_stroop",
+    "bgGray": 40,
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "conditions",
+        "x": 0,
+        "y": 140,
+        "params": {
+          "title": "Stroop 조건 섞기",
+          "levels": "congruent, incongruent",
+          "orderMode": "Shuffle",
+          "repeatsPerCond": 15,
+          "varName": "condList",
+          "seedMode": "shuffle"
+        }
+      },
+      {
+        "id": "n2",
+        "type": "fixation",
+        "x": 218,
+        "y": 140,
+        "params": {
+          "title": "고정점 (+)",
+          "style": "cross",
+          "durationMs": 500,
+          "sizePx": 24,
+          "lineWidth": 3,
+          "color": "#e4e4e7",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n3",
+        "type": "visual",
+        "x": 436,
+        "y": 140,
+        "params": {
+          "title": "Stroop 단어",
+          "stimKind": "text",
+          "durationMs": 1000,
+          "sizePx": 110,
+          "word": "파랑",
+          "fontSize": 68,
+          "angleDeg": 15,
+          "setSize": 12,
+          "color": "#ef4444",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n4",
+        "type": "keyboard",
+        "x": 654,
+        "y": 140,
+        "params": {
+          "title": "색상 키 응답",
+          "allowedKeys": "f, j",
+          "maxDurationMs": 1500,
+          "endOnKey": true,
+          "correctKey": "f",
+          "allowEsc": true,
+          "releaseWait": true
+        }
+      },
+      {
+        "id": "n5",
+        "type": "feedback",
+        "x": 896,
+        "y": 56,
+        "params": {
+          "title": "정답 피드백",
+          "text": "정답!",
+          "color": "#4ade80",
+          "durationMs": 450,
+          "fontSize": 48,
+          "useBeep": false,
+          "beepFreqHz": 440,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n6",
+        "type": "feedback",
+        "x": 896,
+        "y": 224,
+        "params": {
+          "title": "오답 피드백",
+          "text": "오답",
+          "color": "#f87171",
+          "durationMs": 450,
+          "fontSize": 48,
+          "useBeep": true,
+          "beepFreqHz": 320,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n7",
+        "type": "iti",
+        "x": 1126,
+        "y": 140,
+        "params": {
+          "title": "빈 화면 / ITI",
+          "durationMs": 500,
+          "jitterMinMs": 0,
+          "jitterMaxMs": 150,
+          "bgColor": "#282828",
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n8",
+        "type": "loop",
+        "x": 1344,
+        "y": 140,
+        "params": {
+          "title": "시행 반복 · 저장",
+          "nTrials": 30,
+          "nBlocks": 2,
+          "breakBetweenBlocks": true,
+          "csvFilename": "stroop_results_sub01.csv",
+          "breakText": "잠시 쉬세요. 스페이스바를 누르면 다음 블록을 시작합니다.",
+          "bgGray": 40,
+          "includeMissed": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "n1",
+        "to": "n2",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "to": "n3",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "to": "n4",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e4",
+        "from": "n4",
+        "to": "n5",
+        "condition": "correct",
+        "conditionKey": ""
+      },
+      {
+        "id": "e5",
+        "from": "n4",
+        "to": "n6",
+        "condition": "incorrect",
+        "conditionKey": ""
+      },
+      {
+        "id": "e6",
+        "from": "n5",
+        "to": "n7",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e7",
+        "from": "n6",
+        "to": "n7",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e8",
+        "from": "n7",
+        "to": "n8",
+        "condition": "sequential",
+        "conditionKey": ""
+      }
+    ]
+  },
+  "twoafc": {
+    "id": "twoafc",
+    "label": "2AFC",
+    "fileStem": "exp_2afc",
+    "bgGray": 128,
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "conditions",
+        "x": 0,
+        "y": 140,
+        "params": {
+          "title": "기울기 조건",
+          "levels": "left_tilt, right_tilt",
+          "orderMode": "counterbalanced",
+          "repeatsPerCond": 20,
+          "varName": "condList",
+          "seedMode": "shuffle"
+        }
+      },
+      {
+        "id": "n2",
+        "type": "fixation",
+        "x": 240,
+        "y": 140,
+        "params": {
+          "title": "고정점 (+)",
+          "style": "cross",
+          "durationMs": 500,
+          "sizePx": 24,
+          "lineWidth": 3,
+          "color": "#18181b",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n3",
+        "type": "visual",
+        "x": 480,
+        "y": 140,
+        "params": {
+          "title": "가보 격자 자극",
+          "stimKind": "gabor",
+          "durationMs": 250,
+          "sizePx": 160,
+          "word": "파랑",
+          "fontSize": 64,
+          "angleDeg": 15,
+          "setSize": 12,
+          "color": "#ffffff",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n4",
+        "type": "keyboard",
+        "x": 720,
+        "y": 140,
+        "params": {
+          "title": "2AFC 키 응답",
+          "allowedKeys": "f, j",
+          "maxDurationMs": 1800,
+          "endOnKey": true,
+          "correctKey": "j",
+          "allowEsc": true,
+          "releaseWait": true
+        }
+      },
+      {
+        "id": "n5",
+        "type": "feedback",
+        "x": 980,
+        "y": 40,
+        "params": {
+          "title": "정답 피드백",
+          "text": "정답",
+          "color": "#4ade80",
+          "durationMs": 400,
+          "fontSize": 48,
+          "useBeep": false,
+          "beepFreqHz": 440,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n6",
+        "type": "feedback",
+        "x": 980,
+        "y": 140,
+        "params": {
+          "title": "오답 피드백",
+          "text": "오답",
+          "color": "#f87171",
+          "durationMs": 400,
+          "fontSize": 48,
+          "useBeep": false,
+          "beepFreqHz": 440,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n7",
+        "type": "feedback",
+        "x": 980,
+        "y": 240,
+        "params": {
+          "title": "시간 초과 안내",
+          "text": "더 빠르게!",
+          "color": "#fbbf24",
+          "durationMs": 450,
+          "fontSize": 48,
+          "useBeep": false,
+          "beepFreqHz": 440,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n8",
+        "type": "iti",
+        "x": 1240,
+        "y": 140,
+        "params": {
+          "title": "빈 화면 / ITI",
+          "durationMs": 700,
+          "jitterMinMs": 100,
+          "jitterMaxMs": 300,
+          "bgColor": "#808080",
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n9",
+        "type": "loop",
+        "x": 1480,
+        "y": 140,
+        "params": {
+          "title": "시행 반복 · 저장",
+          "nTrials": 40,
+          "nBlocks": 2,
+          "breakBetweenBlocks": true,
+          "csvFilename": "twoafc_results_sub01.csv",
+          "breakText": "잠시 쉬세요. 스페이스바를 누르면 다음 블록을 시작합니다.",
+          "bgGray": 128,
+          "includeMissed": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "n1",
+        "to": "n2",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "to": "n3",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "to": "n4",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e4",
+        "from": "n4",
+        "to": "n5",
+        "condition": "correct",
+        "conditionKey": ""
+      },
+      {
+        "id": "e5",
+        "from": "n4",
+        "to": "n6",
+        "condition": "incorrect",
+        "conditionKey": ""
+      },
+      {
+        "id": "e6",
+        "from": "n4",
+        "to": "n7",
+        "condition": "timeout",
+        "conditionKey": ""
+      },
+      {
+        "id": "e7",
+        "from": "n5",
+        "to": "n8",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e8",
+        "from": "n6",
+        "to": "n8",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e9",
+        "from": "n7",
+        "to": "n8",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e10",
+        "from": "n8",
+        "to": "n9",
+        "condition": "sequential",
+        "conditionKey": ""
+      }
+    ]
+  },
+  "vissearch": {
+    "id": "vissearch",
+    "label": "Visual Search",
+    "fileStem": "exp_visual_search",
+    "bgGray": 32,
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "fixation",
+        "x": 0,
+        "y": 140,
+        "params": {
+          "title": "고정점 (+)",
+          "style": "cross",
+          "durationMs": 500,
+          "sizePx": 24,
+          "lineWidth": 3,
+          "color": "#e2e8f0",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n2",
+        "type": "visual",
+        "x": 240,
+        "y": 140,
+        "params": {
+          "title": "L/T 탐색 배열",
+          "stimKind": "search",
+          "durationMs": 1800,
+          "sizePx": 28,
+          "word": "파랑",
+          "fontSize": 64,
+          "angleDeg": 15,
+          "setSize": 12,
+          "color": "#f8fafc",
+          "offsetX": 0,
+          "offsetY": 0,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n3",
+        "type": "keyboard",
+        "x": 480,
+        "y": 140,
+        "params": {
+          "title": "목표 유무 응답",
+          "allowedKeys": "f, j",
+          "maxDurationMs": 2000,
+          "endOnKey": true,
+          "correctKey": "f",
+          "allowEsc": true,
+          "releaseWait": true
+        }
+      },
+      {
+        "id": "n4",
+        "type": "feedback",
+        "x": 740,
+        "y": 50,
+        "params": {
+          "title": "정답 피드백",
+          "text": "정답!",
+          "color": "#4ade80",
+          "durationMs": 400,
+          "fontSize": 48,
+          "useBeep": false,
+          "beepFreqHz": 440,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n5",
+        "type": "feedback",
+        "x": 740,
+        "y": 230,
+        "params": {
+          "title": "오답 피드백",
+          "text": "오답",
+          "color": "#f87171",
+          "durationMs": 400,
+          "fontSize": 48,
+          "useBeep": true,
+          "beepFreqHz": 440,
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n6",
+        "type": "iti",
+        "x": 990,
+        "y": 140,
+        "params": {
+          "title": "빈 화면 / ITI",
+          "durationMs": 700,
+          "jitterMinMs": 0,
+          "jitterMaxMs": 200,
+          "bgColor": "#202020",
+          "frameAligned": true
+        }
+      },
+      {
+        "id": "n7",
+        "type": "loop",
+        "x": 1230,
+        "y": 140,
+        "params": {
+          "title": "시행 반복 · 저장",
+          "nTrials": 32,
+          "nBlocks": 1,
+          "breakBetweenBlocks": true,
+          "csvFilename": "vissearch_sub01.csv",
+          "breakText": "잠시 쉬세요. 스페이스바를 누르면 다음 블록을 시작합니다.",
+          "bgGray": 32,
+          "includeMissed": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "n1",
+        "to": "n2",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "to": "n3",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "to": "n4",
+        "condition": "correct",
+        "conditionKey": ""
+      },
+      {
+        "id": "e4",
+        "from": "n3",
+        "to": "n5",
+        "condition": "incorrect",
+        "conditionKey": ""
+      },
+      {
+        "id": "e5",
+        "from": "n4",
+        "to": "n6",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e6",
+        "from": "n5",
+        "to": "n6",
+        "condition": "sequential",
+        "conditionKey": ""
+      },
+      {
+        "id": "e7",
+        "from": "n6",
+        "to": "n7",
+        "condition": "sequential",
+        "conditionKey": ""
+      }
+    ]
+  }
+}

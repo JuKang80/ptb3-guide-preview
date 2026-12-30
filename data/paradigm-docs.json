@@ -1,0 +1,135 @@
+{
+  "OpenWindow": {
+    "name": "Screen('OpenWindow')",
+    "source": "docs/Screen/OpenWindow.md",
+    "sig": "[w, rect] = Screen('OpenWindow', screenNumber [, color] [, rect]);",
+    "summary": "온스크린 실험 창을 엽니다. 0번이 메뉴바가 있는 메인 화면이며, 좌표 원점 (0, 0)은 화면 왼쪽 위입니다. 창을 여닫는 데 1~3초(불안정 시 최대 15초)가 걸리므로 시행마다 열지 말고 실험 시작에 딱 한 번만 열어야 합니다.",
+    "caution": "rect를 지정한 부분 창 모드는 디버깅에만 편하며 자극 시작 시점 타이밍과 타임스탬프 정확도를 해치므로, 본 실험에서는 반드시 전체화면으로 엽니다."
+  },
+  "Flip": {
+    "name": "Screen('Flip')",
+    "source": "docs/Screen/Flip.md",
+    "sig": "[VBLTimestamp, StimulusOnsetTime, FlipTimestamp, Missed] = Screen('Flip', w [, when] [, dontclear]);",
+    "summary": "백버퍼에 그린 자극을 모니터 수직 귀선(vertical retrace)에 동기화해 화면에 제시하고, 완료 타임스탬프(VBLTimestamp, StimulusOnsetTime)를 반환합니다. when > 0이면 그 시각 이후 첫 귀선 경계에 Flip합니다.",
+    "caution": "dontclear 기본값(0)은 Flip 뒤 버퍼를 배경색으로 지웁니다. 정확한 프레임 예약을 위해 vbl + (nFrames - 0.5) * ifi 패턴을 사용하세요."
+  },
+  "GetFlipInterval": {
+    "name": "Screen('GetFlipInterval')",
+    "source": "docs/Screen/GetFlipInterval.md",
+    "sig": "[ifi, nrValidSamples, stddev] = Screen('GetFlipInterval', w);",
+    "summary": "온스크린 창의 모니터 Flip 간격(IFI, 초 단위)을 1ms 미만 정밀도로 반환합니다. OpenWindow 시 최소 50개 표본(목표 표준편차 < 100us)으로 자동 보정된 캐시 값을 즉시 돌려줍니다.",
+    "caution": "고배율 안티앨리어싱이나 프레임 순차 스테레오 모드에서는 Flip 간격이 주사율 역수의 2배가 될 수 있습니다."
+  },
+  "DrawLines": {
+    "name": "Screen('DrawLines')",
+    "source": "docs/Screen/DrawLines.md",
+    "sig": "Screen('DrawLines', w, xy [, width] [, colors] [, center] [, smooth]);",
+    "summary": "2행 × 2N열 행렬 xy의 연속된 열 쌍(시작점·끝점)으로 여러 선분을 한 번에 빠르게 그립니다. 모든 좌표는 center(기본 [0 0]) 기준 상대 좌표이므로 응시점(+) 그리기에 최적입니다.",
+    "caution": "smooth를 1(안티앨리어싱) 또는 2(고품질)로 켜려면 반드시 Screen('BlendFunction')으로 알파 블렌딩을 먼저 활성화해야 합니다."
+  },
+  "BlendFunction": {
+    "name": "Screen('BlendFunction')",
+    "source": "docs/Screen/BlendFunction.md",
+    "sig": "Screen('BlendFunction', w, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);",
+    "summary": "창 단위로 알파 블렌딩 모드를 설정합니다. 기본값(GL_ONE, GL_ZERO)은 블렌딩이 꺼져 기존 픽셀을 덮어쓰며, 안티앨리어싱 선/점과 투명 마스크 텍스처를 그리려면 GL_SRC_ALPHA / GL_ONE_MINUS_SRC_ALPHA 조합이 필수입니다.",
+    "caution": "블렌딩 설정은 창마다 독립적으로 유지되므로 OpenWindow 직후 한 번 설정해 두면 됩니다."
+  },
+  "FillRect": {
+    "name": "Screen('FillRect')",
+    "source": "docs/Screen/FillRect.md",
+    "sig": "Screen('FillRect', w [, color] [, rect]);",
+    "summary": "단일 사각형 또는 4행 × N열 행렬(각 열이 [left; top; right; bottom])로 N개 사각형을 한 번의 GPU 호출로 일괄 채웁니다. for 루프 반복 호출보다 훨씬 빠릅니다.",
+    "caution": "rect를 생략해 창 전체를 채우면 해당 창의 배경 지우기 색상(clear color) 자체가 바뀌어 이후 Screen('Flip')도 새 색으로 지우게 됩니다."
+  },
+  "FrameRect": {
+    "name": "Screen('FrameRect')",
+    "source": "docs/Screen/FrameRect.md",
+    "sig": "Screen('FrameRect', w [, color] [, rect] [, penWidth]);",
+    "summary": "지정한 사각형 영역의 외곽선(테두리)을 그립니다. FillRect와 동일하게 4행 × N열 rect 행렬과 3×N color 행렬, 사각형별 penWidth 벡터로 일괄 그리기를 지원합니다.",
+    "caution": "Posner 과제에서 두 주변 박스를 한 번에 그릴 때 4×2 rect 행렬과 [2 7] penWidth 벡터를 넘기면 코드가 간결하고 프레임 드롭을 줄입니다."
+  },
+  "FillPoly": {
+    "name": "Screen('FillPoly')",
+    "source": "docs/Screen/FillPoly.md",
+    "sig": "Screen('FillPoly', w [, color], pointList [, isConvex]);",
+    "summary": "각 행이 꼭짓점 (x, y)인 pointList 다각형 내부를 채웁니다. 화살표나 기울어진 도형 같은 다각형 자극을 그릴 때 사용합니다.",
+    "caution": "오목(concave) 다각형은 볼록 다각형보다 30배 이상, 자기교차 다각형은 2000배 이상 느립니다. 평행사변형처럼 볼록함이 확실할 때는 반드시 isConvex = 1을 넘겨 검사를 생략하세요."
+  },
+  "TextSize": {
+    "name": "Screen('TextSize')",
+    "source": "docs/Screen/TextSize.md",
+    "sig": "oldSize = Screen('TextSize', w [, textSize]);",
+    "summary": "지정한 창의 텍스트 글꼴 크기를 조회하거나 변경합니다. 초기 기본 크기는 운영체제마다 다르므로 실험 시작 시 명시적으로 지정해야 합니다.",
+    "caution": "글꼴 크기는 창 상태(state)로 유지되므로, 자극 텍스트와 안내문 크기가 다를 때는 그리기 직전에 원하는 크기로 맞춰 주세요."
+  },
+  "DrawFormattedText": {
+    "name": "DrawFormattedText",
+    "source": "docs/PsychBasic/DrawFormattedText.md",
+    "sig": "[nx, ny, textbounds] = DrawFormattedText(w, tstring, 'center', 'center', color);",
+    "summary": "창(또는 winRect)을 기준으로 문자열을 중앙·좌우 정렬하고 \\n 줄바꿈까지 처리해 그립니다. 한 줄 자극(예: Stroop 단어) 중앙 배치에 가장 널리 쓰입니다.",
+    "caution": "배치와 textbounds는 근사치이며 여러 줄 텍스트는 세로 중앙이 다소 어긋날 수 있습니다. 비-ASCII(한글) 문자열에서는 wrapat 자동 줄바꿈이 불안정할 수 있으니 직접 \\n을 넣으세요."
+  },
+  "KbCheck": {
+    "name": "KbCheck",
+    "source": "docs/PsychBasic/KbCheck.md",
+    "sig": "[keyIsDown, secs, keyCode, deltaSecs] = KbCheck;",
+    "summary": "현재 눌린 키 상태를 즉시 폴링하여 GetSecs 기준 시각 secs와 256원소 논리 배열 keyCode를 반환합니다. 자극 제시 후 RT = secs - stimOnset으로 반응시간을 계산합니다.",
+    "caution": "반응시간 오차는 최소 deltaSecs 이상이며 일반 USB 키보드 자체의 지연(최대 ~50ms)이 더해집니다. 명령창 문자 누출을 막으려면 ListenChar(2) / 종료 시 ListenChar(0)을 짝지어 쓰세요."
+  },
+  "KbWait": {
+    "name": "KbWait",
+    "source": "docs/PsychBasic/KbWait.md",
+    "sig": "[secs, keyCode] = KbWait([], 2, deadline);",
+    "summary": "키 입력이 발생할 때까지 대기합니다. forWhat = 2는 이전 키가 모두 떼어진 뒤 첫 눌림을 기다리는 단일 입력 모드입니다.",
+    "caution": "KbWait는 CPU 부하를 줄이기 위해 루프마다 5ms씩 쉬므로(polling sleep), 모든 RT에 최대 5ms의 불확실성이 더해집니다. 정밀 RT 측정에는 KbCheck 루프나 KbQueue를 쓰세요."
+  },
+  "KbName": {
+    "name": "KbName",
+    "source": "docs/PsychBasic/KbName.md",
+    "sig": "KbName('UnifyKeyNames'); rKey = KbName('r');",
+    "summary": "키 이름 문자열과 256원소 keyCode 인덱스를 상호 변환합니다. 스크립트 맨 앞에서 KbName('UnifyKeyNames')를 호출하면 Windows·macOS·Linux 간 키 이름이 macOS 표준으로 통일됩니다.",
+    "caution": "항상 US 키보드 배열을 가정하며, 숫자 키코드를 하드코딩하면 OS가 바뀔 때 오동작합니다. 반드시 KbName으로 이름을 코드로 변환해 사용하세요."
+  },
+  "RestrictKeysForKbCheck": {
+    "name": "RestrictKeysForKbCheck",
+    "source": "docs/PsychBasic/RestrictKeysForKbCheck.md",
+    "sig": "RestrictKeysForKbCheck([rKey, bKey, gKey, yKey, escKey]);",
+    "summary": "KbCheck와 KbWait가 검사할 키를 실험에 필요한 하위 집합으로 제한합니다. 실험 종료 시 RestrictKeysForKbCheck([])로 모든 키를 복원합니다.",
+    "caution": "노트북 특수 기능 키가 항상 눌린 것으로 보고되는 \"stuck key\" 문제를 우회하고, macOS에서는 검사 키 수에 비례하는 KbCheck 소요 시간을 크게 단축합니다."
+  },
+  "GetSecs": {
+    "name": "GetSecs",
+    "source": "docs/PsychBasic/GetSecs.md",
+    "sig": "t = GetSecs;",
+    "summary": "운영체제 최고 정밀도 실시간 시계(macOS mach_absolute_time, Windows QueryPerformanceCounter, Linux gettimeofday)로 현재 시각을 초 단위로 반환합니다.",
+    "caution": "MEX 함수를 처음 호출할 때 디스크 로딩으로 수백 ms가 걸릴 수 있으므로, 본 시행 전에 GetSecs·KbCheck·WaitSecs를 미리 한 번씩 워밍업 호출해 두세요."
+  },
+  "WaitSecs": {
+    "name": "WaitSecs",
+    "source": "docs/PsychBasic/WaitSecs.md",
+    "sig": "WaitSecs('UntilTime', targetTime);",
+    "summary": "지정 시간 또는 절대 시각까지 약 1ms 수준 정밀도로 대기합니다. 'UntilTime' 형식은 오차가 누적되지 않는 무드리프트(drift-free) 대기입니다.",
+    "caution": "macOS와 Windows MATLAB에서는 WaitSecs 대기 중 Ctrl-C 중단 키가 무시되므로 과도하게 긴 대기 시간을 넘기지 말고 짧은 루프 + ESC 확인 방식을 사용합니다."
+  },
+  "MakeTexture": {
+    "name": "Screen('MakeTexture')",
+    "source": "docs/Screen/MakeTexture.md",
+    "sig": "texPtr = Screen('MakeTexture', w, imageMatrix [, optimizeForDrawAngle=0] [, specialFlags=0]);",
+    "summary": "2D/3D 이미지 행렬(휘도, LA, RGB, RGBA)을 OpenGL 텍스처로 변환해 핸들을 반환합니다. Visual Search의 L/T 자극을 실험 시작 전에 한 번만 텍스처로 올려 두면 시행마다 고속 회전 렌더링이 가능합니다.",
+    "caution": "RGBA의 알파 투명도를 적용하려면 Screen('BlendFunction')이 필요하며, 시행 루프 안에서 반복 생성하면 GPU 메모리가 누수되므로 반드시 루프 밖에서 만들고 종료 시 Screen('Close')하세요."
+  },
+  "Priority": {
+    "name": "Priority",
+    "source": "docs/PsychBasic/Priority.md",
+    "sig": "oldPriority = Priority([newPriority]);",
+    "summary": "스크립트 실행을 실시간(realtime) 스케줄링으로 올려 다른 앱이나 백그라운드 작업이 애니메이션·타이밍에 간섭하는 것을 줄입니다. 종료 시 반드시 Priority(0)으로 복원해야 합니다.",
+    "caution": "Windows에서는 레벨 2가 키보드(Ctrl-Alt-Delete 포함)를 차단할 수 있어 일반적으로 레벨 1이 안전 상한이며, macOS에서는 Flip이나 WaitSecs로 CPU를 양보하지 않으면 커널이 우선순위를 0으로 강등합니다."
+  },
+  "DrawTextures": {
+    "name": "Screen('DrawTextures')",
+    "source": "docs/Screen/DrawTextures.md",
+    "sig": "Screen('DrawTextures', w, texPtrs, [], dstRects, rotAngles);",
+    "summary": "미리 만든 텍스처(L, T)를 4×N dstRects 위치와 1×N rotAngles 회전 각도로 한 번의 호출에 일괄 그립니다. Visual Search 배열 렌더링의 표준 최적화 기법입니다.",
+    "caution": "복수 설정을 넘기는 모든 인자의 항목 수(N)가 정확히 일치해야 합니다. 텍스처 생성은 실험 시작 전에 Screen('MakeTexture')로 미리 끝내 두세요."
+  }
+}
