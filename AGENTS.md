@@ -1,5 +1,6 @@
 # AGENTS.md (ptb3-guide-preview)
 
+- 전체 레포 공통 문서 원칙 SSOT: https://github.com/JuKang80/wiki/blob/main/AGENTS.md
 - 순수 PTB-3(`Screen` 등) 코드만 사용한다(`PsychMetal` 및 외부 CDN 의존 금지).
 - 모든 MATLAB 예시·생성 코드는 `Matlab_study_KNU` 쉬운 변수명(`window`, `windowRect`, `centerX`, `centerY`, `escKey`, `reactionTime` 등)을 사용한다.
 - UI에 내부 검수 배지/배너(`실기 검증 전`, `요약본(미검증)`), `초보자 추천값` 같은 뉘앙스, 장황한 라이선스·온톨로지 TMI 문구를 절대 넣지 않는다.
